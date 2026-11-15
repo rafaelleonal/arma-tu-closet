@@ -268,7 +268,7 @@ export const en: Copy = {
     personalize: 'Personalize again',
     dataTitle: 'Your data',
     dataPrivacy:
-      'Your clothes and photos are stored only on this device, with no cloud copy. If you delete the app, they are lost. Only Analyze photo sends a photo of an item to OpenAI.',
+      'Your clothes and photos are stored only on this device, with no cloud copy. If you delete the app, they are lost. Only Analyze photo sends a photo of an item to OpenAI. The stylist sends item names and details to the AI, never photos.',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
     weatherCredit: 'Automatic weather: data from Open-Meteo',

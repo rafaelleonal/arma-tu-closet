@@ -6,7 +6,10 @@ Estado: implementado en el árbol de trabajo, solo para desarrollo con el servid
 - Navegador en `http://localhost:8082`, 375 px, clóset de ejemplo: abrir Estilista desde Mi estilo, pedir «old money», ver la espera con Cancelar y la respuesta con resumen, prendas clave, un look y «Te falta». El look sin calzado que devolvió el proveedor no se mostró. El look pedido quedó guardado en el tablero. Con el servidor apagado, el error de conexión aparece y no se presenta como éxito. Acceso desde Combínala con la prenda fija. Tipo, estampado y corte de una prenda se guardaron en el documento local. Respuesta revisada en Medianoche.
 - **Proveedor simulado:** todas las respuestas del recorrido vinieron de un estilista falso inyectado en el servidor local. No hubo ninguna llamada a OpenRouter ni a OpenAI.
 
-Sin verificar: calidad, latencia y costo con el modelo real; el esquema ampliado del análisis de foto contra OpenAI; iOS y Android; teclado, lector de pantalla y 320 px en las pantallas nuevas; cambiar una prenda de un look y registrar uso desde la hoja.
+- Segunda pasada del mismo día, también con proveedor simulado: a 320 px la hoja no desborda en horizontal. Al cambiar una prenda de un look, la nota de la IA se oculta; guardar ese look no registró uso y «Hoy me lo puse» registró un uso por prenda y cerró la hoja.
+- Simulador de iOS (iPhone 17 Pro, iOS 26.5, build de desarrollo): la fila Estilista aparece en Mi estilo y la hoja abre con campo, ejemplos, aviso de privacidad y botón dentro del área segura. No se pidió opinión ahí para no escribir en el clóset guardado en ese simulador.
+
+Sin verificar: calidad, latencia y costo con el modelo real; el esquema ampliado del análisis de foto contra OpenAI; una consulta completa en iOS; Android; teclado y lector de pantalla en las pantallas nuevas.
 
 ---
 
