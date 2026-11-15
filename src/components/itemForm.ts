@@ -1,4 +1,9 @@
-import type { Category, WardrobeItem } from '../domain';
+import {
+  kindsFor,
+  type Category,
+  type GarmentKind,
+  type WardrobeItem,
+} from '../domain';
 import { colorName } from '../i18n/describe';
 import type { Copy } from '../i18n/es';
 
@@ -35,6 +40,14 @@ export function defaultWarmth(category: Category): WardrobeItem['warmth'] {
   return category === 'layer' ? 2 : category === 'accessory' ? 0 : 1;
 }
 
+/** A kind survives a category change only if it belongs there; otherwise saving would fail. */
+export function kindForCategory(
+  kind: GarmentKind | undefined,
+  category: Category,
+): GarmentKind | undefined {
+  return kind && kindsFor(category).includes(kind) ? kind : undefined;
+}
+
 /** Compare editable values; usage counters and the order of tags are not edits. */
 export function itemFormFingerprint(item: WardrobeItem): string {
   return JSON.stringify([
@@ -47,6 +60,9 @@ export function itemFormFingerprint(item: WardrobeItem): string {
     item.rainReady,
     item.available,
     item.wearMore === true,
+    item.kind ?? null,
+    item.pattern ?? null,
+    item.fit ?? null,
     item.photoUri ?? null,
     item.cutoutUri ?? null,
   ]);

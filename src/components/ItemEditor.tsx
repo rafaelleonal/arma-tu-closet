@@ -8,6 +8,7 @@ import {
   defaultWarmth,
   itemFormErrors,
   itemFormFingerprint,
+  kindForCategory,
   suggestedItemName,
 } from './itemForm';
 import { DetailsSection, type Details } from './item-editor/DetailsSection';
@@ -53,13 +54,29 @@ function initialForm(item?: WardrobeItem) {
       available: true,
       isDemo: false,
     };
-  const { occasions, warmth, rainReady, styleIds = [] } = item;
+  const {
+    occasions,
+    warmth,
+    rainReady,
+    styleIds = [],
+    kind,
+    pattern,
+    fit,
+  } = item;
   return {
     id: item.id,
     name: item.name,
     category: item.category,
     colors: item.colors,
-    details: { occasions, warmth, rainReady, styleIds } as Details,
+    details: {
+      occasions,
+      warmth,
+      rainReady,
+      styleIds,
+      kind,
+      pattern,
+      fit,
+    } as Details,
     available: item.available,
     isDemo: !!item.isDemo,
   };
@@ -125,8 +142,11 @@ export function ItemEditor({
   }
   function chooseCategory(value: Category) {
     setCategory(value);
-    if (!warmthChosen.current)
-      setDetails((current) => ({ ...current, warmth: defaultWarmth(value) }));
+    setDetails((current) => ({
+      ...current,
+      kind: kindForCategory(current.kind, value),
+      warmth: warmthChosen.current ? current.warmth : defaultWarmth(value),
+    }));
   }
   function save() {
     setSubmitted(true);
@@ -176,6 +196,14 @@ export function ItemEditor({
           setName(confirmed.name);
           chooseCategory(confirmed.category);
           setColors([...confirmed.colors]);
+          // Only what the analysis proposed and the person kept replaces the form.
+          const { kind, pattern, fit } = confirmed;
+          setDetails((current) => ({
+            ...current,
+            ...(kind ? { kind } : {}),
+            ...(pattern ? { pattern } : {}),
+            ...(fit ? { fit } : {}),
+          }));
         }}
       />
       <CategoryChoices value={category} onChange={chooseCategory} />
@@ -207,6 +235,7 @@ export function ItemEditor({
           onChange={(patch) =>
             setDetails((current) => ({ ...current, ...patch }))
           }
+          category={category}
           onWarmthChosen={() => {
             warmthChosen.current = true;
           }}

@@ -3,16 +3,18 @@ import { Pressable, Text, View } from 'react-native';
 import {
   OCCASIONS,
   STYLE_IDS,
+  type Category,
   type Occasion,
   type StyleId,
 } from '../../domain';
 import { Chip, FieldLabel, useUI } from '../ui';
 import { Toggle } from '../Toggle';
 import { useCopy } from '../../i18n';
+import { DescriptionChoices, type Description } from './DescriptionChoices';
 
 export type Warmth = 0 | 1 | 2 | 3;
 
-export interface Details {
+export interface Details extends Description {
   occasions: Occasion[];
   warmth: Warmth;
   rainReady: boolean;
@@ -29,6 +31,7 @@ function toggle<T>(values: T[], value: T) {
 export function DetailsSection({
   value,
   onChange,
+  category,
   onWarmthChosen,
   open,
   onToggle,
@@ -37,6 +40,8 @@ export function DetailsSection({
 }: {
   value: Details;
   onChange: (patch: Partial<Details>) => void;
+  /** Types are offered only for the garment's current category. */
+  category: Category;
   onWarmthChosen: () => void;
   open: boolean;
   onToggle: () => void;
@@ -48,8 +53,11 @@ export function DetailsSection({
   const t = useCopy();
   const copy = t.itemEditor;
   const [styleNotice, setStyleNotice] = useState('');
-  const { occasions, warmth, rainReady, styleIds } = value;
+  const { occasions, warmth, rainReady, styleIds, kind, pattern, fit } = value;
   const summary = [
+    kind ? t.kinds[kind] : '',
+    pattern ? t.patterns[pattern] : '',
+    fit ? t.fits[fit] : '',
     occasions.map((item) => t.occasions[item]).join(', ') || copy.noOccasion,
     copy.warmth[warmth],
     rainReady ? copy.forRain : '',
@@ -108,6 +116,16 @@ export function DetailsSection({
       {open ? (
         <>
           {name}
+          <DescriptionChoices
+            category={category}
+            value={{ kind, pattern, fit }}
+            onChange={onChange}
+            titles={{
+              kind: copy.kindTitle,
+              pattern: copy.patternTitle,
+              fit: copy.fitTitle,
+            }}
+          />
           <FieldLabel>{copy.usedFor}</FieldLabel>
           <View style={s.wrap}>
             {OCCASIONS.map((item) => (

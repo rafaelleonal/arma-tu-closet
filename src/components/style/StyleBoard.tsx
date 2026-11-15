@@ -70,11 +70,17 @@ export function StyleBoard({
   targetStyleIds,
   onEditStyles,
   onEditGoal,
+  look,
+  onStylist,
 }: {
   styleIds: readonly StyleId[];
   targetStyleIds: readonly StyleId[];
   onEditStyles: () => void;
   onEditGoal: () => void;
+  /** The last look asked of the stylist. */
+  look?: string;
+  /** Without it there is no stylist row: the AI is not available in this build. */
+  onStylist?: () => void;
 }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
@@ -98,6 +104,15 @@ export function StyleBoard({
         mark="✦"
         onPress={onEditGoal}
       />
+      {onStylist ? (
+        <Row
+          title={t.stylist.entry}
+          words={look ? [look] : []}
+          empty={t.stylist.entryEmpty}
+          action={t.stylist.ask}
+          onPress={onStylist}
+        />
+      ) : null}
     </View>
   );
 }

@@ -1,6 +1,10 @@
 import {
   CATEGORIES,
   COLOR_TONES,
+  FITS,
+  MAX_LOOK_LENGTH,
+  PATTERNS,
+  kindsFor,
   OCCASIONS,
   STYLE_IDS,
   isValidOutfit,
@@ -163,7 +167,14 @@ function wardrobeItem(value: unknown): value is WardrobeItem {
       (nonempty(value.cutoutUri) && nonempty(value.photoUri))) &&
     (value.wearMore === undefined || typeof value.wearMore === 'boolean') &&
     (value.isDemo === undefined || typeof value.isDemo === 'boolean') &&
-    (value.styleIds === undefined || styles(value.styleIds))
+    (value.styleIds === undefined || styles(value.styleIds)) &&
+    (value.kind === undefined ||
+      known(
+        value.kind,
+        kindsFor(value.category as WardrobeItem['category']),
+      )) &&
+    (value.pattern === undefined || known(value.pattern, PATTERNS)) &&
+    (value.fit === undefined || known(value.fit, FITS))
   );
 }
 
@@ -254,7 +265,12 @@ function styleGoal(value: unknown): value is StyleGoal {
     record(value) &&
     styles(value.targetStyleIds) &&
     typeof value.exploring === 'boolean' &&
-    (value.colorTone === undefined || known(value.colorTone, COLOR_TONES))
+    (value.colorTone === undefined || known(value.colorTone, COLOR_TONES)) &&
+    (value.look === undefined ||
+      (nonempty(value.look) &&
+        value.look === value.look.trim() &&
+        value.look.length <= MAX_LOOK_LENGTH &&
+        !/[\u0000-\u001f\u007f]/.test(value.look)))
   );
 }
 

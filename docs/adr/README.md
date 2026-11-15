@@ -16,6 +16,7 @@ Estos ADRs documentan las decisiones estructurales ya implementadas en el protot
 | [010](0010-colorimetria-en-el-dispositivo.md) | Prueba de colorimetría con la selfie solo en el dispositivo | Aceptada para el prototipo local |
 | [011](0011-backend-publico-con-cuentas-opcionales.md) | Backend público en NestJS con cuentas opcionales, en un repositorio aparte | Aceptada; fases 1 a 3 del servidor en local, sin desplegar |
 | [012](0012-idiomas-con-catalogos-tipados.md) | Español e inglés con catálogos tipados; el dominio y los adaptadores devuelven códigos | Aceptada para el prototipo local |
+| [013](0013-estilista-con-ia.md) | Estilista con IA: compone looks con índices de la ropa propia que el cliente valida | Aceptada para evaluación en desarrollo |
 
 ## Cuándo crear un ADR
 

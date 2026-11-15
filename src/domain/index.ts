@@ -4,3 +4,4 @@ export * from './recommendations';
 export * from './styleGoal';
 export * from './colorimetry';
 export * from './reasons';
+export * from './stylist';

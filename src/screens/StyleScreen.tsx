@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import type { Outfit } from '../domain';
+import type { Context, Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
+import { useStylistAvailable } from '../hooks/useStylist';
 import { ColorPicker, type ColorMode } from '../components/ColorPicker';
 import { SavedShelf } from '../components/style/SavedShelf';
 import { SettingsButton } from '../components/style/SettingsButton';
@@ -14,19 +15,27 @@ import {
 } from '../components/style-goal/StyleGoalSheet';
 import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
+import type { OutfitActions } from './actions';
 import { SettingsSheet } from './SettingsSheet';
+import { StylistSheet } from './StylistSheet';
 
 type Preferences = LocalData['preferences'];
 
 export function StyleScreen({
   data,
   update,
+  context,
+  actions,
+  saveError,
   onPersonalize,
   onOpenOutfit,
   onNoticeAfterSave,
 }: {
   data: LocalData;
   update: UpdateData;
+  context: Context;
+  actions: OutfitActions;
+  saveError: string;
   onPersonalize: () => void;
   onOpenOutfit: (outfit: Outfit) => void;
   onNoticeAfterSave: (message: string) => void;
@@ -36,6 +45,8 @@ export function StyleScreen({
   const [goalOpen, setGoalOpen] = useState(false);
   const [stylesOpen, setStylesOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [stylistOpen, setStylistOpen] = useState(false);
+  const stylistAvailable = useStylistAvailable();
   const [colorMode, setColorMode] = useState<ColorMode>('favorite');
   const saveGoal = ({ goal, colors }: StyleGoalResult) => {
     update((current) => ({
@@ -74,7 +85,19 @@ export function StyleScreen({
         targetStyleIds={data.styleGoal?.targetStyleIds ?? []}
         onEditStyles={() => setStylesOpen(true)}
         onEditGoal={() => setGoalOpen(true)}
+        look={data.styleGoal?.look}
+        onStylist={stylistAvailable ? () => setStylistOpen(true) : undefined}
       />
+      {stylistOpen ? (
+        <StylistSheet
+          data={data}
+          context={context}
+          update={update}
+          actions={actions}
+          saveError={saveError}
+          onClose={() => setStylistOpen(false)}
+        />
+      ) : null}
       {stylesOpen ? (
         <StylesSheet
           styleIds={data.profile.styleIds}

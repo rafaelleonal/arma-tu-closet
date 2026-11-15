@@ -73,6 +73,16 @@ La respuesta es el índice de una opción existente. Promueve esa opción a la p
 
 Para saber si aporta valor, comparar la primera propuesta local con la elegida por IA usando los mismos clósets y contextos. Anotar cuál se pondría la persona, si tuvo que cambiar una pieza y el tiempo hasta elegir. Una prueba con un índice simulado comprueba el flujo, pero la calidad depende de una comparación con el proveedor real y personas.
 
+## Estilista
+
+El estilista arma un look pedido en palabras propias («old money», «con mi camiseta de banda») con la ropa de la persona ([ADR-013](adr/0013-estilista-con-ia.md)). Las reglas de validez no cambian: la IA propone y el dominio decide qué se muestra.
+
+1. `buildStylistRequest(wardrobe, context, { look, language, anchorId? })` (`src/ai/stylistContract.ts`) usa `selectStylistGarments` del dominio: solo prendas actuales, disponibles y sin colores excluidos. Con más de 80, toma una por categoría en turnos (calzado, arriba, abajo, prenda completa, capa, accesorio), primero las que encajan con la ocasión y luego por id, y siempre conserva la prenda fija. Devuelve `unavailable` con `invalid-look`, `anchor-unavailable` o `too-few-garments` sin enviar nada.
+2. `askStylist(input, platform, hostname?, fetchImpl?, signal?)` (`src/ai/stylist.ts`) devuelve la salida validada o lanza `StylistError` con un código.
+3. `resolveStylistProposal(output, garments, context, anchor?)` (`src/domain/stylist.ts`) traduce índices a prendas y descarta índices fuera de rango, prendas que dejaron de ser elegibles, looks sin base válida o con dos prendas de una categoría, looks sin la prenda fija y duplicados. Cada look es un `Outfit` de `composeOutfit`, con el mismo id, motivos y advertencias que el conjunto equivalente de las reglas.
+
+`missing` son piezas genéricas que no están en el clóset; no se añaden al inventario ni llevan enlaces. La nota y el resumen son texto del modelo y la interfaz debe presentarlos como IA; los motivos del `Outfit` siguen siendo de las reglas. Si el clóset o el contexto cambian mientras llega la respuesta, la interfaz debe descartarla o volver a resolverla con las prendas actuales.
+
 ## Objetivo de estilo
 
 `StyleGoal` guarda los estilos a los que la persona quiere acercarse, si está explorando y, de forma opcional, el tono de la prueba de colorimetría. Es un campo opcional del esquema v3.

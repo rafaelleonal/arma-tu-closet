@@ -17,6 +17,11 @@ import {
   outfitChoiceOutput,
 } from '../src/ai/outfitChoiceContract';
 import type { OutfitChooser } from './outfitChoice';
+import {
+  MAX_STYLIST_BODY_BYTES,
+  prepareStylist,
+  type Stylist,
+} from './stylist';
 
 export const ALLOWED_ORIGINS = [
   'http://localhost:8081',
@@ -28,11 +33,14 @@ export const ALLOWED_ORIGINS = [
 export interface ServerOptions {
   analyze?: GarmentAnalyzer;
   chooseOutfit?: OutfitChooser;
+  stylist?: Stylist;
   limits?: Partial<{
     concurrent: number;
     perMinute: number;
     perSession: number;
     providerTimeoutMs: number;
+    /** Composing looks takes longer than choosing an index. */
+    stylistTimeoutMs: number;
     bodyTimeoutMs: number;
   }>;
   now?: () => number;
@@ -42,6 +50,7 @@ export interface ServerOptions {
 export function createGarmentServer({
   analyze,
   chooseOutfit,
+  stylist,
   limits: overrides,
   now = Date.now,
 }: ServerOptions = {}) {
@@ -50,6 +59,7 @@ export function createGarmentServer({
     perMinute: 6,
     perSession: 50,
     providerTimeoutMs: 20_000,
+    stylistTimeoutMs: 45_000,
     bodyTimeoutMs: 10_000,
     ...overrides,
   };
@@ -67,6 +77,7 @@ export function createGarmentServer({
   async function handle(request: IncomingMessage, response: ServerResponse) {
     const path = request.url?.split('?')[0];
     const choosing = path === '/api/outfit-choice';
+    const styling = path === '/api/stylist';
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Vary', 'Origin');
@@ -101,7 +112,7 @@ export function createGarmentServer({
           configured: !!analyze,
           outfitChoiceConfigured: !!chooseOutfit,
         });
-      if (path !== '/api/garment-analysis' && !choosing)
+      if (path !== '/api/garment-analysis' && !choosing && !styling)
         throw new RequestError(404, 'Ruta no encontrada.');
       if (request.method === 'OPTIONS') {
         if (!origin)
@@ -117,12 +128,14 @@ export function createGarmentServer({
         response.setHeader('Allow', 'POST, OPTIONS');
         throw new RequestError(405, 'Usa POST para analizar una foto.');
       }
-      if (choosing ? !chooseOutfit : !analyze)
+      if (styling ? !stylist : choosing ? !chooseOutfit : !analyze)
         throw new RequestError(
           503,
-          choosing
-            ? 'La elección con IA aún no está activada.'
-            : 'El análisis con IA aún no está activado. Puedes completar los datos a mano.',
+          styling
+            ? 'El estilista con IA aún no está activado.'
+            : choosing
+              ? 'La elección con IA aún no está activada.'
+              : 'El análisis con IA aún no está activado. Puedes completar los datos a mano.',
         );
       if (
         !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(
@@ -135,7 +148,7 @@ export function createGarmentServer({
       const body = await readBody(
         request,
         limits.bodyTimeoutMs,
-        choosing ? 16_384 : MAX_BODY_BYTES,
+        styling ? MAX_STYLIST_BODY_BYTES : choosing ? 16_384 : MAX_BODY_BYTES,
       );
       let input: unknown;
       try {
@@ -146,13 +159,15 @@ export function createGarmentServer({
           'El cuerpo de la solicitud no es JSON válido.',
         );
       }
-      const run: (signal: AbortSignal) => Promise<unknown> = choosing
-        ? prepareOutfitChoice(input, chooseOutfit!)
-        : prepareAnalysis(
-            input,
-            analyze!,
-            analysisLanguage(request.headers['accept-language']),
-          );
+      const run: (signal: AbortSignal) => Promise<unknown> = styling
+        ? prepareStylist(input, stylist!)
+        : choosing
+          ? prepareOutfitChoice(input, chooseOutfit!)
+          : prepareAnalysis(
+              input,
+              analyze!,
+              analysisLanguage(request.headers['accept-language']),
+            );
       if (now() - windowStart >= 60_000) {
         windowStart = now();
         minuteRequests = 0;
@@ -190,12 +205,14 @@ export function createGarmentServer({
           controller.abort(
             new RequestError(
               504,
-              choosing
-                ? 'La elección con IA tardó demasiado. Puedes usar las sugerencias de Hoy.'
-                : 'El análisis tardó demasiado. Intenta de nuevo o continúa a mano.',
+              styling
+                ? 'El estilista tardó demasiado.'
+                : choosing
+                  ? 'La elección con IA tardó demasiado. Puedes usar las sugerencias de Hoy.'
+                  : 'El análisis tardó demasiado. Intenta de nuevo o continúa a mano.',
             ),
           ),
-        limits.providerTimeoutMs,
+        styling ? limits.stylistTimeoutMs : limits.providerTimeoutMs,
       );
       const onClose = () => {
         if (!response.writableEnded)
@@ -231,9 +248,11 @@ export function createGarmentServer({
         });
       else
         send(response, 502, {
-          error: choosing
-            ? 'No se pudo elegir con IA. Puedes usar las sugerencias de Hoy.'
-            : 'No se pudo analizar la foto. Intenta de nuevo o completa los datos a mano.',
+          error: styling
+            ? 'El estilista no pudo responder.'
+            : choosing
+              ? 'No se pudo elegir con IA. Puedes usar las sugerencias de Hoy.'
+              : 'No se pudo analizar la foto. Intenta de nuevo o completa los datos a mano.',
         });
     }
   }

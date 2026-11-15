@@ -23,7 +23,7 @@ La disponibilidad y los colores excluidos son restricciones. Clima, ocasión y r
 
 ## Servicios opcionales
 
-`src/weather` valida las respuestas y deriva el contexto sin modificar los valores manuales. La UI refresca al recuperar actividad y controla peticiones en curso. `src/ai` comparte un contrato estricto con `server`: el proxy llama al proveedor y devuelve atributos corregibles. No almacena fotos ni crea prendas. Véase [configuración y límites](integraciones.md).
+`src/weather` valida las respuestas y deriva el contexto sin modificar los valores manuales. La UI refresca al recuperar actividad y controla peticiones en curso. `useStylist` (`src/hooks/`) envía la consulta del estilista solo al pedirla, la cancela al cerrar la hoja y descarta una respuesta cuyo clóset, contexto, look o prenda fija ya cambiaron; la hoja vuelve a resolver los índices con las prendas actuales. `src/ai` comparte un contrato estricto con `server`: el proxy llama al proveedor y devuelve atributos corregibles. No almacena fotos ni crea prendas. Véase [configuración y límites](integraciones.md).
 
 El esquema v3 agrega `weather` con migración desde v1/v2 en la misma clave; conserva el inventario, fotos, guardados y preferencias.
 

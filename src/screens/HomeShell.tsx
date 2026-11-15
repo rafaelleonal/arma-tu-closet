@@ -118,6 +118,9 @@ export function HomeShell(props: HomeShellProps) {
               <StyleScreen
                 data={data}
                 update={update}
+                context={recs.context}
+                actions={actions}
+                saveError={autosave.saveError}
                 onPersonalize={props.onPersonalize}
                 onOpenOutfit={setSelectedOutfit}
                 onNoticeAfterSave={autosave.noticeAfterSave}

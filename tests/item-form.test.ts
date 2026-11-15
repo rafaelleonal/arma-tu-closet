@@ -4,9 +4,16 @@ import {
   defaultWarmth,
   itemFormErrors,
   itemFormFingerprint,
+  kindForCategory,
   suggestedItemName,
 } from '../src/components/itemForm';
-import { CATEGORIES, seedWardrobe } from '../src/domain';
+import {
+  CATEGORIES,
+  GARMENT_KINDS,
+  seedWardrobe,
+  type WardrobeItem,
+} from '../src/domain';
+import { createLocalData, isLocalData } from '../src/storage/schema';
 import { en } from '../src/i18n/en';
 import { es } from '../src/i18n/es';
 
@@ -34,6 +41,9 @@ test('discard protection catches photos and edits, while restored values are cle
     { available: !initial.available },
     { photoUri: 'file:///photo.jpg' },
     { colors: ['azul'] },
+    { kind: 'shirt' as const },
+    { pattern: 'stripes' as const },
+    { fit: 'loose' as const },
   ]) {
     assert.notEqual(itemFormFingerprint({ ...initial, ...patch }), fingerprint);
   }
@@ -59,4 +69,32 @@ test('default warmth stays inside the stored range and layers start warmer than 
   for (const category of CATEGORIES)
     assert.ok([0, 1, 2, 3].includes(defaultWarmth(category)));
   assert.ok(defaultWarmth('layer') > defaultWarmth('top'));
+});
+
+test('a category change drops a kind that no longer belongs, so the garment still saves', () => {
+  const shirt: WardrobeItem = {
+    ...seedWardrobe[0],
+    category: 'top',
+    kind: 'shirt',
+    pattern: 'stripes',
+    fit: 'slim',
+  };
+  const saves = (item: WardrobeItem) =>
+    isLocalData({ ...createLocalData(), items: [item] });
+  assert.ok(saves(shirt));
+  // Without the cleanup the document is invalid and the write would fail.
+  assert.equal(saves({ ...shirt, category: 'shoes' }), false);
+  for (const category of CATEGORIES) {
+    const kind = kindForCategory(shirt.kind, category);
+    assert.equal(kind, category === 'top' ? 'shirt' : undefined);
+    assert.ok(saves({ ...shirt, category, kind }), category);
+  }
+  assert.equal(kindForCategory(undefined, 'top'), undefined);
+  // Each kind is offered under exactly one category.
+  for (const kind of GARMENT_KINDS)
+    assert.equal(
+      CATEGORIES.filter((category) => kindForCategory(kind, category)).length,
+      1,
+      kind,
+    );
 });

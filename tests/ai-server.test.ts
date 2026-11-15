@@ -107,9 +107,28 @@ test('shared suggestion parser accepts only visible, bounded attributes', () => 
     { ...suggestion, colors: ['blanco', 'blanco'] },
     { ...suggestion, colors: ['invisible'] },
     { ...suggestion, rainReady: true },
+    { ...suggestion, kind: 'cape' },
+    { ...suggestion, pattern: 'floral' },
+    { ...suggestion, fit: 'XL' },
+    { ...suggestion, fit: 1 },
   ]) {
     assert.throws(() => parseGarmentSuggestion(invalid));
   }
+  assert.deepEqual(
+    parseGarmentSuggestion({
+      ...suggestion,
+      kind: 'blouse',
+      pattern: null,
+      fit: 'loose',
+    }),
+    { ...suggestion, kind: 'blouse', fit: 'loose' },
+  );
+  // A kind must belong to the suggested category; one from another category is dropped.
+  for (const mismatch of [
+    { ...suggestion, kind: 'jeans' },
+    { ...suggestion, kind: 'tee', category: 'shoes' },
+  ])
+    assert.equal(parseGarmentSuggestion(mismatch).kind, undefined);
 });
 
 test('valid image reaches injected provider and only suggestion leaves server', async (t) => {
@@ -334,6 +353,10 @@ test('provider errors and malformed output never leak raw errors, photos or unkn
       status: 'ok',
       suggestion: { ...suggestion, category: 'invented' },
     }),
+    async () => ({
+      status: 'ok',
+      suggestion: { ...suggestion, kind: 'cape' },
+    }),
     async () => ({ status: 'unclear', suggestion }),
   ]) {
     const server = await setup(t, { analyze });
@@ -420,6 +443,10 @@ test('deadline aborts external work and returns a bounded actionable timeout', a
 });
 
 test('AI SDK adapter uses Responses, explicit model, inline image, strict output and store:false without live network', async () => {
+  const described = {
+    status: 'ok',
+    suggestion: { ...suggestion, kind: 'shirt', pattern: null, fit: null },
+  };
   let calls = 0;
   const transport: typeof globalThis.fetch = async (url, init) => {
     calls++;
@@ -431,6 +458,10 @@ test('AI SDK adapter uses Responses, explicit model, inline image, strict output
     assert.equal(body.reasoning.effort, 'none');
     assert.equal(body.text.format.type, 'json_schema');
     assert.equal(body.text.format.strict, true);
+    // Strict output lists every key; the optional description is nullable, not omitted.
+    const schema = JSON.stringify(body.text.format.schema);
+    for (const value of ['kind', 'pattern', 'fit', 'dress-shoes', 'stripes'])
+      assert.ok(schema.includes(`"${value}"`), value);
     const user = body.input.find(
       (entry: { role: string }) => entry.role === 'user',
     );
@@ -457,7 +488,7 @@ test('AI SDK adapter uses Responses, explicit model, inline image, strict output
             content: [
               {
                 type: 'output_text',
-                text: JSON.stringify(success),
+                text: JSON.stringify(described),
                 annotations: [],
               },
             ],
@@ -478,7 +509,7 @@ test('AI SDK adapter uses Responses, explicit model, inline image, strict output
       parseImageRequest({ imageDataUrl: photo }),
       new AbortController().signal,
     ),
-    success,
+    described,
   );
   assert.equal(calls, 1);
 });

@@ -88,6 +88,54 @@ test('analysis sends only the explicitly supplied image and parses a validated s
   assert.deepEqual(result, suggestion);
 });
 
+test('a suggestion may describe type, pattern and fit, and older answers without them stay valid', async () => {
+  const described = {
+    ...suggestion,
+    kind: 'shirt',
+    pattern: 'stripes',
+    fit: 'regular',
+  };
+  assert.deepEqual(
+    await analyzeGarmentPhoto(imageDataUrl, {
+      apiUrl,
+      fetchImpl: jsonFetch({ suggestion: described }),
+    }),
+    described,
+  );
+  // Null is how the provider says "not visible"; the form never sees it.
+  assert.deepEqual(
+    await analyzeGarmentPhoto(imageDataUrl, {
+      apiUrl,
+      fetchImpl: jsonFetch({
+        suggestion: { ...suggestion, kind: null, pattern: null, fit: null },
+      }),
+    }),
+    suggestion,
+  );
+  // A real type from another category is dropped; the rest of the suggestion survives.
+  assert.deepEqual(
+    await analyzeGarmentPhoto(imageDataUrl, {
+      apiUrl,
+      fetchImpl: jsonFetch({
+        suggestion: { ...suggestion, kind: 'sneakers', pattern: 'stripes' },
+      }),
+    }),
+    { ...suggestion, pattern: 'stripes' },
+  );
+  for (const invalid of [
+    { ...suggestion, kind: 'cape' },
+    { ...suggestion, pattern: 'polka' },
+    { ...suggestion, fit: 'oversized' },
+  ])
+    await assert.rejects(
+      analyzeGarmentPhoto(imageDataUrl, {
+        apiUrl,
+        fetchImpl: jsonFetch({ suggestion: invalid }),
+      }),
+      errorCode('response'),
+    );
+});
+
 test('invalid suggestions and non-JSON responses never reach the editor', async () => {
   for (const body of [
     {},

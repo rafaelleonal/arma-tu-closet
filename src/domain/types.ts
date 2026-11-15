@@ -45,7 +45,44 @@ export interface StyleGoal {
   targetStyleIds: StyleId[];
   exploring: boolean;
   colorTone?: ColorTone;
+  /** Optional in v3: the look the person asks the stylist for, in their own words. It never scores outfits. */
+  look?: string;
 }
+export const MAX_LOOK_LENGTH = 60;
+
+/** What the garment is, by category. Optional description; the local rules never score it. */
+export const KINDS_BY_CATEGORY = {
+  top: ['tee', 'shirt', 'polo', 'sweater', 'hoodie', 'tank', 'blouse'],
+  bottom: [
+    'jeans',
+    'chinos',
+    'trousers',
+    'shorts',
+    'skirt',
+    'joggers',
+    'leggings',
+  ],
+  'one-piece': ['dress', 'jumpsuit'],
+  shoes: ['sneakers', 'boots', 'loafers', 'dress-shoes', 'sandals', 'heels'],
+  layer: ['jacket', 'blazer', 'coat', 'cardigan', 'vest'],
+  accessory: ['hat', 'belt', 'scarf', 'bag', 'watch', 'jewelry', 'sunglasses'],
+} as const satisfies Record<Category, readonly string[]>;
+export type GarmentKind = (typeof KINDS_BY_CATEGORY)[Category][number];
+export const GARMENT_KINDS: readonly GarmentKind[] =
+  Object.values(KINDS_BY_CATEGORY).flat();
+export const kindsFor = (category: Category): readonly GarmentKind[] =>
+  KINDS_BY_CATEGORY[category];
+
+export const PATTERNS = [
+  'solid',
+  'graphic',
+  'stripes',
+  'checks',
+  'print',
+] as const;
+export type Pattern = (typeof PATTERNS)[number];
+export const FITS = ['slim', 'regular', 'loose'] as const;
+export type Fit = (typeof FITS)[number];
 
 /** Plain, JSON-serializable local wardrobe data. No gender is inferred. */
 export interface WardrobeItem {
@@ -67,6 +104,10 @@ export interface WardrobeItem {
   isDemo?: boolean;
   /** Optional explicit labels; legacy garments stay untagged. */
   styleIds?: StyleId[];
+  /** Optional in v3. A kind always belongs to the garment's category. */
+  kind?: GarmentKind;
+  pattern?: Pattern;
+  fit?: Fit;
 }
 
 export interface RecommendationContext {

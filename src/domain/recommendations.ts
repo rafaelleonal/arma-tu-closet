@@ -270,6 +270,17 @@ function makeOutfit(
   };
 }
 
+/**
+ * Builds an outfit from garments chosen elsewhere (for example the stylist), with the
+ * same id, score, reasons and warnings as a rule-generated one. Undefined without a valid base.
+ */
+export function composeOutfit(
+  items: WardrobeItem[],
+  context: RecommendationContext,
+): Outfit | undefined {
+  return isValidOutfit(items) ? makeOutfit(items, context) : undefined;
+}
+
 /** A complete base is top + bottom OR one-piece, always with shoes. Extras are optional. */
 export function isValidOutfit(items: WardrobeItem[]): boolean {
   if (

@@ -1,3 +1,15 @@
+# Estilista con IA y descripción de prendas — 14/11/2026
+
+Estado: implementado en el árbol de trabajo, solo para desarrollo con el servidor local ([ADR-013](adr/0013-estilista-con-ia.md)). Tres agentes Claude Opus hicieron atributos de prenda, contrato y servidor, e interfaz; el agente principal puso la base de tipos y esquema, revisó los tres diffs y corrigió dos comportamientos: un tipo de otra categoría ya no invalida toda la sugerencia del análisis, y escribir un look nuevo ya no borra la respuesta en pantalla.
+
+- `pnpm typecheck`, `pnpm lint` y `pnpm format:check`: sin errores. `pnpm test`: **127/127**.
+- Navegador en `http://localhost:8082`, 375 px, clóset de ejemplo: abrir Estilista desde Mi estilo, pedir «old money», ver la espera con Cancelar y la respuesta con resumen, prendas clave, un look y «Te falta». El look sin calzado que devolvió el proveedor no se mostró. El look pedido quedó guardado en el tablero. Con el servidor apagado, el error de conexión aparece y no se presenta como éxito. Acceso desde Combínala con la prenda fija. Tipo, estampado y corte de una prenda se guardaron en el documento local. Respuesta revisada en Medianoche.
+- **Proveedor simulado:** todas las respuestas del recorrido vinieron de un estilista falso inyectado en el servidor local. No hubo ninguna llamada a OpenRouter ni a OpenAI.
+
+Sin verificar: calidad, latencia y costo con el modelo real; el esquema ampliado del análisis de foto contra OpenAI; iOS y Android; teclado, lector de pantalla y 320 px en las pantallas nuevas; cambiar una prenda de un look y registrar uso desde la hoja.
+
+---
+
 # Verificación de clima y registro asistido — 23/10/2026
 
 Estado: implementación local integrada. Tres agentes GPT-6.1 Sol separaron clima/persistencia, editor/cliente y servidor; el agente principal revisó los archivos, integró la UI y ejecutó la comprobación conjunta.

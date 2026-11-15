@@ -7,18 +7,22 @@ import {
   type Outfit,
 } from '../domain';
 import type { LocalData } from '../storage/local';
+import type { UpdateData } from '../hooks/useLocalData';
+import { useStylistAvailable } from '../hooks/useStylist';
 import { SwapSheet, type SwapTarget } from '../components/OutfitSheets';
 import { Sheet, useSheetStageHeight } from '../components/Sheet';
 import { OutfitDeck } from '../components/today/OutfitDeck';
 import { Button, useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import type { OutfitActions } from './actions';
+import { StylistSheet } from './StylistSheet';
 
 /** Header, the line about the chosen garment, a bubble, the page dots, the actions and padding. */
 const AROUND_STAGE = 390;
 
 export function CombineGarmentSheet({
   data,
+  update,
   context,
   itemId,
   actions,
@@ -28,6 +32,7 @@ export function CombineGarmentSheet({
   onNotice,
 }: {
   data: LocalData;
+  update: UpdateData;
   context: Context;
   itemId: string;
   actions: OutfitActions;
@@ -44,6 +49,8 @@ export function CombineGarmentSheet({
   const [adjusted, setAdjusted] = useState<Record<string, Outfit>>({});
   // The idea in view when a swap opened, to come back to it.
   const [page, setPage] = useState(0);
+  const [stylistOpen, setStylistOpen] = useState(false);
+  const stylistAvailable = useStylistAvailable();
   const compact = data.appearance.outfitLayout === 'compact';
   const stageHeight = useSheetStageHeight(AROUND_STAGE, compact);
   const result = useMemo(
@@ -63,6 +70,19 @@ export function CombineGarmentSheet({
     }
   }
   const outfits = [...proposals.values()].map(({ outfit }) => outfit);
+
+  if (stylistOpen)
+    return (
+      <StylistSheet
+        data={data}
+        context={context}
+        update={update}
+        actions={actions}
+        saveError={saveError}
+        anchorId={itemId}
+        onClose={() => setStylistOpen(false)}
+      />
+    );
 
   if (swap) {
     return (
@@ -140,6 +160,14 @@ export function CombineGarmentSheet({
           ) : null}
         </>
       )}
+      {stylistAvailable && item ? (
+        <Button
+          secondary
+          label={t.stylist.fromCombine}
+          onPress={() => setStylistOpen(true)}
+          style={{ marginTop: 16 }}
+        />
+      ) : null}
     </Sheet>
   );
 }

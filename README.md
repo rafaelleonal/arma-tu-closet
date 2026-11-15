@@ -10,14 +10,14 @@ App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto indi
 - Usar la app en español o en inglés: sigue el idioma del teléfono, o elige uno en **Ajustes → Idioma** ([ADR-012](docs/adr/0012-idiomas-con-catalogos-tipados.md)).
 - Activar o desactivar la vibración en móvil; las transiciones respetan Reducir movimiento.
 - Personalizar la apariencia con los temas Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
-- Agregar prendas con lo esencial (categoría y colores; foto y nombre opcionales) y ajustar en **Más detalles** ocasiones, abrigo, lluvia y estilos. Editar también la disponibilidad.
+- Agregar prendas con lo esencial (categoría y colores; foto y nombre opcionales) y ajustar en **Más detalles** tipo, estampado y corte (opcionales; el tipo depende de la categoría), ocasiones, abrigo, lluvia y estilos. Editar también la disponibilidad.
 - Obtener hasta tres sugerencias con clima automático de Open-Meteo o clima manual, y la ocasión elegida; cambiar una prenda o pedir otra combinación.
 - Armar conjuntos por categorías, guardarlos y registrar cuándo los usaste. Guardar y usar son acciones distintas.
 - Ver tu ropa en **Mi clóset** como álbum de stickers, igual para el clóset de ejemplo y para la ropa propia.
 - En iOS 17+ con la build de desarrollo, **Quitar fondo** recorta la foto de una prenda en el teléfono y conserva la original ([ADR-006](docs/adr/0006-recorte-de-fondo-en-dispositivo.md)).
 - Conservar el clóset, preferencias, fotos y uso en el dispositivo. Puedes empezar con ropa propia o elegir una demo identificada como ejemplo, con fotos de prendas recortadas ([créditos](assets/demo/README.md)).
 
-Las ilustraciones son dibujos genéricos; en Hoy, las prendas se muestran como stickers: su foto recortada o, si no tiene, ese dibujo. Puedes analizar una foto con IA para proponer nombre, categoría y colores: revisas y confirmas la propuesta antes de incorporarla al formulario, y guardas la prenda por separado. Los demás atributos siguen siendo manuales.
+Las ilustraciones son dibujos genéricos; en Hoy, las prendas se muestran como stickers: su foto recortada o, si no tiene, ese dibujo. Puedes analizar una foto con IA para proponer nombre, categoría y colores, y si se ven, tipo, estampado y corte: revisas y confirmas la propuesta antes de incorporarla al formulario, y guardas la prenda por separado. Los demás atributos siguen siendo manuales.
 
 Desde **Mi clóset**, abre una prenda guardada y toca **Combínala**. La app propone hasta dos conjuntos con esa pieza fija y el contexto de Hoy. Puedes cambiar las demás prendas, guardar o registrar el uso. Si falta una categoría, puedes agregar una prenda y volver a la misma selección.
 
@@ -26,6 +26,8 @@ Marca **Quiero usarla más** al editar una prenda. Si encaja con el contexto y l
 En **Mi estilo → Quiero probar**, indica cómo te vistes hoy y cómo quieres verte. La **prueba de colorimetría** compara colores junto a tu selfie, como una prueba con telas, y propone tu paleta; la foto no sale del teléfono ni se guarda ([ADR-010](docs/adr/0010-colorimetria-en-el-dispositivo.md)). Hoy muestra entonces **Algo nuevo**: combina hacia ese objetivo con tu ropa y avisa qué categorías no tienen prendas de ese estilo.
 
 En desarrollo, **Elegir con IA** puede priorizar una opción de Hoy entre conjuntos que ya encajan con el contexto. El proxy local admite OpenRouter con Claude Sonnet 5.5 para comparar esa elección con el orden local. [Configuración para iOS](docs/integraciones.md#elección-de-conjunto-en-hoy) · [Criterios](docs/recomendaciones.md#elección-opcional-con-ia).
+
+En desarrollo, con el servidor local, **Mi estilo → Estilista · IA** arma un look pedido con tus palabras («old money», «rock»), y **Combínala** ofrece pedirlo con esa prenda fija. Muestra un resumen, las prendas tuyas que ya lo sostienen, hasta tres looks que pasan las reglas del clóset (puedes cambiar prendas, guardarlos o registrar el uso) y, aparte, lo que te falta, sin enlaces ni compras. Solo se consulta al tocar **Pedir opinión**: se envían nombre y detalles de las prendas disponibles, nunca fotos. El último look pedido se guarda en tu objetivo de estilo. [Criterios](docs/recomendaciones.md#estilista) · [ADR-013](docs/adr/0013-estilista-con-ia.md).
 
 ## Empezar
 
@@ -134,7 +136,7 @@ Límites actuales que afectan el uso:
 - El esquema v3 migra v1/v2 y conserva la clave `@arma-tu-outfit/v1` para migrar datos existentes; un documento inválido no se reemplaza por la demo.
 - En web, el JSON completo —incluidas fotos— tiene un límite interno de 2 millones de caracteres; no equivale a la cuota garantizada del navegador. En móvil, las fotos se copian al directorio de documentos de la app. Los archivos que quedan sin referencias aún no se limpian automáticamente.
 - No hay deshacer uso ni edición del historial. Los guardados conservan una instantánea; registrar uso revalida las prendas actuales. El compositor elige categorías, no es un lienzo para arrastrar prendas.
-- Sin tendencias, compras, pagos ni aprendizaje de gustos. La IA asiste en nombre, categoría y colores de una prenda. En desarrollo también puede elegir entre conjuntos válidos. Las restricciones de colores aplican a sugerencias e intercambios; el armado manual permite elegir entre las prendas disponibles.
+- Sin tendencias, compras, pagos ni aprendizaje de gustos. La IA asiste en nombre, categoría, colores, tipo, estampado y corte de una prenda. En desarrollo también puede elegir entre conjuntos válidos y, como estilista, proponer looks con tu ropa; no conoce tendencias actuales y lo que falta es solo una descripción. Las restricciones de colores aplican a sugerencias e intercambios; el armado manual permite elegir entre las prendas disponibles.
 
 ## Documentación y próximos pasos
 

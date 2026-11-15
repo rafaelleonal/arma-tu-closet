@@ -57,6 +57,7 @@ export function ClosetSheets({
   return (
     <CombineGarmentSheet
       data={data}
+      update={update}
       context={context}
       itemId={combineItemId}
       actions={actions}

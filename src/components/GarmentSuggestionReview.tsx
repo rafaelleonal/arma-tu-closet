@@ -7,6 +7,8 @@ import {
   type GarmentSuggestion,
 } from '../ai/contracts';
 import { Button, Chip, colorHex, FieldLabel, useUI } from './ui';
+import { DescriptionChoices } from './item-editor/DescriptionChoices';
+import { kindForCategory } from './itemForm';
 
 export function GarmentSuggestionReview({
   suggestion,
@@ -47,7 +49,13 @@ export function GarmentSuggestionReview({
             key={category}
             label={t.categories[category]}
             selected={draft.category === category}
-            onPress={() => setDraft((current) => ({ ...current, category }))}
+            onPress={() =>
+              setDraft((current) => ({
+                ...current,
+                category,
+                kind: kindForCategory(current.kind, category),
+              }))
+            }
           />
         ))}
       </View>
@@ -70,6 +78,12 @@ export function GarmentSuggestionReview({
           />
         ))}
       </View>
+      <DescriptionChoices
+        category={draft.category}
+        value={draft}
+        onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+        titles={{ kind: copy.kind, pattern: copy.pattern, fit: copy.fit }}
+      />
       {error ? (
         <Text
           accessibilityRole="alert"

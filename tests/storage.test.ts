@@ -499,3 +499,39 @@ test('an invalid style goal is a recoverable error, not replaced data', () => {
     assert.throws(() => parseLocalData(raw), /Tus datos no se reemplazaron/);
   }
 });
+
+test('la descripción opcional de una prenda y el look sobreviven a guardar y leer', () => {
+  const data = fixture();
+  const top = data.items.find((item) => item.category === 'top')!;
+  Object.assign(top, { kind: 'tee', pattern: 'graphic', fit: 'loose' });
+  data.styleGoal = { targetStyleIds: [], exploring: false, look: 'rockstar' };
+  const restored = parseLocalData(serializeLocalData(data));
+  assert.deepEqual(restored, data);
+  // Un documento anterior, sin estos campos, sigue siendo válido.
+  assert.equal(isLocalData(fixture()), true);
+});
+
+test('rechaza un tipo de otra categoría, valores desconocidos y un look inválido', () => {
+  const withItem = (extra: Record<string, unknown>) => {
+    const data = fixture();
+    const top = data.items.find((item) => item.category === 'top')!;
+    Object.assign(top, extra);
+    return data;
+  };
+  for (const extra of [
+    { kind: 'jeans' },
+    { kind: 'cape' },
+    { pattern: 'dots' },
+    { fit: 'huge' },
+  ])
+    assert.equal(isLocalData(withItem(extra)), false, JSON.stringify(extra));
+  for (const look of ['', ' rock', 'x'.repeat(61), 'old\nmoney', 7])
+    assert.equal(
+      isLocalData({
+        ...fixture(),
+        styleGoal: { targetStyleIds: [], exploring: false, look },
+      }),
+      false,
+      JSON.stringify(look),
+    );
+});

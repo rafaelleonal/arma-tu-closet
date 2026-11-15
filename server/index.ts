@@ -3,6 +3,7 @@ import {
   createOpenRouterOutfitChooser,
 } from './outfitChoice';
 import { createGarmentServer } from './app';
+import { createOpenRouterStylist } from './stylist';
 import { createOpenAiAnalyzer, DEFAULT_OPENAI_MODEL } from './openai';
 
 const port = Number(process.env.AI_SERVER_PORT || 8787);
@@ -19,7 +20,13 @@ const chooseOutfit = openRouterKey
       process.env.OPENROUTER_OUTFIT_MODEL?.trim() || undefined,
     )
   : openAiChooser;
-const server = createGarmentServer({ analyze, chooseOutfit });
+const stylist = openRouterKey
+  ? createOpenRouterStylist(
+      openRouterKey,
+      process.env.OPENROUTER_STYLIST_MODEL?.trim() || undefined,
+    )
+  : undefined;
+const server = createGarmentServer({ analyze, chooseOutfit, stylist });
 server.on('error', () => {
   console.error(
     'No se pudo iniciar el servidor local de análisis. Revisa AI_SERVER_PORT.',
@@ -28,6 +35,6 @@ server.on('error', () => {
 });
 server.listen(port, '127.0.0.1', () => {
   console.log(
-    `Servidor local de IA: http://127.0.0.1:${port} · Fotos: ${analyze ? 'OpenAI' : 'desactivado'} · Conjuntos: ${openRouterKey ? 'OpenRouter' : key ? 'OpenAI' : 'desactivado'}`,
+    `Servidor local de IA: http://127.0.0.1:${port} · Fotos: ${analyze ? 'OpenAI' : 'desactivado'} · Conjuntos: ${openRouterKey ? 'OpenRouter' : key ? 'OpenAI' : 'desactivado'} · Estilista: ${stylist ? 'OpenRouter' : 'desactivado'}`,
   );
 });

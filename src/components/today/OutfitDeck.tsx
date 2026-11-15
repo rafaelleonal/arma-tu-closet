@@ -43,6 +43,8 @@ interface OutfitDeckProps {
   reserved?: number;
   /** Sits to the right of the page indicator. */
   trailing?: React.ReactNode;
+  /** By outfit id, goes above its reasons, such as the stylist's note. */
+  captions?: Record<string, React.ReactNode>;
 }
 
 /** Today's ideas, one per page. The actions below always act on the page in view. */
@@ -95,7 +97,11 @@ export function OutfitDeck(props: OutfitDeckProps) {
         {width
           ? outfits.map((outfit) => (
               <View key={outfit.id} style={{ width }}>
-                <OutfitNotes outfit={outfit} showReasons={showReasons} />
+                <OutfitNotes
+                  outfit={outfit}
+                  showReasons={showReasons}
+                  caption={props.captions?.[outfit.id]}
+                />
                 <OutfitStage
                   outfit={outfit}
                   width={width}
@@ -150,9 +156,11 @@ export function OutfitDeck(props: OutfitDeckProps) {
 function OutfitNotes({
   outfit,
   showReasons,
+  caption,
 }: {
   outfit: Outfit;
   showReasons: boolean;
+  caption?: React.ReactNode;
 }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
@@ -160,6 +168,7 @@ function OutfitNotes({
   const reasons = showReasons ? outfit.reasons.slice(0, 2) : [];
   return (
     <View style={styles.notes}>
+      {caption}
       {reasons.length ? (
         <Bubble>{reasons.map((code) => reasonText(t, code)).join(' ')}</Bubble>
       ) : null}
