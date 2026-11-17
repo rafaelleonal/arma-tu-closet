@@ -468,6 +468,25 @@ export const es = {
     patternTitle: 'Estampado · opcional',
     fitTitle: 'Corte · opcional',
   },
+  capture: {
+    hint: 'Ponme sobre un fondo liso',
+    withoutPhoto: 'Sin foto',
+    photoFailed: 'No pudimos abrir esa foto. Prueba con otra.',
+    noCamera:
+      'No encontramos una cámara en este dispositivo. Elige una foto o agrega la prenda sin foto.',
+    allowHint:
+      'Permite la cámara para fotografiar tu prenda. También puedes elegir una foto.',
+    allow: 'Permitir cámara',
+    retake: 'Repetir foto',
+    photoLabel: 'Foto de la prenda',
+    iAm: 'Soy',
+    myColor: 'Mi color',
+    save: 'Guardar en el clóset',
+    saved: 'Ya estoy en tu clóset',
+    combineHint: '¿Vemos con qué me llevo bien?',
+    another: 'Agregar otra prenda',
+    editDetails: 'Editar detalles',
+  },
   photo: {
     saving: 'Guardando foto…',
     choose: 'Elegir foto',

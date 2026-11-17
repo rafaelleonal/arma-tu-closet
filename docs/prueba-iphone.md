@@ -12,7 +12,7 @@ Para abrirlo en el teléfono:
 npx expo start --go --lan
 ```
 
-Expo Go sirve para probar flujo, cámara, ubicación, archivos y haptics. No valida los textos de permiso de `app.json` ni el arranque sin Metro; eso requiere una development build o una build propia, según el [plan de distribución](deploy-plan.md).
+Expo Go sirve para probar flujo, cámara, ubicación, archivos y haptics. La cámara de Agregar prenda usa `expo-camera`: una development build anterior al 16/11/2026 no la incluye y hay que recompilarla. No valida los textos de permiso de `app.json` ni el arranque sin Metro; eso requiere una development build o una build propia, según el [plan de distribución](deploy-plan.md).
 
 **Histórico (23/10/2026):** cuando el proyecto estaba en SDK 55 y Expo Go de App Store se quedaba en SDK 54, `scripts/prepare-expo-go-preview.mjs` preparaba una copia temporal SDK 54 servida en el puerto 8083 ([QR de entonces](evidence/expo-go-iphone-qr.png), ya caducado). El script se conserva como referencia; no se usa con SDK 58.
 
@@ -30,10 +30,10 @@ El servidor de análisis no está iniciado ni expuesto. La prueba de cámara y a
 
 | Prueba | Pasos | Resultado esperado | Estado |
 |---|---|---|---|
-| Cámara permitida | Mi clóset → Agregar prenda → Tomar foto → permitir → capturar y aceptar | Vista de la foto y formulario editable; todavía no hay una prenda guardada. | Pendiente en iPhone |
-| Cancelar cámara/galería | Abrir captura/selector y cancelar; repetir con una foto ya elegida | No cambia la foto anterior ni el resto de los campos. | Pendiente en iPhone |
-| Cámara denegada | Si el permiso aún no se pidió, denegarlo; si ya se permitió, desactivar Cámara en los ajustes de Expo Go y volver a Tomar foto | Mensaje junto a las acciones, Abrir Ajustes cuando no se puede volver a solicitar; alta manual y galería siguen disponibles. | Pendiente en iPhone |
-| Recuperar permiso | Abrir Ajustes → activar Cámara → regresar → Tomar foto | Permite capturar sin perder los campos del formulario. El sistema puede reiniciar la app al cambiar permisos; si ocurre, registrar el comportamiento. | Pendiente en iPhone |
+| Cámara permitida | Mi clóset → Agregar prenda → Permitir cámara → permitir → disparar | La cámara ocupa la pantalla; al disparar aparece la foto con **Soy** y **Mi color**. Todavía no hay una prenda guardada ni una foto copiada. | Pendiente en iPhone |
+| Cancelar cámara/galería | En la cámara, Elegir foto y cancelar; tomar una foto y tocar Repetir foto; cerrar con × | Vuelve a la cámara o al clóset sin guardar ninguna prenda. Editar la foto de una prenda existente y cancelar no cambia la foto anterior ni el resto de los campos. | Pendiente en iPhone |
+| Cámara denegada | Si el permiso aún no se pidió, denegarlo; si ya se permitió, desactivar Cámara en los ajustes de la app y volver a Agregar prenda | Mensaje en la misma pantalla, Abrir Ajustes cuando no se puede volver a solicitar; **Elegir foto** y **Sin foto** siguen disponibles. | Pendiente en iPhone |
+| Recuperar permiso | Abrir Ajustes → activar Cámara → regresar → Agregar prenda | Muestra la cámara. El sistema puede reiniciar la app al cambiar permisos; si ocurre, registrar el comportamiento. | Pendiente en iPhone |
 | Galería | Elegir foto con el selector del sistema | Acceso a la selección elegida; no exigir acceso completo a la biblioteca solo para seleccionar una imagen. | Pendiente en iPhone |
 | Validación | Quitar el único color, o abrir Más detalles y quitar la única ocasión, y guardar | Error junto al campo y desplazamiento hacia él. El nombre es opcional: vacío se guarda como «Categoría · color». | Web comprobado; nativo pendiente |
 | Cierre accidental | Escribir nombre/cambiar foto → Cerrar → Seguir editando | Conserva cambios. Descartar cambios cierra sin modificar el clóset guardado. Un editor intacto cierra directamente. | Web comprobado; nativo pendiente |

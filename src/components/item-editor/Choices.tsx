@@ -82,17 +82,20 @@ export function ColorChoices({
   value,
   onChange,
   error,
+  label,
 }: {
   value: string[];
   onChange: (colors: string[]) => void;
   error?: string;
+  /** Replaces the question the editor asks. */
+  label?: string;
 }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const t = useCopy();
   return (
     <>
-      <FieldLabel>{t.itemEditor.whichColor}</FieldLabel>
+      <FieldLabel>{label ?? t.itemEditor.whichColor}</FieldLabel>
       <View style={styles.grid}>
         {COLOR_OPTIONS.map((color) => {
           const selected = value.includes(color);

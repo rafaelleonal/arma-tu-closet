@@ -40,6 +40,29 @@ export function defaultWarmth(category: Category): WardrobeItem['warmth'] {
   return category === 'layer' ? 2 : category === 'accessory' ? 0 : 1;
 }
 
+/**
+ * A garment added from the camera: the person chose what it is and its colors, and the rest
+ * starts like a new garment in the editor, where it can be changed later.
+ */
+export function capturedItem(
+  t: Copy,
+  input: { id: string; category: Category; colors: string[]; photoUri: string },
+): WardrobeItem {
+  return {
+    id: input.id,
+    name: suggestedItemName(t, input.category, input.colors),
+    category: input.category,
+    colors: input.colors,
+    occasions: ['casual'],
+    warmth: defaultWarmth(input.category),
+    rainReady: false,
+    styleIds: [],
+    available: true,
+    photoUri: input.photoUri,
+    isDemo: false,
+  };
+}
+
 /** A kind survives a category change only if it belongs there; otherwise saving would fail. */
 export function kindForCategory(
   kind: GarmentKind | undefined,

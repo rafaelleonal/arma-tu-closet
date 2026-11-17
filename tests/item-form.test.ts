@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  capturedItem,
   defaultWarmth,
   itemFormErrors,
   itemFormFingerprint,
@@ -97,4 +98,20 @@ test('a category change drops a kind that no longer belongs, so the garment stil
       1,
       kind,
     );
+});
+
+test('a garment added from the camera is complete in every category and both languages', () => {
+  for (const t of [es, en])
+    for (const category of CATEGORIES) {
+      const item = capturedItem(t, {
+        id: 'item-1',
+        category,
+        colors: ['azul'],
+        photoUri: 'file:///wardrobe/photo.jpg',
+      });
+      assert.ok(Object.values(itemFormErrors(item)).every((value) => !value));
+      assert.equal(item.warmth, defaultWarmth(category));
+      assert.equal(item.cutoutUri, undefined);
+      assert.ok(isLocalData({ ...createLocalData(), items: [item] }));
+    }
 });

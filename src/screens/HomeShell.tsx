@@ -6,7 +6,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { Outfit, WardrobeItem } from '../domain';
+import type { Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import type { Autosave } from '../hooks/useAutosave';
@@ -30,7 +30,7 @@ import { QaClosetToggle, useQaCloset } from '../components/QaClosetToggle';
 import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import { createOutfitActions } from './actions';
-import { ClosetSheets } from './ClosetSheets';
+import { ClosetSheets, type Editor } from './ClosetSheets';
 import { ClosetScreen } from './ClosetScreen';
 import { StyleScreen } from './StyleScreen';
 import { TodayScreen } from './TodayScreen';
@@ -55,7 +55,7 @@ export function HomeShell(props: HomeShellProps) {
   useEffect(() => {
     contentScroll.current?.scrollTo({ y: 0, animated: false });
   }, [tab]);
-  const [editor, setEditor] = useState<WardrobeItem | 'new' | null>(null);
+  const [editor, setEditor] = useState<Editor>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedOutfit, setSelectedOutfit] = useState<Outfit | null>(null);
@@ -106,7 +106,7 @@ export function HomeShell(props: HomeShellProps) {
                 items={qa.items ?? data.items}
                 // A test closet is read-only, so nothing it shows reaches the local document.
                 update={qa.items ? () => {} : update}
-                onAdd={() => setEditor('new')}
+                onAdd={() => setEditor('capture')}
                 onEdit={qa.items ? () => {} : setEditor}
                 onManual={() => setManualOpen(true)}
                 onDemoReady={() =>

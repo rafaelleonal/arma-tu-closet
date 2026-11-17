@@ -36,6 +36,15 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Toma una foto para agregar una prenda a tu clóset.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Usa tu ubicación aproximada para encontrar tu ciudad y mostrar su clima.",

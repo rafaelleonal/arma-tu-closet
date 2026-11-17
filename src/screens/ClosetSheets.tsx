@@ -3,12 +3,14 @@ import type { Context, WardrobeItem } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
 import type { UpdateData } from '../hooks/useLocalData';
+import { CaptureFlow } from '../components/capture/CaptureFlow';
 import { ItemEditor } from '../components/ItemEditor';
 import { CombineGarmentSheet } from './CombineGarmentSheet';
 import { useCopy } from '../i18n';
 import type { OutfitActions } from './actions';
 
-type Editor = WardrobeItem | 'new' | null;
+/** `capture` adds a garment from its photo; `new` is the form without one. */
+export type Editor = WardrobeItem | 'new' | 'capture' | null;
 
 export function ClosetSheets({
   data,
@@ -32,6 +34,30 @@ export function ClosetSheets({
   setCombineItemId: (id: string | null) => void;
 }) {
   const t = useCopy();
+  const saveItem = (item: WardrobeItem) =>
+    update((current) => ({
+      ...current,
+      items: current.items.some((value) => value.id === item.id)
+        ? current.items.map((value) => (value.id === item.id ? item : value))
+        : [item, ...current.items],
+    }));
+  if (editor === 'capture') {
+    return (
+      <CaptureFlow
+        // An outfit needs at least two more garments ready to wear.
+        canCombine={data.items.filter((item) => item.available).length >= 3}
+        saveError={autosave.saveError}
+        onSave={saveItem}
+        onClose={() => setEditor(null)}
+        onWithoutPhoto={() => setEditor('new')}
+        onEdit={setEditor}
+        onCombine={(item) => {
+          setEditor(null);
+          setCombineItemId(item.id);
+        }}
+      />
+    );
+  }
   if (editor) {
     return (
       <ItemEditor
@@ -39,14 +65,7 @@ export function ClosetSheets({
         onClose={() => setEditor(null)}
         onCombine={(item) => setCombineItemId(item.id)}
         onSave={(item) => {
-          update((current) => ({
-            ...current,
-            items: current.items.some((value) => value.id === item.id)
-              ? current.items.map((value) =>
-                  value.id === item.id ? item : value,
-                )
-              : [item, ...current.items],
-          }));
+          saveItem(item);
           setEditor(null);
           autosave.noticeAfterSave(t.notices.itemSaved);
         }}
@@ -63,7 +82,7 @@ export function ClosetSheets({
       actions={actions}
       saveError={autosave.saveError}
       onClose={() => setCombineItemId(null)}
-      onAdd={() => setEditor('new')}
+      onAdd={() => setEditor('capture')}
       onNotice={autosave.setNotice}
     />
   );

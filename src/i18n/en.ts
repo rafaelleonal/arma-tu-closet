@@ -450,6 +450,25 @@ export const en: Copy = {
     patternTitle: 'Pattern · optional',
     fitTitle: 'Fit · optional',
   },
+  capture: {
+    hint: 'Lay me on a plain background',
+    withoutPhoto: 'No photo',
+    photoFailed: "We couldn't open that photo. Try another one.",
+    noCamera:
+      "We couldn't find a camera on this device. Choose a photo or add the garment without one.",
+    allowHint:
+      'Allow the camera to photograph your garment. You can also choose a photo.',
+    allow: 'Allow camera',
+    retake: 'Retake photo',
+    photoLabel: 'Photo of the garment',
+    iAm: 'I am',
+    myColor: 'My color',
+    save: 'Save to closet',
+    saved: "I'm in your closet now",
+    combineHint: 'Shall we see what I go well with?',
+    another: 'Add another garment',
+    editDetails: 'Edit details',
+  },
   photo: {
     saving: 'Saving photo…',
     choose: 'Choose photo',
