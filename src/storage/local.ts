@@ -1,6 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
+import {
+  fromStoredPhotoRef,
+  mapPhotoRefs,
+  toStoredPhotoRef,
+} from './photoRefs';
 import { parseLocalData, serializeLocalData, type LocalData } from './schema';
 export type {
   LocalData,
@@ -19,13 +24,22 @@ export {
 } from './schema';
 const KEY = '@arma-tu-outfit/v1';
 let writes: Promise<void> = Promise.resolve();
+/** Where closet photos live in this install; web keeps them inside the document instead. */
+const documents = () =>
+  Platform.OS === 'web' ? undefined : FileSystem.documentDirectory;
+/** Photos come back with the address they have in this install, whatever install saved them. */
 export async function readLocalData(): Promise<LocalData | null> {
   const raw = await AsyncStorage.getItem(KEY);
   if (!raw) return null;
-  return parseLocalData(raw);
+  const folder = documents();
+  return mapPhotoRefs(parseLocalData(raw), (ref) =>
+    fromStoredPhotoRef(ref, folder),
+  );
 }
+/** The document names closet photos by their file, never by this install's absolute path. */
 export async function writeLocalData(data: LocalData): Promise<void> {
-  const payload = serializeLocalData(data, Platform.OS === 'web');
+  const stored = documents() ? mapPhotoRefs(data, toStoredPhotoRef) : data;
+  const payload = serializeLocalData(stored, Platform.OS === 'web');
   const next = writes
     .catch(() => undefined)
     .then(() => AsyncStorage.setItem(KEY, payload));

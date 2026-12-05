@@ -14,7 +14,15 @@ Guardar un documento JSON validado con AsyncStorage. El esquema inicial de esta 
 
 La aplicación hidrata antes de escribir, serializa escrituras y confirma los cambios después de resolver el guardado. La demo se incorpora solo cuando la persona la elige; un clóset vacío es un estado válido.
 
-En móvil, copiar fotos al directorio de documentos de la app y guardar su URI. En web, guardar una data URI y limitar el documento completo a 2 millones de caracteres. Este límite es una protección interna, no una promesa de cuota disponible. La ampliación de [ADR-004](0004-servicios-externos-opcionales.md) permite analizar una foto por acción explícita, sin cambiar su persistencia local.
+En móvil, copiar fotos al directorio de documentos de la app y guardar su URI (corregido el 5/12/2026: ver «Referencia de las fotos»). En web, guardar una data URI y limitar el documento completo a 2 millones de caracteres. Este límite es una protección interna, no una promesa de cuota disponible. La ampliación de [ADR-004](0004-servicios-externos-opcionales.md) permite analizar una foto por acción explícita, sin cambiar su persistencia local.
+
+## Referencia de las fotos (corrección del 5/12/2026)
+
+Guardar la URI completa fue un error: en iOS la ruta del directorio de documentos incluye un identificador del contenedor que cambia al reinstalar la app y puede cambiar al actualizarla. El archivo seguía en su sitio, pero el documento apuntaba a una carpeta que ya no existía y la prenda mostraba el dibujo genérico.
+
+Desde esta corrección el documento guarda `wardrobe/<archivo>` para `photoUri` y `cutoutUri`, en el clóset y en las prendas de los conjuntos guardados. Al leer, [`src/storage/local.ts`](../../src/storage/local.ts) convierte esa referencia en la ruta del contenedor actual; en memoria la prenda sigue llevando una dirección `file://` completa, así que la interfaz no cambia. Las rutas absolutas de documentos anteriores se reconocen por terminar en `/wardrobe/<archivo>` y se resuelven igual, sin conversión previa; la primera escritura las deja en la forma nueva. La versión sigue siendo 3 y la clave no cambia. En web no cambia nada: la foto es una data URI dentro del documento.
+
+No se comprueba que el archivo exista: una referencia a un archivo borrado se conserva y la prenda muestra su dibujo. Una build anterior a esta corrección que lea un documento nuevo no pierde datos, pero no encuentra las fotos hasta volver a actualizar. Reglas y pruebas: [`src/storage/photoRefs.ts`](../../src/storage/photoRefs.ts), [`tests/photo-refs.test.ts`](../../tests/photo-refs.test.ts).
 
 ## Alternativas
 
@@ -43,5 +51,5 @@ Cualquier sustitución debe incluir migración y verificación de conservación 
 
 - [Esquema y migración](../../src/storage/schema.ts).
 - [Lectura, cola de escrituras y fotos](../../src/storage/local.ts).
-- [Pruebas de esquema](../../tests/storage.test.ts).
+- [Pruebas de esquema](../../tests/storage.test.ts) y de [referencias de fotos](../../tests/photo-refs.test.ts).
 - [Limitaciones verificadas](../evaluacion.md).
