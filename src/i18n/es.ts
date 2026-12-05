@@ -766,6 +766,80 @@ export const es = {
     emerald: 'Esmeralda',
     pine: 'Pino',
   },
+  tryOn: {
+    title: 'Probador',
+    cardHint: 'Mira cómo te queda',
+    cardWhich: '¿Cuál te pones hoy?',
+    cardQuestion: (first: string, second: string) => `¿${first} o ${second}?`,
+    cardLabel: 'Abrir el probador',
+    seeOnMe: 'Ver cómo me queda',
+    welcomeAction: 'Probar con mi ropa',
+    photoTitle: 'Tu foto',
+    photoSay: 'Soy Chama. Párate con buena luz y me pruebo contigo.',
+    photoFrame: 'De pies a cabeza',
+    choosePhoto: 'Elegir de mis fotos',
+    photoPrivacy: 'Tu foto se queda en este teléfono hasta que tú la envíes.',
+    usePhoto: 'Usar esta foto',
+    changePhoto: 'Cambiar foto',
+    personLabel: 'Tu foto',
+    pickTitle: 'Elige hasta dos',
+    pickCount: (count: number, max: number) => `${count} de ${max}`,
+    noGarments:
+      'Fotografía una chamarra para probarla. Solo se usa en esta prueba; no se agrega a tu clóset.',
+    addGarment: 'Otra',
+    photographGarment: 'Fotografiar otra chamarra',
+    sessionGarment: (count: number) =>
+      count > 1 ? `Chamarra de prueba ${count}` : 'Chamarra de prueba',
+    selectGarment: (name: string) => `Probar ${name}`,
+    pickFirst: 'Elige una chamarra',
+    tryOne: 'Probar esta',
+    tryBoth: 'Probar las dos',
+    confirmTitle: (count: number) => `¿Enviamos estas ${count} fotos?`,
+    confirmBody: (processors: readonly string[], days: number) =>
+      `Van a ${processors.join(' y ')} para crear la imagen. ${
+        days
+          ? `Pueden conservarlas hasta ${days} días.`
+          : 'No las conservan después de responder.'
+      } Aquí se borran al cerrar el probador.`,
+    send: 'Enviar y probar',
+    notNow: 'Ahora no',
+    simulatedTitle: 'Modo de prueba',
+    simulatedBody:
+      'Nada sale de este teléfono. Verás una simulación, no una imagen generada.',
+    simulatedSend: 'Simular resultado',
+    waitingSay: 'Me estoy acomodando…',
+    generating: 'Probando…',
+    generatingHint: 'Puede tardar cerca de un minuto.',
+    progress: (ready: number, total: number) => `${ready} de ${total} listas`,
+    ready: 'Lista',
+    cancel: 'Cancelar',
+    errors: {
+      'not-configured': 'El probador no está disponible en esta versión.',
+      image:
+        'No pudimos leer una de las fotos. Elige otra y vuelve a intentar.',
+      quota:
+        'Llegaste al límite de pruebas por ahora. Tu clóset sigue funcionando igual.',
+      rejected: 'No se pudo generar una imagen con esta foto. Prueba con otra.',
+      timeout: 'Tardó demasiado. Puedes intentar de nuevo.',
+      network: 'No hay conexión. Revisa tu red y vuelve a intentar.',
+      aborted: 'Prueba cancelada.',
+      response: 'Llegó un resultado que no pudimos usar. Intenta de nuevo.',
+      server: 'No pudimos generar la imagen. Intenta más tarde.',
+    },
+    approximate: 'Vista aproximada',
+    simulated: 'Simulación',
+    fitNote:
+      'Compara color y estilo. El ajuste y la talla se ven con la prenda puesta.',
+    myPhoto: 'Mi foto',
+    another: 'Probar otra',
+    sideBySide: 'Lado a lado',
+    oneByOne: 'Una a una',
+    wearThis: 'Me pongo esta',
+    viewing: (name: string) => `Viendo: ${name}`,
+    resultLabel: (name: string) => `Vista aproximada con ${name}`,
+    simulatedLabel: (name: string) =>
+      `Simulación: ${name} encima de tu foto, sin generar una imagen`,
+  },
   onboarding: {
     outfitSay: 'Soy Teni, los tenis. Con lo que me contaste armé esto.',
     outfitTitle: 'Tu primer outfit',

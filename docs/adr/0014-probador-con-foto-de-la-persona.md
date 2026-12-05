@@ -1,0 +1,43 @@
+# ADR-014 — Probador: una foto de la persona sale del dispositivo solo para generar la prueba
+
+- Fecha: 5/12/2026.
+- Estado: **propuesta**. La acepta el titular; hasta entonces sigue vigente la regla de [ADR-010](0010-colorimetria-en-el-dispositivo.md) y de [AGENTS](../../AGENTS.md): ninguna foto de la persona se envía a un proveedor.
+- Alcance: el probador de chamarras de la beta en iPhone ([plan](../plan-probador.md)). No cambia la colorimetría, el análisis de prendas ni el estilista.
+
+## Contexto
+
+El probador muestra una chamarra del clóset sobre una foto de la persona para elegir entre dos opciones. Esa imagen solo la puede producir un editor de imágenes externo, así que la foto de la persona tendría que salir del teléfono. Hoy lo impiden tres reglas: ADR-010, la regla 3 de AGENTS de este repositorio y la regla 1 de AGENTS del backend («Qué nunca entra»). La regla 8 del backend además limita la IA a contratos cerrados con salida estructurada, y una imagen generada no lo es.
+
+Lo que ya existe no envía nada: el flujo de la app usa una simulación en desarrollo y no tiene ruta en builds de TestFlight o tienda (`tryOnRoute` en [`src/ai/tryOn.ts`](../../src/ai/tryOn.ts)).
+
+## Decisión propuesta
+
+- **Una excepción acotada.** Solo el probador puede enviar una foto de la persona, junto con la foto de cada prenda a probar, y solo para generar esas imágenes. La colorimetría sigue en el dispositivo y el estilista sigue sin fotos.
+- **Cada envío se confirma.** La confirmación muestra todas las fotos que salen (la de la persona y la de cada prenda elegida, dos como mucho) y dice a quién van y cuánto tiempo pueden conservarlas. Elegir o cambiar una foto no envía nada. No hay consentimiento guardado: cada envío se confirma, y una prenda que ya tiene su imagen no se vuelve a enviar.
+- **El aviso sale de la ruta.** El texto se compone desde `TryOnRoute` (procesadores y días de retención). Cambiar de proveedor obliga a cambiar ese valor, y con él el aviso, en la misma entrega.
+- **Solo una ruta verificada.** Se habilita con un proveedor fijado, `data_collection: 'deny'` y retención comprobada en la documentación de OpenRouter y del proveedor final. Sin esa comprobación la ruta no existe.
+- **Interruptor propio.** El probador tiene su propia capacidad; activarlo no enciende el análisis, la elección ni el estilista.
+- **Nada se conserva.** La app guarda las fotos de la sesión en su caché privada, fuera del documento v3, y las borra al cerrar o al arrancar de nuevo. El servidor no guarda imágenes ni las escribe en registros; quita los metadatos antes de reenviarlas.
+- **La persona es quien usa la app.** La beta pide una foto propia. Las fotos de otras personas y de menores quedan fuera.
+- **Una imagen de prueba no es un dato del clóset.** No crea prendas, conjuntos ni usos, y siempre se muestra como «Vista aproximada».
+
+## Alternativas
+
+| Alternativa | Motivo de descarte |
+|---|---|
+| Componer la prenda recortada sobre la foto en el dispositivo | No envía nada y no cuesta, pero el resultado es un recorte encima de la foto, no una prenda puesta. Es lo que hace hoy la simulación de desarrollo; puede servir de respaldo sin red. |
+| Maniquí o persona sintética en lugar de la foto propia | Evita el envío, pero la pregunta de la beta es si verse a una misma con la prenda ayuda a decidir. |
+| Un modelo de prueba virtual en el dispositivo | No hay uno utilizable en Expo sin un módulo nativo propio y decenas o cientos de MB de modelo. |
+| Consentimiento una sola vez, guardado | Menos pasos, pero la persona deja de ver qué fotos salen en cada envío. Revisable si la confirmación estorba. |
+
+## Consecuencias
+
+- Hay que actualizar la regla 3 de AGENTS en este repositorio, las reglas 1 y 8 del AGENTS del backend, el aviso de privacidad y la bienvenida («Tus datos se quedan en tu teléfono» deja de ser cierto para quien use el probador).
+- El backend no está listo para esto: no devuelve imágenes, limita cada foto a 1.5 MiB, espera 20 s al proveedor, no quita metadatos y no guarda la respuesta de una petición con foto, así que una respuesta perdida no se recupera ([auditoría del plan](../plan-probador.md#auditoría-del-5122026)).
+- La beta deja de ser «sin cuenta» para esta función: el backend solo acepta sesiones de Supabase no anónimas.
+- En la tienda hay que declarar las fotos como dato enviado a terceros y revisar la regla de Apple sobre compartir datos personales con IA de terceros (5.1.2) al enviar la build.
+- Los editores pueden negarse a editar una foto de una persona o alterar su cara o su cuerpo. La app lo trata como error (`rejected`) y la evaluación descarta un modelo que cambie la identidad.
+
+## Revisar
+
+Antes de aceptarla: ruta y retención verificadas con el modelo elegido, y costo por imagen medido. Después de la beta: si las testers leen la confirmación, cuántas veces se rechaza una foto y si alguien pide borrar algo que el sistema no tenga cómo borrar. Código: [`src/ai/tryOn.ts`](../../src/ai/tryOn.ts), [`src/components/try-on/`](../../src/components/try-on/), [`src/hooks/useTryOn.ts`](../../src/hooks/useTryOn.ts), [`src/storage/sessionPhotos.ts`](../../src/storage/sessionPhotos.ts).

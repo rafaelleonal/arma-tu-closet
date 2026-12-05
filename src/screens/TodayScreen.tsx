@@ -1,10 +1,12 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { suggestTryOn } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import type { UpdateData } from '../hooks/useLocalData';
 import type { useRecommendations } from '../hooks/useRecommendations';
 import { useAiOutfitChoice } from '../hooks/useAiOutfitChoice';
+import { useTryOnAvailable } from '../hooks/useTryOn';
 import { DemoBanner, type Tab } from '../components/AppChrome';
 import type { SwapTarget } from '../components/OutfitSheets';
 import {
@@ -12,6 +14,7 @@ import {
   ExploreToggle,
 } from '../components/style-goal/ExploreControl';
 import { OutfitDeck } from '../components/today/OutfitDeck';
+import { TRY_ON_CARD_SPACE, TryOnCard } from '../components/try-on/TryOnCard';
 import { WearMoreNudge } from '../components/today/WearMoreNudge';
 import { WeatherNotice, WeatherPill } from '../components/WeatherCard';
 import { Button, useUI } from '../components/ui';
@@ -28,6 +31,7 @@ interface TodayScreenProps {
   onEditContext: () => void;
   onSwap: (swap: SwapTarget) => void;
   onCombine: (itemId: string) => void;
+  onTryOn: () => void;
 }
 
 /** Height of the example-closet banner and its margin. */
@@ -48,6 +52,7 @@ export function TodayScreen(props: TodayScreenProps) {
   const { data, update, recs, weather, onTab, onEditContext } = props;
   const { palette, s } = useUI();
   const { t, locale } = useI18n();
+  const tryOn = useTryOnAvailable();
   return (
     <>
       <Text style={{ color: palette.muted, fontSize: 12 }}>
@@ -75,10 +80,21 @@ export function TodayScreen(props: TodayScreenProps) {
         </View>
       ) : null}
       {recs.recommendations.length ? (
-        <Recommendations {...props} />
+        <Recommendations {...props} reserved={tryOn ? TRY_ON_CARD_SPACE : 0} />
       ) : (
         <NoOutfits {...props} />
       )}
+      {/* Under the day's ideas and their main action: the fitting room is a second question. */}
+      {tryOn ? (
+        <TryOnCard
+          suggested={suggestTryOn(
+            data.items,
+            recs.context,
+            recs.recommendations,
+          )}
+          onPress={props.onTryOn}
+        />
+      ) : null}
       <ExploreGaps data={data} context={recs.context} />
       {data.weather.mode === 'automatic' ? (
         <WeatherNotice weather={weather} />
@@ -94,7 +110,8 @@ function Recommendations({
   actions,
   onSwap,
   onCombine,
-}: TodayScreenProps) {
+  reserved,
+}: TodayScreenProps & { reserved: number }) {
   const ai = useAiOutfitChoice(recs.recommendations, recs.context);
   const wearMore = recs.wearMoreItem;
   return (
@@ -104,7 +121,9 @@ function Recommendations({
         key={ai.outfits.map((outfit) => outfit.id).join('|')}
         outfits={ai.outfits}
         compact={data.appearance.outfitLayout === 'compact'}
-        reserved={data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0}
+        reserved={
+          reserved + (data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0)
+        }
         showReasons={data.appearance.showReasons}
         isSaved={actions.isSaved}
         onFavorite={actions.favorite}

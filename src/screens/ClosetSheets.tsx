@@ -6,6 +6,7 @@ import type { UpdateData } from '../hooks/useLocalData';
 import { CaptureFlow } from '../components/capture/CaptureFlow';
 import { ItemEditor } from '../components/ItemEditor';
 import { CombineGarmentSheet } from './CombineGarmentSheet';
+import { useTryOnAvailable } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
 import type { OutfitActions } from './actions';
 
@@ -22,6 +23,7 @@ export function ClosetSheets({
   setEditor,
   combineItemId,
   setCombineItemId,
+  onTryOn,
 }: {
   data: LocalData;
   update: UpdateData;
@@ -32,8 +34,10 @@ export function ClosetSheets({
   setEditor: (editor: Editor) => void;
   combineItemId: string | null;
   setCombineItemId: (id: string | null) => void;
+  onTryOn: (itemId: string) => void;
 }) {
   const t = useCopy();
+  const tryOnAvailable = useTryOnAvailable();
   const saveItem = (item: WardrobeItem) =>
     update((current) => ({
       ...current,
@@ -64,6 +68,14 @@ export function ClosetSheets({
         item={editor === 'new' ? undefined : editor}
         onClose={() => setEditor(null)}
         onCombine={(item) => setCombineItemId(item.id)}
+        onTryOn={
+          tryOnAvailable
+            ? (item) => {
+                setEditor(null);
+                onTryOn(item.id);
+              }
+            : undefined
+        }
         onSave={(item) => {
           saveItem(item);
           setEditor(null);

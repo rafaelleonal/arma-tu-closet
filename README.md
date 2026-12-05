@@ -29,6 +29,8 @@ En desarrollo, **Elegir con IA** puede priorizar una opción de Hoy entre conjun
 
 En desarrollo, con el servidor local, **Mi estilo → Estilista · IA** arma un look pedido con tus palabras («old money», «rock»), y **Combínala** ofrece pedirlo con esa prenda fija. Muestra un resumen, las prendas tuyas que ya lo sostienen, hasta tres looks que pasan las reglas del clóset (puedes cambiar prendas, guardarlos o registrar el uso) y, aparte, lo que te falta, sin enlaces ni compras. Solo se consulta al tocar **Pedir opinión**: se envían nombre y detalles de las prendas disponibles, nunca fotos. El último look pedido se guarda en tu objetivo de estilo. [Criterios](docs/recomendaciones.md#estilista) · [ADR-013](docs/adr/0013-estilista-con-ia.md).
 
+En desarrollo, el **Probador** muestra tu foto a pantalla completa, deja elegir hasta dos chamarras con foto y compararlas, y termina en «Me pongo esta», que abre Combínala. Se entra desde la bienvenida, Hoy o el detalle de la prenda. Por ahora responde una simulación que no genera imágenes ni envía nada, y las builds de TestFlight o tienda no lo muestran. [Plan y auditoría](docs/plan-probador.md) · [ADR-014, en propuesta](docs/adr/0014-probador-con-foto-de-la-persona.md).
+
 ## Empezar
 
 Entorno usado en la validación del 27/10/2026: **Node.js 24.12.0 y pnpm 10.33.2**. Es la combinación comprobada, no una declaración de versión mínima. El clóset y Open-Meteo funcionan sin claves. El análisis opcional necesita un servidor local y una clave de OpenAI que nunca se incluye en Expo.
@@ -134,7 +136,7 @@ Límites actuales que afectan el uso:
 
 - Sin copia de seguridad ni sincronización. Borrar datos del navegador o desinstalar la app puede eliminar el clóset.
 - El esquema v3 migra v1/v2 y conserva la clave `@arma-tu-outfit/v1` para migrar datos existentes; un documento inválido no se reemplaza por la demo.
-- En web, el JSON completo —incluidas fotos— tiene un límite interno de 2 millones de caracteres; no equivale a la cuota garantizada del navegador. En móvil, las fotos se copian al directorio de documentos de la app. Los archivos que quedan sin referencias aún no se limpian automáticamente.
+- En web, el JSON completo —incluidas fotos— tiene un límite interno de 2 millones de caracteres; no equivale a la cuota garantizada del navegador. En móvil, las fotos se copian al directorio de documentos de la app y el documento las nombra por archivo, no por ruta completa, para que sigan cargando tras reinstalar o actualizar. Los archivos que quedan sin referencias aún no se limpian automáticamente.
 - No hay deshacer uso ni edición del historial. Los guardados conservan una instantánea; registrar uso revalida las prendas actuales. El compositor elige categorías, no es un lienzo para arrastrar prendas.
 - Sin tendencias, compras, pagos ni aprendizaje de gustos. La IA asiste en nombre, categoría, colores, tipo, estampado y corte de una prenda. En desarrollo también puede elegir entre conjuntos válidos y, como estilista, proponer looks con tu ropa; no conoce tendencias actuales y lo que falta es solo una descripción. Las restricciones de colores aplican a sugerencias e intercambios; el armado manual permite elegir entre las prendas disponibles.
 

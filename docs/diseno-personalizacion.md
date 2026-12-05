@@ -182,6 +182,15 @@ Con una foto elegida, en iOS 17+ con la build de desarrollo aparece **Quitar fon
 
 **Más detalles** va plegado y con un resumen de los valores actuales. El abrigo inicial depende de la categoría hasta que la persona elige uno. **Disponible** solo aparece al editar: una prenda nueva se agrega disponible y el clóset ya permite cambiarlo. No se añaden campos que el recomendador no use (marca, talla, material); cada uno es fricción sin efecto en las sugerencias.
 
+## El probador como espejo
+
+El probador es la única parte de la app donde la protagonista es una foto de la persona, así que cambia dos costumbres del resto ([`src/components/try-on/`](../src/components/try-on/)):
+
+- **La foto ocupa la pantalla.** Se ve completa, con una copia desenfocada rellenando los lados, y las decisiones van en una bandeja con esquinas redondas sobre ella. Los controles que flotan sobre la foto llevan su propio fondo.
+- **Las prendas son fichas de producto, no stickers.** Rectas, sin borde de papel ni giro: la foto de la prenda llenando la ficha, o su recorte sobre un fondo liso. Dos prendas se comparan mejor si se presentan igual. Fuera del probador siguen siendo stickers.
+- **Una idea por pantalla y una acción principal:** tu foto, elige hasta dos, confirma, espera, compara. Chama, la chamarra, pide la foto y acompaña la espera; el aviso de qué fotos salen y a dónde se dice claro y sin personaje.
+- **Nada simulado pasa por generado.** Un resultado dice «Vista aproximada»; la simulación de desarrollo dice «Simulación».
+
 ## Texto e ilustraciones
 
 Usar títulos, acciones y ayudas breves. Antes de dejar una frase en pantalla, pasarla por estas preguntas, que salieron de simplificar Clima y ocasión y se aplicaron después a toda la app:

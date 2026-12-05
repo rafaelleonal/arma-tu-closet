@@ -8,7 +8,13 @@ import { Crew } from './Crew';
 import { OnboardingLogo } from './OnboardingChrome';
 import { useCopy } from '../../i18n';
 
-export function Welcome({ onStart }: { onStart: () => void }) {
+export function Welcome({
+  onStart,
+  onTryOn,
+}: {
+  onStart: () => void;
+  onTryOn?: () => void;
+}) {
   const { s, palette } = useUI();
   const t = useCopy();
   return (
@@ -60,6 +66,14 @@ export function Welcome({ onStart }: { onStart: () => void }) {
           onPress={onStart}
           style={{ minHeight: 56, borderRadius: 28 }}
         />
+        {onTryOn ? (
+          <Button
+            secondary
+            label={t.tryOn.welcomeAction}
+            onPress={onTryOn}
+            style={{ minHeight: 56, borderRadius: 28, marginTop: 10 }}
+          />
+        ) : null}
         <Text
           style={[
             s.subtitle,

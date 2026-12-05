@@ -2,6 +2,8 @@
 
 Actualizado: 23 de octubre de 2026. Las fases siguientes son posibilidades, sin fechas comprometidas ni obligación de construirlas todas. La prioridad es aprender móvil y comprobar el valor de decidir qué ponerse con ropa propia. Crear un SaaS es una opción posterior.
 
+**Experimento propuesto · 4 de diciembre de 2026.** [Probador con ropa propia: diseño, implementación y beta en TestFlight](docs/plan-probador.md).
+
 ## Punto de partida
 
 **Implementado:** Expo con datos locales, onboarding y temas, clóset con fotos y atributos manuales o propuestos por IA con confirmación, clima Open-Meteo opcional, sugerencias por reglas, intercambio de prendas, composición por categorías, guardados y registro de uso. Esquema v3 con migración desde v1/v2 y nueve ilustraciones genéricas.

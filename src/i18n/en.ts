@@ -748,6 +748,80 @@ export const en: Copy = {
     emerald: 'Emerald',
     pine: 'Pine',
   },
+  tryOn: {
+    title: 'Fitting room',
+    cardHint: 'See how it looks on you',
+    cardWhich: 'Which one today?',
+    cardQuestion: (first: string, second: string) => `${first} or ${second}?`,
+    cardLabel: 'Open the fitting room',
+    seeOnMe: 'See it on me',
+    welcomeAction: 'Try it with my clothes',
+    photoTitle: 'Your photo',
+    photoSay: 'I’m Chama. Stand in good light and I’ll try myself on you.',
+    photoFrame: 'Head to toe',
+    choosePhoto: 'Choose from my photos',
+    photoPrivacy: 'Your photo stays on this phone until you send it.',
+    usePhoto: 'Use this photo',
+    changePhoto: 'Change photo',
+    personLabel: 'Your photo',
+    pickTitle: 'Pick up to two',
+    pickCount: (count: number, max: number) => `${count} of ${max}`,
+    noGarments:
+      'Photograph a jacket to try it. It’s only used for this try-on; it isn’t added to your closet.',
+    addGarment: 'Another',
+    photographGarment: 'Photograph another jacket',
+    sessionGarment: (count: number) =>
+      count > 1 ? `Try-on jacket ${count}` : 'Try-on jacket',
+    selectGarment: (name: string) => `Try ${name}`,
+    pickFirst: 'Pick a jacket',
+    tryOne: 'Try this one',
+    tryBoth: 'Try both',
+    confirmTitle: (count: number) => `Send these ${count} photos?`,
+    confirmBody: (processors: readonly string[], days: number) =>
+      `They go to ${processors.join(' and ')} to make the picture. ${
+        days
+          ? `They may keep them for up to ${days} days.`
+          : 'They don’t keep them after answering.'
+      } Here they’re deleted when you close the fitting room.`,
+    send: 'Send and try on',
+    notNow: 'Not now',
+    simulatedTitle: 'Test mode',
+    simulatedBody:
+      'Nothing leaves this phone. You’ll see a simulation, not a generated picture.',
+    simulatedSend: 'Simulate result',
+    waitingSay: 'Getting comfortable…',
+    generating: 'Trying on…',
+    generatingHint: 'It can take about a minute.',
+    progress: (ready: number, total: number) => `${ready} of ${total} ready`,
+    ready: 'Ready',
+    cancel: 'Cancel',
+    errors: {
+      'not-configured': 'The fitting room isn’t available in this version.',
+      image:
+        'We couldn’t read one of the photos. Choose another and try again.',
+      quota:
+        'You’ve reached the try-on limit for now. Your closet works as usual.',
+      rejected: 'We couldn’t make a picture from this photo. Try another one.',
+      timeout: 'It took too long. You can try again.',
+      network: 'No connection. Check your network and try again.',
+      aborted: 'Try-on cancelled.',
+      response: 'We got a result we couldn’t use. Try again.',
+      server: 'We couldn’t make the picture. Try again later.',
+    },
+    approximate: 'Approximate view',
+    simulated: 'Simulation',
+    fitNote:
+      'Compare color and style. Fit and size only show with the item on.',
+    myPhoto: 'My photo',
+    another: 'Try another',
+    sideBySide: 'Side by side',
+    oneByOne: 'One at a time',
+    wearThis: 'I’ll wear this one',
+    viewing: (name: string) => `Viewing: ${name}`,
+    resultLabel: (name: string) => `Approximate view with ${name}`,
+    simulatedLabel: (name: string) =>
+      `Simulation: ${name} over your photo, no picture generated`,
+  },
   onboarding: {
     outfitSay:
       'I’m Teni, the sneakers. I put this together from what you told me.',

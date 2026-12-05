@@ -29,6 +29,8 @@ export interface OnboardingProps {
   onChange: (patch: PersonalizationPatch) => void;
   onFinish: (entry: OnboardingEntry) => void;
   onClose?: () => void;
+  /** Offered on the welcome when this build has the fitting room. */
+  onTryOn?: () => void;
 }
 
 /** Four optional steps. The current step is saved so a first run can resume where it stopped. */
@@ -38,6 +40,7 @@ export function Onboarding({
   onChange,
   onFinish,
   onClose,
+  onTryOn,
 }: OnboardingProps) {
   const { palette } = useUI();
   const feedback = useFeedback();
@@ -63,6 +66,7 @@ export function Onboarding({
           feedback.selection();
           setWelcome(false);
         }}
+        onTryOn={onTryOn}
       />
     );
   const stepProps = { data, onChange };

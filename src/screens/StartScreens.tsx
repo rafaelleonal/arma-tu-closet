@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { Context } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
 import type { UpdateData } from '../hooks/useLocalData';
@@ -8,8 +9,10 @@ import { SaveErrorBanner } from '../components/AppChrome';
 import { AppLogo } from '../components/AppLogo';
 import { Onboarding, type OnboardingEntry } from '../components/Onboarding';
 import { Button, useUI } from '../components/ui';
+import { useTryOnAvailable } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
 import { withDemo } from './actions';
+import { TryOnFlow } from './TryOnFlow';
 
 export function LoadingScreen({
   error,
@@ -45,17 +48,21 @@ export function OnboardingScreen({
   data,
   update,
   autosave,
+  context,
   onClose,
   onFinish,
 }: {
   data: LocalData;
   update: UpdateData;
   autosave: Autosave;
+  context: Context;
   onClose: () => void;
   onFinish: (entry: OnboardingEntry) => void;
 }) {
   const { palette } = useUI();
   const t = useCopy();
+  const tryOnAvailable = useTryOnAvailable();
+  const [tryOn, setTryOn] = useState(false);
   return (
     <View style={{ flex: 1, backgroundColor: palette.paper }}>
       <SaveErrorBanner
@@ -67,6 +74,7 @@ export function OnboardingScreen({
         mode={data.onboarded ? 'edit' : 'initial'}
         onChange={(patch) => update((current) => ({ ...current, ...patch }))}
         onClose={data.onboarded ? onClose : undefined}
+        onTryOn={tryOnAvailable ? () => setTryOn(true) : undefined}
         onFinish={(entry) => {
           update((current) => {
             const next: LocalData = {
@@ -83,6 +91,14 @@ export function OnboardingScreen({
           onFinish(entry);
         }}
       />
+      {/* Closing comes back to the welcome; the closet is read as it is, even when empty. */}
+      {tryOn ? (
+        <TryOnFlow
+          items={data.items}
+          context={context}
+          onClose={() => setTryOn(false)}
+        />
+      ) : null}
     </View>
   );
 }

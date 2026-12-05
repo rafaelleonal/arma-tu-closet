@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import { imageMimeTypeFromBase64 } from '../ai/client';
+import {
+  TryOnError,
+  createOperationId,
+  createSimulatedTryOn,
+  simulatedFailure,
+  tryOnRoute,
+  type TryOnGenerator,
+} from '../ai/tryOn';
+import {
+  cameraPermission,
+  launchPicker,
+} from '../components/item-editor/localPhoto';
+import {
+  operationsFor,
+  pendingGarments,
+  reduceTryOn,
+  selectedGarments,
+  sessionFiles,
+  type TryOnAction,
+  type TryOnSession,
+} from '../components/try-on/session';
+import {
+  adoptSessionPhoto,
+  discardSessionPhotos,
+} from '../storage/sessionPhotos';
+
+export type TryOnPhotoProblem = 'camera-denied' | 'camera-blocked' | 'failed';
+
+/** Whether this build shows the fitting room at all. */
+export function useTryOnAvailable() {
+  return !!tryOnRoute();
+}
+
+/** In development on web, `?tryon=timeout` (or another error code) rehearses that failure. */
+function developmentGenerator(): TryOnGenerator {
+  const asked =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('tryon')
+      : null;
+  return createSimulatedTryOn({ fail: simulatedFailure(asked) });
+}
+
+/**
+ * Runs one fitting-room session. Choosing a photo never sends it: only `send`, called from the
+ * confirmation, starts a request. Closing or unmounting cancels it and removes the session's
+ * temporary pictures; an answer that arrives late is dropped.
+ */
+export function useTryOn(
+  initial: () => TryOnSession,
+  generate?: TryOnGenerator,
+) {
+  const [session, setSession] = useState(initial);
+  const [generator] = useState(() => generate ?? developmentGenerator());
+  const current = useRef(session);
+  /** One per request on its way, by operation key. */
+  const controllers = useRef(new Map<string, AbortController>());
+  const active = useRef(true);
+  const [problem, setProblem] = useState<TryOnPhotoProblem>();
+  const [picking, setPicking] = useState(false);
+
+  /** Applies a transition at once, so two quick taps see each other's result. */
+  function apply(action: TryOnAction) {
+    const previous = current.current;
+    const next = reduceTryOn(previous, action);
+    if (next === previous) return next;
+    current.current = next;
+    const kept = new Set(sessionFiles(next));
+    void discardSessionPhotos(
+      sessionFiles(previous).filter((uri) => !kept.has(uri)),
+    );
+    if (active.current) setSession(next);
+    return next;
+  }
+
+  useEffect(() => {
+    active.current = true;
+    // The same map for the whole session, so the cleanup stops whatever is on its way by then.
+    const requests = controllers.current;
+    return () => {
+      active.current = false;
+      requests.forEach((controller) => controller.abort());
+      void discardSessionPhotos(sessionFiles(current.current));
+    };
+  }, []);
+
+  async function pick(camera: boolean): Promise<string | undefined> {
+    if (picking) return undefined;
+    setProblem(undefined);
+    setPicking(true);
+    try {
+      if (camera) {
+        const permission = await cameraPermission(() => active.current);
+        if (!permission) return undefined;
+        if (!permission.granted) {
+          setProblem(
+            permission.canAskAgain ? 'camera-denied' : 'camera-blocked',
+          );
+          return undefined;
+        }
+      }
+      const result = await launchPicker(camera);
+      if (result.canceled) return undefined;
+      const { base64, uri } = result.assets[0];
+      const picked =
+        Platform.OS === 'web' && base64
+          ? `data:${imageMimeTypeFromBase64(base64)};base64,${base64}`
+          : await adoptSessionPhoto(uri);
+      if (active.current) return picked;
+      void discardSessionPhotos([picked]);
+      return undefined;
+    } catch {
+      if (active.current) setProblem('failed');
+      return undefined;
+    } finally {
+      if (active.current) setPicking(false);
+    }
+  }
+
+  async function pickPerson(camera: boolean) {
+    const uri = await pick(camera);
+    if (uri) apply({ type: 'person', uri });
+  }
+
+  /** A garment photographed here serves this session only; it is not added to the closet. */
+  async function pickGarment(camera: boolean, name: string) {
+    const uri = await pick(camera);
+    if (!uri) return;
+    apply({
+      type: 'garment-added',
+      garment: { key: `shot:${uri}`, name, colors: [], photoUri: uri },
+    });
+  }
+
+  async function request(operationId: string, garmentUri: string) {
+    const personUri = current.current.personUri;
+    if (!personUri) return;
+    const abort = new AbortController();
+    controllers.current.set(operationId, abort);
+    try {
+      const result = await generator(
+        { operationId, personUri, garmentUri },
+        abort.signal,
+      );
+      const after = apply({ type: 'done', operationId, result });
+      // Dropped because it was cancelled or its photo changed: its picture is not kept either.
+      if (!sessionFiles(after).includes(result.imageUri))
+        void discardSessionPhotos([result.imageUri]);
+    } catch (error) {
+      const code = error instanceof TryOnError ? error.code : 'server';
+      apply({ type: 'failed', operationId, code });
+    } finally {
+      if (controllers.current.get(operationId) === abort)
+        controllers.current.delete(operationId);
+    }
+  }
+
+  /** One confirmation sends every chosen garment that has no picture yet, each on its own. */
+  function send() {
+    const before = current.current;
+    if (before.stage !== 'confirm' || !before.personUri) return;
+    const operations = operationsFor(before, createOperationId);
+    apply({ type: 'send', operations });
+    for (const garment of selectedGarments(before)) {
+      const operationId = operations[garment.key];
+      if (operationId) void request(operationId, garment.photoUri);
+    }
+  }
+
+  /** Stops waiting. Each request keeps its key, so sending the same pair again can recover it. */
+  function cancel() {
+    const waiting = pendingGarments(current.current).flatMap((garment) => {
+      const variant = current.current.variants[garment.key];
+      return variant?.status === 'pending' ? [variant.operationId] : [];
+    });
+    controllers.current.forEach((controller) => controller.abort());
+    controllers.current.clear();
+    for (const operationId of waiting)
+      apply({ type: 'failed', operationId, code: 'aborted' });
+  }
+
+  return {
+    session,
+    problem,
+    picking,
+    pickPerson,
+    pickGarment,
+    send,
+    cancel,
+    dispatch: apply,
+  };
+}

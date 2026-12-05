@@ -20,6 +20,7 @@ import {
   NameField,
 } from './item-editor/FormFields';
 import { GarmentPreview } from './item-editor/GarmentPreview';
+import { GarmentShortcuts } from './item-editor/GarmentShortcuts';
 import { PhotoSection } from './item-editor/PhotoSection';
 import { useGarmentPhoto } from './item-editor/useGarmentPhoto';
 import { useCopy, type Copy } from '../i18n';
@@ -87,11 +88,14 @@ export function ItemEditor({
   onSave,
   onClose,
   onCombine,
+  onTryOn,
 }: {
   item?: WardrobeItem;
   onSave: (item: WardrobeItem) => void;
   onClose: () => void;
   onCombine?: (item: WardrobeItem) => void;
+  /** Present when this build has the fitting room; offered for a layer with its own photo. */
+  onTryOn?: (item: WardrobeItem) => void;
 }) {
   const { palette } = useUI();
   const t = useCopy();
@@ -179,15 +183,13 @@ export function ItemEditor({
       }
     >
       <GarmentPreview draft={draft} />
-      {item && onCombine && !hasChanges ? (
-        <Button
-          secondary
-          label={t.combine.title}
-          onPress={() => {
-            discardAndClose();
-            onCombine(item);
-          }}
-          style={{ marginTop: 16 }}
+      {item && !hasChanges ? (
+        <GarmentShortcuts
+          item={item}
+          onCombine={onCombine}
+          onTryOn={onTryOn}
+          onLeave={photo.cancelAll}
+          onClose={onClose}
         />
       ) : null}
       <PhotoSection

@@ -1,0 +1,105 @@
+# Probador con ropa propia
+
+Propuesta del 4 de diciembre de 2026 para la primera beta externa en iPhone. Auditada el 5 de diciembre: los cambios están en [Auditoría](#auditoría-del-5122026) y el avance en [Estado](#estado-al-5122026).
+
+**Decisión que queremos facilitar.** «Hoy llevo estos jeans. ¿Me pongo la chamarra verde o la de mezclilla?» La persona conserva una foto base, ve dos opciones sobre sí misma y decide qué ponerse. La comparación ilustra combinaciones de color y estilo. El ajuste físico, el largo real y la talla requieren probarse la prenda.
+
+## Primera sesión y navegación
+
+| Dónde | Interacción propuesta | Destino |
+|---|---|---|
+| Bienvenida, antes del paso 1 | Una comparativa precargada con persona sintética, marcada «Ejemplo». Acciones «Probar con mi ropa» y «Personalizar mi clóset». | La primera abre el probador con el clóset propio vacío. La segunda conserva los cuatro pasos actuales. El ejemplo se visualiza sin insertar prendas. |
+| Hoy | Una tarjeta «Probador» encima de las sugerencias. Con dos chamarras elegibles muestra sus miniaturas. | Abre el mismo flujo. Quien terminó el onboarding antes encuentra la función aquí. |
+| Mi clóset, detalle de una chamarra con foto | Acción «Ver cómo me queda» junto a «Combínala». | Abre con esa pieza seleccionada, directamente en la elección de foto personal. |
+| Salida | Cerrar vuelve al punto de entrada. Al salir de la bienvenida se puede continuar la personalización o entrar al clóset propio por elección explícita. | Reanudar y volver a personalizar conservan progreso, fotos y prendas. |
+
+Mantener las tres pestañas Hoy, Mi clóset y Mi estilo. La beta cubre chamarras y sobrecamisas fotografiadas. Usar las opciones de categoría y tipo existentes, comprobarlas durante diseño y permitir identificar manualmente la capa cuando falte el tipo. Una prenda recién fotografiada sirve para esta sesión sin completar el alta. Si el clóset está vacío, ofrecer «Fotografiar una chamarra». Si el usuario pide ideas, elegir entre prendas disponibles, con foto y sin colores excluidos. Usar el orden local de recomendaciones cuando haya conjuntos válidos. Si faltan piezas para un conjunto, se puede comparar igualmente una chamarra elegida a mano. El catálogo público y los cambios de outfit completo quedan para una iteración posterior.
+
+## Diseño del recorrido
+
+| Vista | Composición y acción principal | Estado que debe resolverse |
+|---|---|---|
+| Preparar | Foto vertical grande con cuerpo completo visible. Debajo, miniatura de chamarra seleccionada y carrusel de alternativas con nombre. «Elegir foto» permite cámara o fototeca. | Permiso denegado, foto faltante y prenda con solo ilustración. Dar alternativa para elegir otra foto. |
+| Confirmar | Mostrar ambas miniaturas. Explicar que las dos fotos se enviarán a OpenRouter y al proveedor concreto, para qué y cuánto tiempo se conservan según la ruta verificada. «Enviar fotos y generar» o «Volver». | Cambiar proveedor exige actualizar la información antes del envío. Al preparar o cambiar una foto, el envío sigue pendiente. |
+| Generar | Mantener visible la selección, indicar actividad y ofrecer «Cancelar». | Sin red, tiempo agotado, cuota agotada y resultado inválido tienen salida. Cancelar descarta una respuesta tardía; el proveedor podría haber cobrado una petición iniciada. |
+| Comparar | Misma escala y encuadre. Botones «Original», «Verde» y «Mezclilla» según las opciones generadas. Indicar «Vista aproximada» y ofrecer «Probar otra». | Alternar vistas ya generadas es instantáneo. Cada variante nueva parte de la foto original para evitar cambios acumulados. |
+
+La imagen ocupa la mayor parte de la pantalla y los controles quedan al alcance del pulgar. Reutilizar los stickers para identificar las prendas, roles de tema, botones y hojas de la [guía visual](diseno-personalizacion.md). Preparar un prototipo navegable con fotos sintéticas. Revisar a 320 y 390 puntos, seis temas (en especial Medianoche), texto grande, VoiceOver, foco, selección anunciada y comparación sin gestos obligatorios. Al cerrar, descartar fotos temporales y resultados de la sesión. Un conjunto válido ya identificado puede usar las acciones existentes de guardar o registrar uso por separado. Una imagen de prueba por sí sola no crea un conjunto ni un uso.
+
+## Comparación de modelos en OpenRouter
+
+Comparar dos editores con las mismas dos referencias y resolución cercana a 1K. Primera instrucción propuesta: «Usa la primera foto como base. Viste a la persona con la chamarra de la segunda foto. Conserva rostro, proporciones, pose, fondo y el resto de la ropa. Respeta color, largo relativo, estampado, cierre y bolsillos visibles». El motor de la app propone las prendas. El editor solo representa la selección.
+
+| Candidato | Qué probar |
+|---|---|
+| [Google Nano Banana 2.1](https://openrouter.ai/google/gemini-nano-banana-2.1) (`google/gemini-nano-banana-2.1`) | Primer candidato para edición con múltiples referencias. Medir fidelidad y espera a resolución de móvil. |
+| [OpenAI GPT-5.4 Image 2](https://openrouter.ai/openai/gpt-5.4-image-2) | Comparar detalles, en particular estampado, bolsillos y conservación de la persona. Sustituye a «GPT Image 2.6 Sunburst», que no existe en el catálogo. |
+| [Claude Opus 5.5](https://openrouter.ai/anthropic/claude-opus-5.5) | Reservar para el estilista textual si se evalúa después. Para devolver la foto se requiere un editor con salida de imagen. |
+
+**Experimento con US$10.** Reservar US$4 para la comparación y US$6 para la beta. Empezar con un par por modelo, consultar el cargo real antes de ampliar. Usar luego hasta seis casos emparejados (prenda clara, oscura, estampada, abierta, sobrepuesta y foto con fondo doméstico). En la evaluación técnica usar personas sintéticas. Para cada resultado registrar modelo y versión, resolución, segundos, cargo, reintentos y juicio ciego sobre persona, prenda y resto del outfit. Sin fotos en logs. Propuesta de corte inicial: al menos cinco de seis comparaciones aptas y ningún cambio importante de identidad o cuerpo en el conjunto aceptado. Elegir por costo por resultado útil y por espera observada. Si ambos fallan en la misma prenda, revisar las fotos de entrada antes de ampliar el presupuesto. Dos testers aportan evidencia cualitativa.
+
+## Secuencia de desarrollo
+
+| Entrega | Trabajo y dependencia | Cuándo está lista |
+|---|---|---|
+| 1. Prototipo y prueba de modelos | En paralelo, diseñar las cuatro vistas y comparar modelos con fixtures sintéticos. Comprobar soporte de dos referencias, precios reales y retención de OpenRouter y del proveedor específico. | Una persona entiende la comparación y elige una opción sin explicación. Hay muestras evaluadas, gasto medido y ruta de datos documentada. |
+| 2. Flujo local simulado | En Expo + TypeScript, conectar bienvenida, Hoy y detalle desde HomeShell. Implementar selección y comparación con respuesta de prueba inyectada en desarrollo. Reutilizar cámara, fototeca y catálogos es/en. | Desde clóset vacío y existente se llega al resultado simulado. Cerrar, cambiar la foto, volver atrás o pulsar dos veces mantienen la selección y los datos coherentes. |
+| 3. Servicio de beta | Revisar el estado real de arma-tu-outfit-api y reutilizar su identidad, cuotas e idempotencia. Proponer un endpoint autenticado POST /try-ons que recibe dos imágenes saneadas y una clave de operación. El servidor selecciona la ruta autorizada, guarda la clave de OpenRouter y devuelve imagen o error tipado. | Staging HTTPS accesible desde iPhone, cupo por tester, tope global, límites de tamaño y tiempo. Doble toque o reintento de la misma operación evita una segunda generación facturada. Contemplar respuesta perdida y limpieza de temporales. |
+| 4. Integración y privacidad | Incorporar una capacidad específica de probador para que habilitar su endpoint no encienda otras funciones de IA. Antes de enviar fotos personales, aceptar un ADR de alcance, actualizar instrucciones del repo y política, y verificar consentimiento, eliminación de metadatos y retención de cada tercero. Mantener el flujo de colorimetría estrictamente local. | Prueba real en iPhone con permiso y ruta informada. Negar acceso o cancelar permite seguir usando el clóset. El proveedor solo recibe las dos imágenes tras confirmación. |
+| 5. TestFlight y publicación | Probar build de distribución por dentro, armar grupo externo de dos personas y enviar a revisión beta. Para tienda, verificar entorno production, enlaces públicos de soporte y privacidad, declaraciones de datos, capturas reales y acceso del revisor al probador. | Tras una semana, revisar usos concretos, fidelidad, esperas y costo antes de decidir publicar, iterar o detener. |
+
+En la entrega 2, los puntos de entrada actuales son [App](../App.tsx), [bienvenida y pasos](../src/components/Onboarding.tsx), [navegación](../src/screens/HomeShell.tsx) y [Hoy](../src/screens/TodayScreen.tsx). Alojar estado de sesión en un hook, vistas en componentes del probador y contrato de red en src/ai. Los archivos de la sesión quedan fuera del documento persistente v3. Usar archivos temporales privados y definir su eliminación incluso tras cierre inesperado. El permiso de cámara o fototeca es independiente del permiso de envío.
+
+El [ADR de colorimetría](adr/0010-colorimetria-en-el-dispositivo.md) y las instrucciones actuales impiden enviar fotos personales a proveedores. El flujo propuesto necesita una decisión nueva y acotada al probador antes de habilitar ese envío. El [backend público](backend-publico.md) tiene un diseño separado del proxy local. Verificar qué está desplegado, cómo se autentican las testers y si aplica eliminación de cuenta antes de conectar el cliente. Ajustar bienvenida, almacenamiento y aviso público para distinguir ambos flujos de fotos.
+
+**Pruebas de salida.** Ejecutar pnpm typecheck, lint, format:check y test según [CONTRIBUTING](../CONTRIBUTING.md). Separar resultados simulados, inferencia real, exportación, navegador y dispositivo. En iPhone probar primera instalación y actualización con datos previos, permiso denegado, modo avión, interrupción durante generación, dos prendas sobre la misma foto, alternancia sin nuevo cobro y borrado de sesión. Completar el recorrido con el backend de staging desde otra red.
+
+**Distribución.** Usar el perfil testflight para la beta inicial y production para el candidato final. Con EAS CLI, ejecutar `eas build --platform ios --profile testflight` y después `eas submit --platform ios --id <build-id>`. En App Store Connect crear grupo externo, añadir ese build, completar notas y acceso de revisión, y enviar invitaciones tras la aprobación beta. Para publicación, probar internamente el binario production sin avisos provisionales y seleccionar ese mismo binario para revisión pública. [Perfiles](../eas.json) · [Expo](https://docs.expo.dev/submit/ios/) · [TestFlight](https://developer.apple.com/testflight/).
+
+**Pregunta para las dos testers.** «La próxima vez que tengas que elegir qué ponerte, prueba dos prendas y cuéntame cuál elegiste. ¿Qué cambio de ropa te ahorraste? ¿Qué detalle te hizo confiar o desconfiar de la imagen?» Recoger también si volvieron en otra ocasión por iniciativa propia. Si solo lo usan como curiosidad o cambia la apariencia de la persona, iterar antes de publicar.
+
+## Auditoría del 5/12/2026
+
+Lo que se comprobó contra el código, el backend y el catálogo de OpenRouter, y qué cambia en el plan.
+
+| Hallazgo | Evidencia | Qué cambia |
+|---|---|---|
+| Uno de los dos modelos no existe. | `openai/gpt-image-2.6-sunburst` no aparece entre los 472 modelos de `openrouter.ai/api/v1/models` (5/12/2026). Con salida de imagen de OpenAI hay `openai/gpt-5.4-image-2` y `openai/gpt-5-image`. Nano Banana 2.1 sí existe. | La tabla de candidatos ya usa `openai/gpt-5.4-image-2`. Ambos cobran la imagen de salida a US$30 por millón de tokens; el costo por imagen hay que medirlo, no estimarlo. |
+| El backend prohíbe este endpoint. | Su AGENTS, regla 1: una foto de una persona nunca llega a la API ni a un proveedor. Regla 8: la IA solo devuelve contratos cerrados. | [ADR-014](adr/0014-probador-con-foto-de-la-persona.md), en propuesta, y el cambio de ambas reglas van antes de la entrega 3. |
+| El backend no puede devolver una imagen. | El adaptador de OpenRouter fuerza `json_schema` y solo lee texto. Cada foto se limita a 1.5 MiB, la espera al proveedor son 20 s fijos y no hay `sharp` ni limpieza de metadatos. | La entrega 3 es más grande que «un endpoint»: salida de imagen, límites nuevos, espera configurable y saneado de las dos fotos. |
+| La idempotencia existe, pero no recupera una respuesta perdida. | `Idempotency-Key` de 16 a 128 caracteres. Las respuestas derivadas de fotos no se guardan, así que un reintento tras perder la respuesta recibe 409 `ALREADY_PROCESSED`. | Decidir en ADR-014 si el resultado se guarda cifrado unos minutos para poder reentregarlo, o si se acepta pagar dos veces en ese caso. La app ya repite la misma clave tras cancelar, agotar el tiempo o perder la red. |
+| La app no tiene cómo autenticarse. | El backend solo acepta sesiones de Supabase no anónimas; la app no tiene inicio de sesión. | Es el trabajo oculto más grande. Para dos testers: sesiones anónimas de Supabase solo en staging, con cupo por sesión y tope global; o inicio de sesión con Apple, que arrastra eliminación de cuenta y revocación. |
+| Nada está desplegado. | README del backend: sin despliegue, sin llamada real a OpenRouter y CI sin ejecutar. En este repositorio no hay `.env.server` ni clave. | La comparación de modelos no puede correr hasta tener una clave de OpenRouter con saldo. |
+| Las fotos del clóset se rompen al reinstalar o actualizar. | `persistPhoto` guarda la ruta absoluta. En el simulador el documento apunta al contenedor `F2A858AE…` y el actual es `15DBA87D…`: el archivo existe, pero la prenda muestra el dibujo. | Corregido el 5/12/2026: el documento guarda `wardrobe/<archivo>` y resuelve la ruta al leer ([ADR-002](adr/0002-persistencia-local.md#referencia-de-las-fotos-corrección-del-5122026)). Falta comprobarlo con una actualización real por TestFlight. |
+| Las fotos llevan ubicación. | El selector de iOS avisa «Ubicación incluida». La app no reduce ni recodifica: no tiene `expo-image-manipulator`. | En la entrega 4, reducir a 1536 px por lado y recodificar en el teléfono (dependencia nativa, build nueva), y volver a sanear en el servidor. |
+| El ejemplo de la bienvenida no tiene de dónde salir todavía. | La comparativa con persona sintética es un resultado de la entrega 1. | Por ahora la bienvenida solo suma «Probar con mi ropa» como acción secundaria. El ejemplo y el cambio de orden de las acciones llegan con las muestras aceptadas. |
+| Una build de TestFlight mostraría una simulación. | — | La capacidad propia del probador pasó de la entrega 4 a la 2: sin ruta verificada no hay ninguna entrada al probador fuera de desarrollo. |
+| Faltaba un error para cuando el editor se niega. | Los editores rechazan o alteran algunas fotos de personas. | Código `rejected` con salida propia, además de sin red, tiempo agotado, cuota y resultado inválido. |
+| La chamarra del clóset de ejemplo no se puede probar. | Es un recurso incluido en la app, no una foto propia. | Queda fuera de la beta: el probador es para ropa propia. |
+| La tarjeta en Hoy ocupaba 80 puntos arriba del outfit. | En 320 × 568 las ideas quedaban bajo el pliegue. | Pasó bajo la acción principal; con el aviso de clóset de ejemplo todavía queda a medias sobre la barra de pestañas. |
+| Publicar pide más de lo que dice la entrega 5. | No hay proyecto de EAS vinculado ni cuenta de tiendas ([plan de despliegue](deploy-plan.md)). Los textos de permisos de `app.json` hablan solo de prendas. | Antes de la build: cuenta de Apple, `eas init`, textos de cámara y fototeca que mencionen el probador. Con dos testers, un grupo interno evita la revisión beta. |
+
+## Rediseño «el espejo» (5/12/2026)
+
+El primer flujo construido seguía las tablas de arriba y se rediseñó el mismo día. [Lienzo con el antes y la propuesta](https://claude.ai/artifact/DxvBm2M72wUKpEorS87Gne). Lo que cambia respecto a «Primera sesión y navegación» y «Diseño del recorrido»:
+
+| Antes | Ahora |
+|---|---|
+| Tarjeta «Probador» encima de las sugerencias de Hoy. | Bajo la acción principal del día, con la pregunta por los colores de las dos chamarras («¿Café o verde?»). |
+| Preparar: foto, lista de chamarras y dos botones en una pantalla. | Dos pantallas: «Tu foto», con guía de encuadre y una acción principal, y «Elige hasta dos», con la foto a pantalla completa. |
+| Una chamarra por vuelta, cada una con su confirmación. | Hasta dos elegidas de entrada y una sola confirmación, que solo envía las que aún no tienen imagen. |
+| Confirmar y generar a pantalla completa. | Una hoja sobre la propia foto; durante la espera la foto sigue ahí y cada prenda avisa cuando está lista. |
+| Comparar con botones «Original», «Verde» y «Mezclilla». | Fichas de «Mi foto» y de cada chamarra, «Lado a lado» opcional y cierre con «Me pongo esta», que abre Combínala. |
+| Prendas como stickers. | Dentro del probador, fichas de producto rectas; el resto de la app conserva los stickers. |
+
+Queda fuera, por ahora, el ejemplo de la bienvenida con una persona elegible: necesita personas sintéticas o fotos con cesión de imagen. Las fotos de Unsplash usadas en el lienzo sirven para la maqueta, no para la app.
+
+## Estado al 5/12/2026
+
+| Entrega | Estado |
+|---|---|
+| 1. Prototipo y prueba de modelos | Las vistas existen como código navegable y como lienzo con fotografía real. La comparación de modelos no se ha corrido: falta una clave de OpenRouter y la autorización para gastar. |
+| 2. Flujo local simulado | Hecha, con el rediseño «el espejo». Bienvenida, Hoy y el detalle de la prenda abren el probador; la simulación responde con la propia foto y lo dice. [Evidencia](evaluacion.md#5122026--probador-con-ropa-propia-flujo-simulado). |
+| 3. Servicio de beta | Sin empezar. Depende de ADR-014 y de decidir cómo se autentican las testers. |
+| 4. Integración y privacidad | ADR-014 escrita como propuesta. El resto, sin empezar. |
+| 5. TestFlight y publicación | Sin empezar. Las rutas de fotos ya están corregidas; depende de la cuenta de Apple y del proyecto de EAS. |

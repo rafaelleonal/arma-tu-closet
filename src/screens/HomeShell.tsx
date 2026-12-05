@@ -34,6 +34,7 @@ import { ClosetSheets, type Editor } from './ClosetSheets';
 import { ClosetScreen } from './ClosetScreen';
 import { StyleScreen } from './StyleScreen';
 import { TodayScreen } from './TodayScreen';
+import { TryOnFlow } from './TryOnFlow';
 
 export interface HomeShellProps {
   data: LocalData;
@@ -44,6 +45,28 @@ export interface HomeShellProps {
   tab: Tab;
   onTab: (tab: Tab) => void;
   onPersonalize: () => void;
+}
+
+/** Applies an edited context, keeping a newer forecast fetched for the same city while the editor was open. */
+function withContext(
+  current: LocalData,
+  context: LocalData['context'],
+  settings: LocalData['weather'],
+): LocalData {
+  const latest = current.weather.snapshot;
+  const snapshot =
+    settings.location?.id === current.weather.location?.id &&
+    latest &&
+    (!settings.snapshot ||
+      Date.parse(latest.fetchedAt) > Date.parse(settings.snapshot.fetchedAt))
+      ? latest
+      : settings.snapshot;
+  return {
+    ...current,
+    context,
+    weather: { ...settings, snapshot },
+    dislikedOutfitIds: [],
+  };
 }
 
 /** The three tabs plus the sheets and editors they open. */
@@ -61,6 +84,8 @@ export function HomeShell(props: HomeShellProps) {
   const [selectedOutfit, setSelectedOutfit] = useState<Outfit | null>(null);
   const [combineItemId, setCombineItemId] = useState<string | null>(null);
   const [swap, setSwap] = useState<SwapTarget | null>(null);
+  /** The fitting room, and the garment it opens with when it comes from one. */
+  const [tryOn, setTryOn] = useState<{ itemId?: string } | null>(null);
   const qa = useQaCloset();
   const actions = createOutfitActions(
     data,
@@ -99,6 +124,7 @@ export function HomeShell(props: HomeShellProps) {
                 onEditContext={() => setContextOpen(true)}
                 onSwap={setSwap}
                 onCombine={setCombineItemId}
+                onTryOn={() => setTryOn({})}
               />
             ) : null}
             {tab === 'closet' ? (
@@ -153,31 +179,28 @@ export function HomeShell(props: HomeShellProps) {
         setEditor={setEditor}
         combineItemId={combineItemId}
         setCombineItemId={setCombineItemId}
+        onTryOn={(itemId) => setTryOn({ itemId })}
       />
+      {tryOn ? (
+        <TryOnFlow
+          items={data.items}
+          context={recs.context}
+          outfits={recs.recommendations}
+          itemId={tryOn.itemId}
+          onClose={() => setTryOn(null)}
+          onCombine={(itemId) => {
+            setTryOn(null);
+            setCombineItemId(itemId);
+          }}
+        />
+      ) : null}
       {contextOpen ? (
         <ContextEditor
           value={data.context}
           weather={data.weather}
           onClose={() => setContextOpen(false)}
           onSave={(value, settings) => {
-            update((current) => {
-              // Keep a newer forecast fetched while the editor was open for the same city.
-              const latest = current.weather.snapshot;
-              const snapshot =
-                settings.location?.id === current.weather.location?.id &&
-                latest &&
-                (!settings.snapshot ||
-                  Date.parse(latest.fetchedAt) >
-                    Date.parse(settings.snapshot.fetchedAt))
-                  ? latest
-                  : settings.snapshot;
-              return {
-                ...current,
-                context: value,
-                weather: { ...settings, snapshot },
-                dislikedOutfitIds: [],
-              };
-            });
+            update((current) => withContext(current, value, settings));
             setContextOpen(false);
           }}
         />
