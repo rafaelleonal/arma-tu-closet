@@ -18,7 +18,7 @@ El proxy de `server/` solo escucha en loopback y la build de tienda no tiene URL
 - **Límites.** Topes de IA en la beta: 20 USD al mes y 2 USD al día, con reserva antes de cada llamada. Cuotas por persona según el [plan](../backend-publico.md#6-límites-y-costo). Cada función tiene un interruptor que la app consulta en `/api/status`.
 - **Registros con lista cerrada.** Nunca cuerpo, imagen, IP, token ni identificador de la persona.
 
-Las reglas 1 a 7 de [AGENTS.md](../../AGENTS.md) no cambian: el recomendador sigue en el teléfono, la IA solo propone y ninguna foto de una persona sale del dispositivo ([ADR-010](0010-colorimetria-en-el-dispositivo.md)).
+Las reglas 1 a 7 de [AGENTS.md](../../AGENTS.md) no cambian: el recomendador sigue en el teléfono, la IA solo propone y ninguna foto de una persona sale del dispositivo ([ADR-010](0010-colorimetria-en-el-dispositivo.md)). Desde el 6/12/2026 hay una excepción, solo para el probador ([ADR-014](0014-probador-con-foto-de-la-persona.md)).
 
 ## Alternativas
 

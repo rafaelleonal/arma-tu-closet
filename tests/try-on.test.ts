@@ -470,9 +470,17 @@ test('the simulation answers with the person’s photo, marked, and can be cance
   assert.equal(simulatedFailure('anything'), undefined);
 });
 
-test('only a development build has a route, and it is the simulation', () => {
-  assert.equal(tryOnRoute(false), undefined);
-  assert.equal(tryOnRoute(true), SIMULATED_ROUTE);
+test('a service route wins; without one only a development build simulates', () => {
+  const remote = {
+    simulated: false,
+    sends: true,
+    processors: ['OpenRouter', 'Google'],
+    retentionDays: 0,
+  };
+  assert.equal(tryOnRoute(undefined, false), undefined);
+  assert.equal(tryOnRoute(undefined, true), SIMULATED_ROUTE);
+  assert.equal(tryOnRoute(remote, false), remote);
+  assert.equal(SIMULATED_ROUTE.sends, false);
   assert.deepEqual(SIMULATED_ROUTE.processors, []);
 });
 

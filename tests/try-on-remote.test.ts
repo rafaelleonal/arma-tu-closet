@@ -1,0 +1,334 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { AccountError, deleteAccount } from '../src/account/api';
+import { cloudConfig } from '../src/account/config';
+import { TryOnError, type TryOnInput } from '../src/ai/tryOn';
+import {
+  createRemoteTryOn,
+  parseTryOnStatus,
+  tryOnApiError,
+} from '../src/ai/tryOnRemote';
+import {
+  createTryOnSession,
+  operationsFor,
+  reduceTryOn,
+} from '../src/components/try-on/session';
+import { createDefaultContext } from '../src/domain';
+
+// Synthetic values only: no real photo, token or address.
+const PICTURE = 'data:image/jpeg;base64,/9j/AAAA';
+const TOKEN = 'test-access-token';
+const API = 'https://api.example.test';
+
+function json(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function input(operationId: string, garmentUri = 'file:///garment.jpg') {
+  return {
+    operationId,
+    personUri: 'file:///person.jpg',
+    garmentUri,
+  } satisfies TryOnInput;
+}
+
+async function failure(promise: Promise<unknown>): Promise<TryOnError> {
+  try {
+    await promise;
+  } catch (error) {
+    assert.ok(error instanceof TryOnError, String(error));
+    return error;
+  }
+  assert.fail('expected a failure');
+}
+
+test('the status only yields a route the confirmation can be written from', () => {
+  const status = (tryOn: unknown) => ({ version: '1', features: { tryOn } });
+  assert.deepEqual(
+    parseTryOnStatus(
+      status({
+        enabled: true,
+        route: {
+          simulated: false,
+          processors: ['OpenRouter', 'Google'],
+          retentionDays: 0,
+        },
+      }),
+    ),
+    {
+      simulated: false,
+      sends: true,
+      processors: ['OpenRouter', 'Google'],
+      retentionDays: 0,
+    },
+  );
+  // The service's own simulation sends photos to it, but to nobody else.
+  assert.deepEqual(
+    parseTryOnStatus(
+      status({
+        enabled: true,
+        route: { simulated: true, processors: [], retentionDays: 0 },
+      }),
+    ),
+    { simulated: true, sends: true, processors: [], retentionDays: 0 },
+  );
+  for (const off of [
+    status({ enabled: false, route: null }),
+    status({
+      enabled: true,
+      route: { simulated: false, processors: [], retentionDays: 0 },
+    }),
+    status({
+      enabled: true,
+      route: {
+        simulated: false,
+        processors: ['OpenRouter'],
+        retentionDays: -1,
+      },
+    }),
+    status({
+      enabled: true,
+      route: { simulated: false, processors: [''], retentionDays: 1 },
+    }),
+    { features: {} },
+    null,
+  ])
+    assert.equal(parseTryOnStatus(off), undefined);
+});
+
+test('a send carries the session, the operation key and both photos, each prepared once', async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const prepared: string[] = [];
+  const kept: string[] = [];
+  const generate = createRemoteTryOn({
+    apiUrl: API,
+    accessToken: async () => TOKEN,
+    prepare: async (uri) => {
+      prepared.push(uri);
+      return `${PICTURE}${prepared.length}`;
+    },
+    keep: async (dataUrl) => {
+      kept.push(dataUrl);
+      return 'file:///cache/try-on/result.jpg';
+    },
+    fetchImpl: async (url, init) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      return json(200, { imageDataUrl: PICTURE, simulated: false });
+    },
+  });
+  const signal = new AbortController().signal;
+  const first = await generate(input('tryon-AAAAAAAAAAAAAAAA'), signal);
+  await generate(input('tryon-BBBBBBBBBBBBBBBB', 'file:///other.jpg'), signal);
+
+  assert.deepEqual(first, {
+    imageUri: 'file:///cache/try-on/result.jpg',
+    simulated: false,
+  });
+  assert.deepEqual(kept, [PICTURE, PICTURE]);
+  // The person's photo is re-encoded once for both garments.
+  assert.deepEqual(prepared, [
+    'file:///person.jpg',
+    'file:///garment.jpg',
+    'file:///other.jpg',
+  ]);
+  assert.equal(calls[0].url, `${API}/api/try-ons`);
+  const headers = calls[0].init.headers as Record<string, string>;
+  assert.equal(headers.Authorization, `Bearer ${TOKEN}`);
+  assert.equal(headers['Idempotency-Key'], 'tryon-AAAAAAAAAAAAAAAA');
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), {
+    personImageDataUrl: `${PICTURE}1`,
+    garmentImageDataUrl: `${PICTURE}2`,
+  });
+});
+
+test('without a session, or with a photo that cannot be prepared, nothing is sent', async () => {
+  let sent = 0;
+  const fetchImpl = async () => {
+    sent += 1;
+    return json(200, {});
+  };
+  const signal = new AbortController().signal;
+  const signedOut = createRemoteTryOn({
+    apiUrl: API,
+    accessToken: async () => undefined,
+    prepare: async () => PICTURE,
+    keep: async (value) => value,
+    fetchImpl,
+  });
+  assert.equal((await failure(signedOut(input('k1'), signal))).code, 'auth');
+  const unreadable = createRemoteTryOn({
+    apiUrl: API,
+    accessToken: async () => TOKEN,
+    prepare: async () => {
+      throw new Error('decode');
+    },
+    keep: async (value) => value,
+    fetchImpl,
+  });
+  const error = await failure(unreadable(input('k2'), signal));
+  assert.equal(error.code, 'image');
+  assert.equal(sent, 0);
+});
+
+test('API errors say whether the same key can still recover the picture', () => {
+  const cases: [string | undefined, string, boolean][] = [
+    // Still running there: asking again with the same key learns how it ended.
+    ['REQUEST_IN_PROGRESS', 'timeout', true],
+    // The key was spent; the picture is not kept, so only a new key can make another.
+    ['ALREADY_PROCESSED', 'lost', false],
+    ['AI_TIMEOUT', 'timeout', false],
+    ['TRY_ON_REJECTED', 'rejected', false],
+    ['IMAGE_TOO_LARGE', 'image', false],
+    ['QUOTA_EXCEEDED', 'quota', true],
+    ['AUTH_REQUIRED', 'auth', true],
+    ['FEATURE_DISABLED', 'not-configured', true],
+    ['SOMETHING_NEW', 'server', false],
+    [undefined, 'server', false],
+  ];
+  for (const [code, mapped, keep] of cases) {
+    const error = tryOnApiError(code);
+    assert.equal(error.code, mapped, code);
+    assert.equal(error.keep, keep, code);
+  }
+});
+
+test('a lost connection keeps the key; a timeout or cancel stops waiting', async () => {
+  const hang: typeof fetch = (_url, init) =>
+    new Promise((_resolve, reject) =>
+      init?.signal?.addEventListener('abort', () =>
+        reject(new Error('aborted')),
+      ),
+    );
+  const base = {
+    apiUrl: API,
+    accessToken: async () => TOKEN,
+    prepare: async () => PICTURE,
+    keep: async (value: string) => value,
+  };
+  const offline = createRemoteTryOn({
+    ...base,
+    fetchImpl: async () => {
+      throw new TypeError('Network request failed');
+    },
+  });
+  const lost = await failure(
+    offline(input('k1'), new AbortController().signal),
+  );
+  assert.deepEqual([lost.code, lost.keep], ['network', true]);
+
+  const slow = createRemoteTryOn({ ...base, fetchImpl: hang, timeoutMs: 20 });
+  const late = await failure(slow(input('k2'), new AbortController().signal));
+  assert.deepEqual([late.code, late.keep], ['timeout', true]);
+
+  const waiting = createRemoteTryOn({ ...base, fetchImpl: hang });
+  const controller = new AbortController();
+  const pending = waiting(input('k3'), controller.signal);
+  setTimeout(() => controller.abort(), 5);
+  const stopped = await failure(pending);
+  assert.deepEqual([stopped.code, stopped.keep], ['aborted', true]);
+
+  const garbled = createRemoteTryOn({
+    ...base,
+    fetchImpl: async () => json(200, { imageDataUrl: 'https://x.test/a.png' }),
+  });
+  assert.equal(
+    (await failure(garbled(input('k4'), new AbortController().signal))).code,
+    'response',
+  );
+});
+
+test('a key the service spent is replaced on the next send, even for a timeout', () => {
+  const session = createTryOnSession(
+    [],
+    createDefaultContext('2026-12-06T12:00:00.000Z'),
+  );
+  const garment = {
+    key: 'shot:file:///g.jpg',
+    name: 'Chamarra de prueba',
+    colors: [],
+    photoUri: 'file:///g.jpg',
+  };
+  let state = reduceTryOn(session, { type: 'person', uri: 'file:///p.jpg' });
+  state = reduceTryOn(state, { type: 'garment-added', garment });
+  state = reduceTryOn(state, { type: 'continue' });
+  state = reduceTryOn(state, {
+    type: 'send',
+    operations: { [garment.key]: 'op-1' },
+  });
+  const after = (keep: boolean) =>
+    reduceTryOn(state, {
+      type: 'failed',
+      operationId: 'op-1',
+      code: 'timeout',
+      keep,
+    });
+  assert.deepEqual(
+    operationsFor(after(true), () => 'op-2'),
+    {
+      [garment.key]: 'op-1',
+    },
+  );
+  assert.deepEqual(
+    operationsFor(after(false), () => 'op-2'),
+    {
+      [garment.key]: 'op-2',
+    },
+  );
+});
+
+test('the cloud side needs all three settings and a safe address', () => {
+  const full = {
+    apiUrl: 'https://api.example.test/',
+    supabaseUrl: 'https://project.supabase.test',
+    supabaseKey: 'sb_publishable_test',
+  };
+  assert.deepEqual(cloudConfig(full), {
+    apiUrl: 'https://api.example.test',
+    authUrl: 'https://project.supabase.test/auth/v1',
+    publishableKey: 'sb_publishable_test',
+  });
+  assert.equal(
+    cloudConfig({ ...full, apiUrl: 'http://127.0.0.1:8080' })?.apiUrl,
+    'http://127.0.0.1:8080',
+  );
+  for (const broken of [
+    { ...full, supabaseKey: ' ' },
+    { ...full, apiUrl: undefined },
+    { ...full, apiUrl: 'http://api.example.test' },
+    { ...full, supabaseUrl: 'https://user:pass@project.supabase.test' },
+    { ...full, apiUrl: 'https://api.example.test/?debug=1' },
+    { ...full, apiUrl: 'not a url' },
+  ])
+    assert.equal(cloudConfig(broken), undefined);
+});
+
+test('deleting the account asks for a fresh sign-in only when the API says so', async () => {
+  const answer = (response: Response | Error) =>
+    (async () => {
+      if (response instanceof Error) throw response;
+      return response;
+    }) as typeof fetch;
+  assert.equal(
+    await deleteAccount(API, TOKEN, answer(json(200, { status: 'deleted' }))),
+    'deleted',
+  );
+  assert.equal(
+    await deleteAccount(API, TOKEN, answer(json(200, { status: 'pending' }))),
+    'pending',
+  );
+  const cases: [Response | Error, string][] = [
+    [json(403, { code: 'REAUTHENTICATION_REQUIRED' }), 'reauth'],
+    [json(401, { code: 'AUTH_REQUIRED' }), 'signed-out'],
+    [json(500, { code: 'INTERNAL_ERROR' }), 'server'],
+    [json(200, { status: 'gone' }), 'server'],
+    [new TypeError('offline'), 'network'],
+  ];
+  for (const [response, code] of cases)
+    await assert.rejects(
+      deleteAccount(API, TOKEN, answer(response)),
+      (error) => error instanceof AccountError && error.code === code,
+    );
+});

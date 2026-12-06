@@ -1,6 +1,6 @@
 # Probador con ropa propia
 
-Propuesta del 4 de diciembre de 2026 para la primera beta externa en iPhone. Auditada el 5 de diciembre: los cambios están en [Auditoría](#auditoría-del-5122026) y el avance en [Estado](#estado-al-5122026).
+Propuesta del 4 de diciembre de 2026 para la primera beta externa en iPhone. Auditada el 5 de diciembre: los cambios están en [Auditoría](#auditoría-del-5122026) y el avance en [Estado](#estado-al-6122026).
 
 **Decisión que queremos facilitar.** «Hoy llevo estos jeans. ¿Me pongo la chamarra verde o la de mezclilla?» La persona conserva una foto base, ve dos opciones sobre sí misma y decide qué ponerse. La comparación ilustra combinaciones de color y estilo. El ajuste físico, el largo real y la talla requieren probarse la prenda.
 
@@ -33,7 +33,8 @@ Comparar dos editores con las mismas dos referencias y resolución cercana a 1K.
 | Candidato | Qué probar |
 |---|---|
 | [Google Nano Banana 2.1](https://openrouter.ai/google/gemini-nano-banana-2.1) (`google/gemini-nano-banana-2.1`) | Primer candidato para edición con múltiples referencias. Medir fidelidad y espera a resolución de móvil. |
-| [OpenAI GPT-5.4 Image 2](https://openrouter.ai/openai/gpt-5.4-image-2) | Comparar detalles, en particular estampado, bolsillos y conservación de la persona. Sustituye a «GPT Image 2.6 Sunburst», que no existe en el catálogo. |
+| OpenAI GPT Image 2.6 Sunburst (`openai/gpt-image-2.6-sunburst`) | Comparar detalles, en particular estampado, bolsillos y conservación de la persona. Es el candidato del plan original; la auditoría del 5/12 lo dio por inexistente por error ([corrección](#corrección-del-6122026)). |
+| [OpenAI GPT-5.4 Image 2](https://openrouter.ai/openai/gpt-5.4-image-2) (`openai/gpt-5.4-image-2`) | Alternativa de OpenAI que entró con la auditoría. Probar solo si el presupuesto alcanza para un tercero. |
 | [Claude Opus 5.5](https://openrouter.ai/anthropic/claude-opus-5.5) | Reservar para el estilista textual si se evalúa después. Para devolver la foto se requiere un editor con salida de imagen. |
 
 **Experimento con US$10.** Reservar US$4 para la comparación y US$6 para la beta. Empezar con un par por modelo, consultar el cargo real antes de ampliar. Usar luego hasta seis casos emparejados (prenda clara, oscura, estampada, abierta, sobrepuesta y foto con fondo doméstico). En la evaluación técnica usar personas sintéticas. Para cada resultado registrar modelo y versión, resolución, segundos, cargo, reintentos y juicio ciego sobre persona, prenda y resto del outfit. Sin fotos en logs. Propuesta de corte inicial: al menos cinco de seis comparaciones aptas y ningún cambio importante de identidad o cuerpo en el conjunto aceptado. Elegir por costo por resultado útil y por espera observada. Si ambos fallan en la misma prenda, revisar las fotos de entrada antes de ampliar el presupuesto. Dos testers aportan evidencia cualitativa.
@@ -64,10 +65,10 @@ Lo que se comprobó contra el código, el backend y el catálogo de OpenRouter, 
 
 | Hallazgo | Evidencia | Qué cambia |
 |---|---|---|
-| Uno de los dos modelos no existe. | `openai/gpt-image-2.6-sunburst` no aparece entre los 472 modelos de `openrouter.ai/api/v1/models` (5/12/2026). Con salida de imagen de OpenAI hay `openai/gpt-5.4-image-2` y `openai/gpt-5-image`. Nano Banana 2.1 sí existe. | La tabla de candidatos ya usa `openai/gpt-5.4-image-2`. Ambos cobran la imagen de salida a US$30 por millón de tokens; el costo por imagen hay que medirlo, no estimarlo. |
-| El backend prohíbe este endpoint. | Su AGENTS, regla 1: una foto de una persona nunca llega a la API ni a un proveedor. Regla 8: la IA solo devuelve contratos cerrados. | [ADR-014](adr/0014-probador-con-foto-de-la-persona.md), en propuesta, y el cambio de ambas reglas van antes de la entrega 3. |
+| ~~Uno de los dos modelos no existe.~~ Hallazgo equivocado, ver la [corrección](#corrección-del-6122026). | `openai/gpt-image-2.6-sunburst` no aparece entre los 472 modelos de `openrouter.ai/api/v1/models` (5/12/2026). Con salida de imagen de OpenAI hay `openai/gpt-5.4-image-2` y `openai/gpt-5-image`. Nano Banana 2.1 sí existe. | La tabla de candidatos ya usa `openai/gpt-5.4-image-2`. Ambos cobran la imagen de salida a US$30 por millón de tokens; el costo por imagen hay que medirlo, no estimarlo. |
+| El backend prohíbe este endpoint. | Su AGENTS, regla 1: una foto de una persona nunca llega a la API ni a un proveedor. Regla 8: la IA solo devuelve contratos cerrados. | [ADR-014](adr/0014-probador-con-foto-de-la-persona.md) se aceptó el 6/12/2026. El cambio de ambas reglas del backend va con la entrega 3. |
 | El backend no puede devolver una imagen. | El adaptador de OpenRouter fuerza `json_schema` y solo lee texto. Cada foto se limita a 1.5 MiB, la espera al proveedor son 20 s fijos y no hay `sharp` ni limpieza de metadatos. | La entrega 3 es más grande que «un endpoint»: salida de imagen, límites nuevos, espera configurable y saneado de las dos fotos. |
-| La idempotencia existe, pero no recupera una respuesta perdida. | `Idempotency-Key` de 16 a 128 caracteres. Las respuestas derivadas de fotos no se guardan, así que un reintento tras perder la respuesta recibe 409 `ALREADY_PROCESSED`. | Decidir en ADR-014 si el resultado se guarda cifrado unos minutos para poder reentregarlo, o si se acepta pagar dos veces en ese caso. La app ya repite la misma clave tras cancelar, agotar el tiempo o perder la red. |
+| La idempotencia existe, pero no recupera una respuesta perdida. | `Idempotency-Key` de 16 a 128 caracteres. Las respuestas derivadas de fotos no se guardan, así que un reintento tras perder la respuesta recibe 409 `ALREADY_PROCESSED`. | ADR-014 aceptada: el servidor no guarda imágenes, así que una respuesta perdida no se reentrega. La misma clave recibe ese 409 y obtener la imagen exige otra petición, que se cobra de nuevo. La app repite la clave tras cancelar, agotar el tiempo o perder la red; en la entrega 3 hay que definir qué hace al recibir el 409. |
 | La app no tiene cómo autenticarse. | El backend solo acepta sesiones de Supabase no anónimas; la app no tiene inicio de sesión. | Es el trabajo oculto más grande. Para dos testers: sesiones anónimas de Supabase solo en staging, con cupo por sesión y tope global; o inicio de sesión con Apple, que arrastra eliminación de cuenta y revocación. |
 | Nada está desplegado. | README del backend: sin despliegue, sin llamada real a OpenRouter y CI sin ejecutar. En este repositorio no hay `.env.server` ni clave. | La comparación de modelos no puede correr hasta tener una clave de OpenRouter con saldo. |
 | Las fotos del clóset se rompen al reinstalar o actualizar. | `persistPhoto` guarda la ruta absoluta. En el simulador el documento apunta al contenedor `F2A858AE…` y el actual es `15DBA87D…`: el archivo existe, pero la prenda muestra el dibujo. | Corregido el 5/12/2026: el documento guarda `wardrobe/<archivo>` y resuelve la ruta al leer ([ADR-002](adr/0002-persistencia-local.md#referencia-de-las-fotos-corrección-del-5122026)). Falta comprobarlo con una actualización real por TestFlight. |
@@ -78,6 +79,10 @@ Lo que se comprobó contra el código, el backend y el catálogo de OpenRouter, 
 | La chamarra del clóset de ejemplo no se puede probar. | Es un recurso incluido en la app, no una foto propia. | Queda fuera de la beta: el probador es para ropa propia. |
 | La tarjeta en Hoy ocupaba 80 puntos arriba del outfit. | En 320 × 568 las ideas quedaban bajo el pliegue. | Pasó bajo la acción principal; con el aviso de clóset de ejemplo todavía queda a medias sobre la barra de pestañas. |
 | Publicar pide más de lo que dice la entrega 5. | No hay proyecto de EAS vinculado ni cuenta de tiendas ([plan de despliegue](deploy-plan.md)). Los textos de permisos de `app.json` hablan solo de prendas. | Antes de la build: cuenta de Apple, `eas init`, textos de cámara y fototeca que mencionen el probador. Con dos testers, un grupo interno evita la revisión beta. |
+
+### Corrección del 6/12/2026
+
+`openai/gpt-image-2.6-sunburst` sí existe. La auditoría buscó solo en `openrouter.ai/api/v1/models`, y los modelos de imagen tienen su propio catálogo, `openrouter.ai/api/v1/images/models`, con 67 modelos el 6/12/2026. Ahí están ese, `google/gemini-nano-banana-2.1` y `openai/gpt-5.4-image-2`; los tres admiten imágenes de referencia. Se generan con `POST /api/v1/images`, no con el chat. El catálogo no trae precios, así que el costo por imagen sigue sin medir. `data_collection: 'deny'` solo excluye el entrenamiento; para excluir la retención la ruta necesita además `zdr`.
 
 ## Rediseño «el espejo» (5/12/2026)
 
@@ -94,12 +99,14 @@ El primer flujo construido seguía las tablas de arriba y se rediseñó el mismo
 
 Queda fuera, por ahora, el ejemplo de la bienvenida con una persona elegible: necesita personas sintéticas o fotos con cesión de imagen. Las fotos de Unsplash usadas en el lienzo sirven para la maqueta, no para la app.
 
-## Estado al 5/12/2026
+## Estado al 6/12/2026
+
+El titular aceptó [ADR-014](adr/0014-probador-con-foto-de-la-persona.md) el 6/12/2026. Eso quita el bloqueo de reglas; no enciende nada: sigue sin haber ruta verificada, clave de OpenRouter ni endpoint.
 
 | Entrega | Estado |
 |---|---|
 | 1. Prototipo y prueba de modelos | Las vistas existen como código navegable y como lienzo con fotografía real. La comparación de modelos no se ha corrido: falta una clave de OpenRouter y la autorización para gastar. |
 | 2. Flujo local simulado | Hecha, con el rediseño «el espejo». Bienvenida, Hoy y el detalle de la prenda abren el probador; la simulación responde con la propia foto y lo dice. [Evidencia](evaluacion.md#5122026--probador-con-ropa-propia-flujo-simulado). |
-| 3. Servicio de beta | Sin empezar. Depende de ADR-014 y de decidir cómo se autentican las testers. |
-| 4. Integración y privacidad | ADR-014 escrita como propuesta. El resto, sin empezar. |
+| 3. Servicio de beta | `POST /api/try-ons` construido en la rama local `claude/probador-try-ons-087882` del backend (commit `b682d9f`), sin fusionar ni subir, con las reglas 1 y 8 cambiadas. Probado solo con proveedor simulado: lint, build, 364 pruebas unitarias, 49 de integración y 75 e2e. Falta decidir cómo se autentican las testers, una llamada real y el despliegue. |
+| 4. Integración y privacidad | ADR-014 aceptada y regla 3 de AGENTS actualizada. El titular eligió el inicio con Apple para las testers (6/12/2026). En la app: cuenta opcional con Apple y Supabase, cliente de `POST /api/try-ons`, reducción a 1536 px y recodificación en el teléfono, cuenta en Ajustes y avisos de bienvenida y Ajustes que cambian cuando la ruta envía fotos ([detalle](integraciones.md#probador-con-cuenta)). Falta: proyecto de Supabase con Apple, la capacidad de Sign in with Apple en Apple Developer, la revocación del token al eliminar la cuenta y los textos de permisos de `app.json`. |
 | 5. TestFlight y publicación | Sin empezar. Las rutas de fotos ya están corregidas; depende de la cuenta de Apple y del proyecto de EAS. |

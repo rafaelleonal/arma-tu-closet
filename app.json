@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.armatuoutfit.prototype",
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.armatuoutfit.prototype"
@@ -54,7 +55,9 @@
           "motionUsagePermission": false,
           "isIosReducedAccuracyByDefault": true
         }
-      ]
+      ],
+      "expo-apple-authentication",
+      "expo-secure-store"
     ]
   }
 }

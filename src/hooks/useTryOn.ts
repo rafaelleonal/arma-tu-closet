@@ -6,9 +6,12 @@ import {
   createOperationId,
   createSimulatedTryOn,
   simulatedFailure,
-  tryOnRoute,
   type TryOnGenerator,
+  type TryOnRoute,
 } from '../ai/tryOn';
+import { createRemoteTryOn } from '../ai/tryOnRemote';
+import { cloudConfig } from '../account/config';
+import { accessToken } from '../account/session';
 import {
   cameraPermission,
   launchPicker,
@@ -25,13 +28,16 @@ import {
 import {
   adoptSessionPhoto,
   discardSessionPhotos,
+  keepSessionPicture,
+  preparePhotoForUpload,
 } from '../storage/sessionPhotos';
+import { useTryOnRoute } from './useAccount';
 
 export type TryOnPhotoProblem = 'camera-denied' | 'camera-blocked' | 'failed';
 
 /** Whether this build shows the fitting room at all. */
 export function useTryOnAvailable() {
-  return !!tryOnRoute();
+  return !!useTryOnRoute();
 }
 
 /** In development on web, `?tryon=timeout` (or another error code) rehearses that failure. */
@@ -41,6 +47,18 @@ function developmentGenerator(): TryOnGenerator {
       ? new URLSearchParams(window.location.search).get('tryon')
       : null;
   return createSimulatedTryOn({ fail: simulatedFailure(asked) });
+}
+
+/** The generator for a route: the app's API when photos are sent, the simulation otherwise. */
+export function generatorFor(route: TryOnRoute): TryOnGenerator {
+  const config = cloudConfig();
+  if (!route.sends || !config) return developmentGenerator();
+  return createRemoteTryOn({
+    apiUrl: config.apiUrl,
+    accessToken,
+    prepare: preparePhotoForUpload,
+    keep: keepSessionPicture,
+  });
 }
 
 /**
@@ -149,8 +167,14 @@ export function useTryOn(
       if (!sessionFiles(after).includes(result.imageUri))
         void discardSessionPhotos([result.imageUri]);
     } catch (error) {
-      const code = error instanceof TryOnError ? error.code : 'server';
-      apply({ type: 'failed', operationId, code });
+      if (error instanceof TryOnError)
+        apply({
+          type: 'failed',
+          operationId,
+          code: error.code,
+          keep: error.keep,
+        });
+      else apply({ type: 'failed', operationId, code: 'server', keep: false });
     } finally {
       if (controllers.current.get(operationId) === abort)
         controllers.current.delete(operationId);

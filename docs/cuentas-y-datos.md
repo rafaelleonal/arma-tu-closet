@@ -37,6 +37,8 @@ La propuesta se apoya en [Auth para React Native](https://supabase.com/docs/guid
 
 ## Acceso y sesión
 
+**6/12/2026:** la primera cuenta real es más pequeña que esta propuesta: solo Sign in with Apple, solo para el probador y sin respaldo ni sincronización del clóset ([probador con cuenta](integraciones.md#probador-con-cuenta)). Lo que sigue describe el alcance completo, todavía sin hacer.
+
 1. Mantener **Continuar sin cuenta**. Ofrecer **Respaldar mi clóset** desde Mi estilo, después de que haya algo que guardar.
 2. Solicitar correo; enviar un código y verificarlo. Configurar la plantilla con `{{ .Token }}`: `signInWithOtp` envía un enlace por defecto si no se cambia la plantilla. Probar expiración, reenvío, límites y códigos incorrectos. [OTP por correo](https://supabase.com/docs/guides/auth/auth-email-passwordless).
 3. Configurar SMTP de producción con dominio verificado y probar entrega antes del piloto. No depender del correo de prueba del proveedor. [SMTP de Supabase](https://supabase.com/docs/guides/auth/auth-smtp).

@@ -25,7 +25,13 @@ const boundaries = [
     ],
   },
   {
-    files: ['src/storage/**', 'src/weather/**', 'src/ai/**', 'server/**'],
+    files: [
+      'src/storage/**',
+      'src/weather/**',
+      'src/ai/**',
+      'src/account/**',
+      'server/**',
+    ],
     message:
       'Los adaptadores no dependen de la interfaz: devuelven códigos y la interfaz los traduce.',
     patterns: ['**/theme/**', '**/i18n/**', ...UI],

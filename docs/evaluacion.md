@@ -611,3 +611,15 @@ Simulador iPhone 17 Pro (iOS 26.5), build de desarrollo ya instalada contra Metr
 
 Sin verificar: una actualización real por TestFlight o una reinstalación en un teléfono, Android, una prenda con recorte sin fondo (`cutoutUri`) en un dispositivo, y la lectura de un documento nuevo por una build anterior.
 
+
+## 6/12/2026 — Probador con cuenta de Apple y cliente del backend
+
+El titular eligió el inicio de sesión con Apple para las testers. La app ya tiene la cuenta opcional (`src/account/`), el cliente de `POST /api/try-ons`, la reducción de fotos en el teléfono y la cuenta en Ajustes ([detalle](integraciones.md#probador-con-cuenta)). Dependencias nuevas: `expo-apple-authentication`, `expo-secure-store`, `expo-crypto`, `expo-image-manipulator` (fijada en 58.0.15: la 58.0.16 cierra la app al arrancar por un símbolo de `ExpoModulesJSI` que `expo` 58.0.20 no tiene) y `@supabase/auth-js`, solo el cliente de autenticación.
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados: 158 pruebas, 8 nuevas en [`tests/try-on-remote.test.ts`](../tests/try-on-remote.test.ts), con `fetch` simulado y valores sintéticos. Comprueban qué estado de `/api/status` cuenta como ruta, que cada envío lleva sesión, clave de operación y las dos fotos (la de la persona preparada una sola vez), que sin sesión o con una foto ilegible no se envía nada, el mapa de errores del API y si cada uno conserva la clave, red caída, tiempo agotado y cancelación, la configuración de la nube y la eliminación de cuenta.
+
+Navegador, Expo web en 8093 a 1024 px: sin inicio con Apple, el probador sigue en simulación, con su aviso de siempre, y la app ya no consulta el backend.
+
+Simulador iPhone 17 Pro (iOS 26.5), build de desarrollo recompilada con `xcodebuild` (`expo run:ios` pidió certificados de firma tras añadir el permiso de Sign in with Apple), contra el backend local de la rama `claude/probador-try-ons-087882` con el probador encendido y proveedor simulado, y un Supabase inexistente. La app leyó `/api/status`; la confirmación muestra el aviso del servidor de prueba y [«Continuar con Apple»](evidence/ios-probador-continuar-con-apple-iphone17pro.jpg) en lugar de Enviar. Al tocarlo, iOS pidió iniciar sesión con una cuenta de Apple en Configuración (el simulador no tiene ninguna); al cerrar ese aviso la app dijo «No se pudo iniciar sesión» y dejó reintentar. Como «foto de la persona» se usó un paisaje de la fototeca del simulador. El documento del clóset quedó idéntico al respaldo previo y no quedaron archivos en `try-on/` ni en la caché del manipulador.
+
+Sin verificar: un inicio de sesión real (no hay proyecto de Supabase ni cuenta de Apple Developer, y la app firmada para el simulador no lleva el permiso), cualquier envío al API, la reducción de una foto real de 12 MP y que salga sin metadatos, eliminar la cuenta, la renovación de la sesión, un teléfono real, Android, VoiceOver y los otros temas. El botón de Apple muestra su texto en el idioma del sistema, no en el de la app.

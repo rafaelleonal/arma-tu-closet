@@ -247,6 +247,8 @@ Con 100 personas, Sonnet cabe en el tope de 20 USD y Opus no. Elegir entre 2 y 5
 
 Ninguna foto de una persona llega al backend ni a un proveedor. La [política de uso de OpenAI](https://openai.com/es-419/policies/usage-policies/), en vigor desde el 20/11/2026, prohíbe la clasificación de personas por características personales, así que la colorimetría se hace en el teléfono y la decide la persona ([ADR-010](adr/0010-colorimetria-en-el-dispositivo.md)). `/api/person-style` se retiró.
 
+Desde el 6/12/2026 hay una excepción aceptada y todavía sin construir: el probador puede enviar una foto de la persona, con confirmación en cada envío, por una ruta verificada y sin que el servidor la guarde ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). El endpoint y el cambio de las reglas 1 y 8 del AGENTS del backend son la entrega 3 del [plan del probador](plan-probador.md).
+
 ### Recorrido de la foto
 
 | Foto | Tratamiento |
@@ -271,12 +273,14 @@ Lista cerrada: ruta, estado, código de error interno, duración, estado del pro
 |---|---|---|
 | Foto de prenda | Aviso visible sin permiso aparte. | Permiso explícito la primera vez, revocable. |
 | Elegir con IA | Solo en desarrollo. | Permiso que nombre al proveedor y diga qué se envía. |
-| Textos | «Tus datos se quedan en tu teléfono». | Cambiarlo al activar la IA: deja de ser exacto para las fotos de prendas. |
+| Probador | Simulación en desarrollo; no envía nada. | Confirmación en cada envío, con las fotos que salen, quién las procesa y cuánto las conserva ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). |
+| Textos | «Tus datos se quedan en tu teléfono». | Cambiarlo al activar la IA: deja de ser exacto para las fotos de prendas y, con el probador, para la foto de la persona. |
 
 | Dato | App Privacy (Apple) | Data safety (Google) |
 |---|---|---|
 | Correo e identificador de cuenta | Contact Info y User ID · funcionalidad · vinculado | Email e IDs · funcionalidad y gestión de cuenta |
 | Foto de prenda | Photos or Videos · funcionalidad | Photos · recopilada · opcional |
+| Foto de la persona, solo en el probador | Photos or Videos · funcionalidad | Photos · recopilada · opcional |
 | Atributos para elegir outfit | Other User Content | App activity u Other info |
 
 Las fotos se declaran aunque el backend no las guarde, porque los 30 días de OpenAI superan las definiciones de dato efímero de [Apple](https://developer.apple.com/app-store/app-privacy-details/) y [Google](https://support.google.com/googleplay/android-developer/answer/10787469). La selfie de la colorimetría no se declara: nunca sale del dispositivo.
@@ -342,7 +346,7 @@ Aceptadas por el titular el 9/11/2026, salvo la 8.
 
 | # | Decisión | Estado |
 |---|---|---|
-| 1 | **Foto de persona.** | No se envía a ningún proveedor ni se consulta a OpenAI. La colorimetría se hace en el dispositivo ([ADR-010](adr/0010-colorimetria-en-el-dispositivo.md)). |
+| 1 | **Foto de persona.** | No se envía a ningún proveedor ni se consulta a OpenAI. La colorimetría se hace en el dispositivo ([ADR-010](adr/0010-colorimetria-en-el-dispositivo.md)). **Cambiada el 6/12/2026:** el probador es la única excepción, con confirmación en cada envío ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). |
 | 2 | **Métodos de acceso.** | Apple y Google. Código por correo solo si hace falta, porque añade SMTP. |
 | 3 | **Repositorio.** | Aparte, como `tabe-api`, con el contrato publicado por OpenAPI. |
 | 4 | **Alojamiento.** | Cloud Run. |

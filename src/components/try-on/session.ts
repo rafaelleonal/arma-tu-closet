@@ -3,6 +3,7 @@ import {
   type TryOnErrorCode,
   type TryOnResult,
 } from '../../ai/tryOn';
+import { garmentStatus, garmentsToSend, selectedGarments } from './queries';
 import {
   suggestTryOn,
   tryOnCandidates,
@@ -30,7 +31,13 @@ export type TryOnVariant =
       imageUri: string;
       simulated: boolean;
     }
-  | { status: 'failed'; operationId: string; code: TryOnErrorCode };
+  | {
+      status: 'failed';
+      operationId: string;
+      code: TryOnErrorCode;
+      /** Whether asking again may reuse `operationId` to recover the picture. */
+      keep: boolean;
+    };
 
 export type TryOnStage =
   'photo' | 'pick' | 'confirm' | 'generating' | 'compare';
@@ -66,11 +73,30 @@ export type TryOnAction =
   /** One operation key per garment to send; a garment without one is not sent. */
   | { type: 'send'; operations: Record<string, string> }
   | { type: 'done'; operationId: string; result: TryOnResult }
-  | { type: 'failed'; operationId: string; code: TryOnErrorCode }
+  /** `keep` defaults to what the code says; the service can tell otherwise. */
+  | {
+      type: 'failed';
+      operationId: string;
+      code: TryOnErrorCode;
+      keep?: boolean;
+    }
   | { type: 'view'; view: string }
   | { type: 'another' };
 
 export const itemKey = (itemId: string) => `item:${itemId}`;
+
+export {
+  garmentStatus,
+  garmentsToSend,
+  operationsFor,
+  pendingGarments,
+  readyGarments,
+  selectedGarments,
+  sessionError,
+  sessionFiles,
+  shownView,
+  type GarmentStatus,
+} from './queries';
 
 export function garmentFromItem(item: WardrobeItem): TryOnGarment {
   return {
@@ -107,106 +133,6 @@ export function createTryOnSession(
     variants: {},
     view: ORIGINAL,
   };
-}
-
-export type GarmentStatus = 'idle' | TryOnVariant['status'];
-
-export function garmentStatus(
-  session: TryOnSession,
-  key: string,
-): GarmentStatus {
-  return session.variants[key]?.status ?? 'idle';
-}
-
-/** The chosen garments, in the order they were chosen. */
-export function selectedGarments(session: TryOnSession): TryOnGarment[] {
-  return session.selectedKeys.flatMap((key) => {
-    const garment = session.garments.find((item) => item.key === key);
-    return garment ? [garment] : [];
-  });
-}
-
-/** Garments whose picture exists, in the order of the rail. Switching among them asks nothing. */
-export function readyGarments(session: TryOnSession): TryOnGarment[] {
-  return session.garments.filter(
-    (garment) => garmentStatus(session, garment.key) === 'ready',
-  );
-}
-
-export function pendingGarments(session: TryOnSession): TryOnGarment[] {
-  return session.garments.filter(
-    (garment) => garmentStatus(session, garment.key) === 'pending',
-  );
-}
-
-/** Chosen garments that still need a request: neither made nor on their way. */
-export function garmentsToSend(session: TryOnSession): TryOnGarment[] {
-  return selectedGarments(session).filter((garment) => {
-    const status = garmentStatus(session, garment.key);
-    return status === 'idle' || status === 'failed';
-  });
-}
-
-/**
- * One operation key per garment to send. A request that timed out, lost its answer or was
- * cancelled keeps its key, so asking again can recover that picture instead of making another.
- */
-export function operationsFor(
-  session: TryOnSession,
-  fresh: () => string,
-): Record<string, string> {
-  const operations: Record<string, string> = {};
-  for (const garment of garmentsToSend(session)) {
-    const variant = session.variants[garment.key];
-    operations[garment.key] =
-      variant?.status === 'failed' && keepsOperation(variant.code)
-        ? variant.operationId
-        : fresh();
-  }
-  return operations;
-}
-
-/** What went wrong with a chosen garment, to say on the confirmation. A cancel says nothing. */
-export function sessionError(
-  session: TryOnSession,
-): TryOnErrorCode | undefined {
-  if (session.stage !== 'confirm') return undefined;
-  for (const key of session.selectedKeys) {
-    const variant = session.variants[key];
-    if (variant?.status === 'failed' && variant.code !== 'aborted')
-      return variant.code;
-  }
-  return undefined;
-}
-
-/** The picture the comparison shows now, and the garment in it unless it is the original. */
-export function shownView(session: TryOnSession): {
-  uri?: string;
-  simulated: boolean;
-  garment?: TryOnGarment;
-} {
-  const variant = session.variants[session.view];
-  if (variant?.status !== 'ready')
-    return { uri: session.personUri, simulated: false };
-  return {
-    uri: variant.imageUri,
-    simulated: variant.simulated,
-    garment: session.garments.find((garment) => garment.key === session.view),
-  };
-}
-
-/**
- * Temporary pictures that exist only for this session: the person's photo, garments photographed
- * here and generated results. A closet garment's photo is never one of them.
- */
-export function sessionFiles(session: TryOnSession): string[] {
-  const files = new Set<string>();
-  if (session.personUri) files.add(session.personUri);
-  for (const garment of session.garments)
-    if (!garment.itemId) files.add(garment.photoUri);
-  for (const variant of Object.values(session.variants))
-    if (variant.status === 'ready') files.add(variant.imageUri);
-  return [...files];
 }
 
 function pendingKey(session: TryOnSession, operationId: string) {
@@ -317,7 +243,12 @@ function settle(session: TryOnSession, action: TryOnAction): TryOnSession {
   const variant: TryOnVariant =
     action.type === 'done'
       ? { status: 'ready', operationId, ...action.result }
-      : { status: 'failed', operationId, code: action.code };
+      : {
+          status: 'failed',
+          operationId,
+          code: action.code,
+          keep: action.keep ?? keepsOperation(action.code),
+        };
   return afterAnswer({
     ...session,
     variants: { ...session.variants, [key]: variant },

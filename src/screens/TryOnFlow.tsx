@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AccountError } from '../account/api';
+import { signInWithApple } from '../account/session';
 import type { TryOnGenerator } from '../ai/tryOn';
-import { tryOnRoute } from '../ai/tryOn';
 import type { Context, Outfit, WardrobeItem } from '../domain';
 import { useFeedback } from '../components/Feedback';
 import { CompareStage } from '../components/try-on/CompareStage';
@@ -15,7 +16,8 @@ import {
   garmentsToSend,
   sessionError,
 } from '../components/try-on/session';
-import { useTryOn } from '../hooks/useTryOn';
+import { useAccount, useTryOnRoute } from '../hooks/useAccount';
+import { generatorFor, useTryOn } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
 
 /**
@@ -47,11 +49,34 @@ export function TryOnFlow({
   const t = useCopy();
   // Read here, outside the modal: inside it there is no provider.
   const insets = useSafeAreaInsets();
-  const route = tryOnRoute();
+  // The route is fixed when the fitting room opens, so the notice never changes under a send.
+  const available = useTryOnRoute();
+  const [route] = useState(available);
+  const [generator] = useState(
+    () => generate ?? (route ? generatorFor(route) : undefined),
+  );
+  const { signedIn } = useAccount();
+  const [signing, setSigning] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
   const tryOn = useTryOn(
     () => createTryOnSession(items, context, outfits, itemId),
-    generate,
+    generator,
   );
+
+  async function signIn() {
+    if (signing) return;
+    setSigning(true);
+    setSignInFailed(false);
+    try {
+      await signInWithApple();
+    } catch (error) {
+      // Closing Apple's sheet is a choice, not a failure.
+      if (!(error instanceof AccountError) || error.code !== 'cancelled')
+        setSignInFailed(true);
+    } finally {
+      setSigning(false);
+    }
+  }
   const { session, dispatch } = tryOn;
   const { stage, personUri } = session;
   if (!route) return null;
@@ -97,6 +122,10 @@ export function TryOnFlow({
           personUri={personUri}
           garments={garmentsToSend(session)}
           error={sessionError(session)}
+          signedIn={!route.sends || signedIn}
+          signing={signing}
+          signInFailed={signInFailed}
+          onSignIn={() => void signIn()}
           onSend={tryOn.send}
           onBack={() => dispatch({ type: 'back' })}
         />

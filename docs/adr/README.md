@@ -13,11 +13,11 @@ Estos ADRs documentan las decisiones estructurales ya implementadas en el protot
 | [007](0007-estructura-del-front-y-reglas-de-lint.md) | Pantallas, hooks y componentes separados; límites de arquitectura y tamaño con ESLint | Aceptada para el prototipo |
 | [008](0008-eleccion-opcional-con-ia.md) | Elección opcional entre conjuntos locales válidos | Aceptada para evaluación en desarrollo |
 | [009](0009-foto-de-persona-y-objetivo-de-estilo.md) | Foto de la persona con permiso explícito y objetivo de estilo | Foto sustituida por ADR-010; objetivo de estilo vigente |
-| [010](0010-colorimetria-en-el-dispositivo.md) | Prueba de colorimetría con la selfie solo en el dispositivo | Aceptada para el prototipo local |
+| [010](0010-colorimetria-en-el-dispositivo.md) | Prueba de colorimetría con la selfie solo en el dispositivo | Aceptada para el prototipo local; ADR-014 abre una excepción para el probador |
 | [011](0011-backend-publico-con-cuentas-opcionales.md) | Backend público en NestJS con cuentas opcionales, en un repositorio aparte | Aceptada; fases 1 a 3 del servidor en local, sin desplegar |
 | [012](0012-idiomas-con-catalogos-tipados.md) | Español e inglés con catálogos tipados; el dominio y los adaptadores devuelven códigos | Aceptada para el prototipo local |
 | [013](0013-estilista-con-ia.md) | Estilista con IA: compone looks con índices de la ropa propia que el cliente valida | Aceptada para evaluación en desarrollo |
-| [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío | Propuesta; el flujo actual solo simula y no envía nada |
+| [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío | Aceptada el 6/12/2026; sin ruta verificada todavía, el flujo solo simula y no envía nada |
 
 ## Cuándo crear un ADR
 

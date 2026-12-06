@@ -1,16 +1,16 @@
 # ADR-014 — Probador: una foto de la persona sale del dispositivo solo para generar la prueba
 
 - Fecha: 5/12/2026.
-- Estado: **propuesta**. La acepta el titular; hasta entonces sigue vigente la regla de [ADR-010](0010-colorimetria-en-el-dispositivo.md) y de [AGENTS](../../AGENTS.md): ninguna foto de la persona se envía a un proveedor.
+- Estado: **aceptada** por el titular el 6/12/2026. Abre una excepción a la regla de [ADR-010](0010-colorimetria-en-el-dispositivo.md) y de [AGENTS](../../AGENTS.md), solo para el probador. Todavía no se envía nada: la ruta verificada que pide la decisión no existe.
 - Alcance: el probador de chamarras de la beta en iPhone ([plan](../plan-probador.md)). No cambia la colorimetría, el análisis de prendas ni el estilista.
 
 ## Contexto
 
-El probador muestra una chamarra del clóset sobre una foto de la persona para elegir entre dos opciones. Esa imagen solo la puede producir un editor de imágenes externo, así que la foto de la persona tendría que salir del teléfono. Hoy lo impiden tres reglas: ADR-010, la regla 3 de AGENTS de este repositorio y la regla 1 de AGENTS del backend («Qué nunca entra»). La regla 8 del backend además limita la IA a contratos cerrados con salida estructurada, y una imagen generada no lo es.
+El probador muestra una chamarra del clóset sobre una foto de la persona para elegir entre dos opciones. Esa imagen solo la puede producir un editor de imágenes externo, así que la foto de la persona tendría que salir del teléfono. Al escribir esta decisión lo impedían tres reglas: ADR-010, la regla 3 de AGENTS de este repositorio y la regla 1 de AGENTS del backend («Qué nunca entra»). La regla 8 del backend además limita la IA a contratos cerrados con salida estructurada, y una imagen generada no lo es.
 
 Lo que ya existe no envía nada: el flujo de la app usa una simulación en desarrollo y no tiene ruta en builds de TestFlight o tienda (`tryOnRoute` en [`src/ai/tryOn.ts`](../../src/ai/tryOn.ts)).
 
-## Decisión propuesta
+## Decisión
 
 - **Una excepción acotada.** Solo el probador puede enviar una foto de la persona, junto con la foto de cada prenda a probar, y solo para generar esas imágenes. La colorimetría sigue en el dispositivo y el estilista sigue sin fotos.
 - **Cada envío se confirma.** La confirmación muestra todas las fotos que salen (la de la persona y la de cada prenda elegida, dos como mucho) y dice a quién van y cuánto tiempo pueden conservarlas. Elegir o cambiar una foto no envía nada. No hay consentimiento guardado: cada envío se confirma, y una prenda que ya tiene su imagen no se vuelve a enviar.
@@ -32,7 +32,7 @@ Lo que ya existe no envía nada: el flujo de la app usa una simulación en desar
 
 ## Consecuencias
 
-- Hay que actualizar la regla 3 de AGENTS en este repositorio, las reglas 1 y 8 del AGENTS del backend, el aviso de privacidad y la bienvenida («Tus datos se quedan en tu teléfono» deja de ser cierto para quien use el probador).
+- La regla 3 de AGENTS en este repositorio se actualizó al aceptarla. Siguen pendientes las reglas 1 y 8 del AGENTS del backend, que van con el endpoint. El aviso de privacidad y la bienvenida cambian en la entrega que encienda la ruta: «Tus datos se quedan en tu teléfono» deja de ser cierto para quien use el probador, y hasta entonces lo sigue siendo.
 - El backend no está listo para esto: no devuelve imágenes, limita cada foto a 1.5 MiB, espera 20 s al proveedor, no quita metadatos y no guarda la respuesta de una petición con foto, así que una respuesta perdida no se recupera ([auditoría del plan](../plan-probador.md#auditoría-del-5122026)).
 - La beta deja de ser «sin cuenta» para esta función: el backend solo acepta sesiones de Supabase no anónimas.
 - En la tienda hay que declarar las fotos como dato enviado a terceros y revisar la regla de Apple sobre compartir datos personales con IA de terceros (5.1.2) al enviar la build.
@@ -40,4 +40,4 @@ Lo que ya existe no envía nada: el flujo de la app usa una simulación en desar
 
 ## Revisar
 
-Antes de aceptarla: ruta y retención verificadas con el modelo elegido, y costo por imagen medido. Después de la beta: si las testers leen la confirmación, cuántas veces se rechaza una foto y si alguien pide borrar algo que el sistema no tenga cómo borrar. Código: [`src/ai/tryOn.ts`](../../src/ai/tryOn.ts), [`src/components/try-on/`](../../src/components/try-on/), [`src/hooks/useTryOn.ts`](../../src/hooks/useTryOn.ts), [`src/storage/sessionPhotos.ts`](../../src/storage/sessionPhotos.ts).
+Se aceptó antes de elegir modelo, así que estas dos comprobaciones pasan a ser requisito para encender la ruta: ruta y retención verificadas con el modelo elegido, y costo por imagen medido. Después de la beta: si las testers leen la confirmación, cuántas veces se rechaza una foto y si alguien pide borrar algo que el sistema no tenga cómo borrar. Código: [`src/ai/tryOn.ts`](../../src/ai/tryOn.ts), [`src/components/try-on/`](../../src/components/try-on/), [`src/hooks/useTryOn.ts`](../../src/hooks/useTryOn.ts), [`src/storage/sessionPhotos.ts`](../../src/storage/sessionPhotos.ts).

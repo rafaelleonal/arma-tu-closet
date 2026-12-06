@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 /**
  * Pictures of a fitting-room session: the person's photo, a garment photographed for the session
@@ -25,7 +26,7 @@ export async function adoptSessionPhoto(uri: string): Promise<string> {
   await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
   const extension =
     /\.(png|webp|heic)$/i.exec(uri)?.[0].toLowerCase() ?? '.jpg';
-  const path = `${folder}${Date.now()}-${Math.random().toString(36).slice(2)}${extension}`;
+  const path = newPath(folder, extension);
   await FileSystem.moveAsync({ from: uri, to: path });
   return path;
 }
@@ -46,4 +47,56 @@ export async function sweepSessionPhotos(): Promise<void> {
   const folder = directory();
   if (!folder) return;
   await FileSystem.deleteAsync(folder, { idempotent: true }).catch(() => {});
+}
+
+/** Longest side of a photo that leaves the phone for the fitting room. */
+export const TRY_ON_PHOTO_SIDE = 1536;
+
+function newPath(folder: string, extension: string) {
+  return `${folder}${Date.now()}-${Math.random().toString(36).slice(2)}${extension}`;
+}
+
+/**
+ * Re-encodes a photo before it is sent: at most 1536 px on its longest side, as a JPEG with no
+ * metadata (an iPhone photo carries where it was taken). The copy the manipulator writes to its
+ * own cache is removed at once; only the data URL is returned.
+ */
+export async function preparePhotoForUpload(uri: string): Promise<string> {
+  const original = await ImageManipulator.manipulate(uri).renderAsync();
+  const { width, height } = original;
+  const image =
+    Math.max(width, height) > TRY_ON_PHOTO_SIDE
+      ? await ImageManipulator.manipulate(uri)
+          .resize(
+            width >= height
+              ? { width: TRY_ON_PHOTO_SIDE }
+              : { height: TRY_ON_PHOTO_SIDE },
+          )
+          .renderAsync()
+      : original;
+  const saved = await image.saveAsync({
+    format: SaveFormat.JPEG,
+    compress: 0.85,
+    base64: true,
+  });
+  if (Platform.OS !== 'web')
+    void FileSystem.deleteAsync(saved.uri, { idempotent: true }).catch(
+      () => {},
+    );
+  if (!saved.base64) throw new Error('No image data');
+  return `data:image/jpeg;base64,${saved.base64}`;
+}
+
+/** Writes a returned picture into the session folder, so closing the session removes it. */
+export async function keepSessionPicture(dataUrl: string): Promise<string> {
+  const folder = directory();
+  if (!folder) return dataUrl;
+  const match = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(dataUrl);
+  if (!match) throw new Error('Not an image');
+  await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
+  const path = newPath(folder, match[1] === 'jpeg' ? '.jpg' : `.${match[1]}`);
+  await FileSystem.writeAsStringAsync(path, match[2], {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  return path;
 }

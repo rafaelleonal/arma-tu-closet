@@ -2,10 +2,12 @@ import React from 'react';
 import { Linking, Text, View } from 'react-native';
 import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
+import { AccountSettings } from '../components/AccountSettings';
 import { AppearanceSettings } from '../components/AppearanceSettings';
 import { Sheet, SHEET_BLEED } from '../components/Sheet';
 import { Button, Chip, FieldLabel, useUI } from '../components/ui';
 import { LanguageSetting } from '../components/LanguageSetting';
+import { useTryOnRoute } from '../hooks/useAccount';
 import { useCopy } from '../i18n';
 
 const ROTATION_DAYS = [0, 3, 7, 14];
@@ -25,6 +27,7 @@ export function SettingsSheet({
 }) {
   const { palette, s } = useUI();
   const t = useCopy();
+  const route = useTryOnRoute();
   const note = [s.subtitle, { fontSize: 12, lineHeight: 19 }];
   return (
     <Sheet title={t.settings.title} onClose={onClose}>
@@ -69,6 +72,7 @@ export function SettingsSheet({
         onPress={onPersonalize}
         style={{ marginTop: 28, alignSelf: 'flex-start' }}
       />
+      <AccountSettings />
       <View
         style={[
           s.panel,
@@ -79,6 +83,9 @@ export function SettingsSheet({
           {t.settings.dataTitle}
         </Text>
         <Text style={note}>{t.settings.dataPrivacy}</Text>
+        {route?.sends ? (
+          <Text style={note}>{t.settings.dataPrivacyTryOn}</Text>
+        ) : null}
         <Text style={note}>
           {t.settings.dataCounts(
             data.items.filter((item) => !item.isDemo).length,

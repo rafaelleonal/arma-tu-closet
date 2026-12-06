@@ -289,6 +289,21 @@ export const es = {
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'prenda propia' : 'prendas propias'} · ${worn} ${worn === 1 ? 'uso registrado' : 'usos registrados'}`,
     weatherCredit: 'Clima automático: datos de Open-Meteo',
+    dataPrivacyTryOn:
+      'El probador envía tu foto y la de la prenda solo cuando lo confirmas, con una sesión de Apple.',
+    accountTitle: 'Cuenta',
+    accountSignedIn:
+      'Sesión iniciada con Apple. Solo la usa el probador para enviar tus fotos.',
+    signOut: 'Cerrar sesión',
+    deleteAccount: 'Eliminar cuenta',
+    deleteTitle: '¿Eliminar tu cuenta?',
+    deleteBody:
+      'Se borra tu cuenta del servidor. Tu clóset y tus fotos siguen en este teléfono.',
+    deleteConfirm: 'Eliminar',
+    deleteCancel: 'Cancelar',
+    accountDeleted: 'Tu cuenta se eliminó.',
+    accountFailed:
+      'No se pudo completar. Revisa tu conexión e inténtalo de nuevo.',
   },
   notices: {
     goalSaved: 'Guardé tu objetivo.',
@@ -807,6 +822,10 @@ export const es = {
     simulatedBody:
       'Nada sale de este teléfono. Verás una simulación, no una imagen generada.',
     simulatedSend: 'Simular resultado',
+    serverSimulatedBody:
+      'Las fotos van al servidor de la app, que no las guarda ni las reenvía. Verás tu propia foto, no una imagen generada.',
+    signInNeeded: 'Para generar la imagen necesitas iniciar sesión.',
+    signInFailed: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
     waitingSay: 'Me estoy acomodando…',
     generating: 'Probando…',
     generatingHint: 'Puede tardar cerca de un minuto.',
@@ -825,6 +844,8 @@ export const es = {
       aborted: 'Prueba cancelada.',
       response: 'Llegó un resultado que no pudimos usar. Intenta de nuevo.',
       server: 'No pudimos generar la imagen. Intenta más tarde.',
+      auth: 'Tu sesión terminó. Vuelve a iniciar sesión.',
+      lost: 'La imagen se hizo, pero no llegó. Inténtalo de nuevo.',
     },
     approximate: 'Vista aproximada',
     simulated: 'Simulación',
@@ -891,6 +912,8 @@ export const es = {
       'Tere, Cami y compañía te ayudan a elegir qué ponerte con la ropa que ya tienes.',
     welcomeStart: 'Vamos a tu clóset',
     welcomePrivacy: 'Sin cuenta. Tus datos se quedan en tu teléfono.',
+    welcomePrivacyTryOn:
+      'Tu clóset no necesita cuenta. Tus fotos solo salen si las envías desde el probador.',
   },
 };
 

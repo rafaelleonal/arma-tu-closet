@@ -7,6 +7,7 @@ import { Button, useUI } from '../ui';
 import { Crew } from './Crew';
 import { OnboardingLogo } from './OnboardingChrome';
 import { useCopy } from '../../i18n';
+import { useTryOnRoute } from '../../hooks/useAccount';
 
 export function Welcome({
   onStart,
@@ -17,6 +18,7 @@ export function Welcome({
 }) {
   const { s, palette } = useUI();
   const t = useCopy();
+  const route = useTryOnRoute();
   return (
     <SafeAreaView
       edges={['top', 'bottom']}
@@ -80,7 +82,10 @@ export function Welcome({
             { fontSize: 11, textAlign: 'center', marginTop: 14 },
           ]}
         >
-          {t.onboarding.welcomePrivacy}
+          {/* With a route that sends photos, «your data stays on your phone» stops being true. */}
+          {route?.sends
+            ? t.onboarding.welcomePrivacyTryOn
+            : t.onboarding.welcomePrivacy}
         </Text>
       </View>
     </SafeAreaView>

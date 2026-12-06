@@ -272,6 +272,20 @@ export const en: Copy = {
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
     weatherCredit: 'Automatic weather: data from Open-Meteo',
+    dataPrivacyTryOn:
+      'The fitting room sends your photo and the garment’s only when you confirm, with an Apple session.',
+    accountTitle: 'Account',
+    accountSignedIn:
+      'Signed in with Apple. Only the fitting room uses it, to send your photos.',
+    signOut: 'Sign out',
+    deleteAccount: 'Delete account',
+    deleteTitle: 'Delete your account?',
+    deleteBody:
+      'Your account is removed from the server. Your closet and photos stay on this phone.',
+    deleteConfirm: 'Delete',
+    deleteCancel: 'Cancel',
+    accountDeleted: 'Your account was deleted.',
+    accountFailed: 'That didn’t work. Check your connection and try again.',
   },
   notices: {
     goalSaved: 'Your goal is saved.',
@@ -789,6 +803,10 @@ export const en: Copy = {
     simulatedBody:
       'Nothing leaves this phone. You’ll see a simulation, not a generated picture.',
     simulatedSend: 'Simulate result',
+    serverSimulatedBody:
+      'The photos go to the app’s server, which neither keeps nor forwards them. You’ll see your own photo, not a generated picture.',
+    signInNeeded: 'To make the picture, you need to sign in.',
+    signInFailed: 'Signing in didn’t work. Try again.',
     waitingSay: 'Getting comfortable…',
     generating: 'Trying on…',
     generatingHint: 'It can take about a minute.',
@@ -807,6 +825,8 @@ export const en: Copy = {
       aborted: 'Try-on cancelled.',
       response: 'We got a result we couldn’t use. Try again.',
       server: 'We couldn’t make the picture. Try again later.',
+      auth: 'Your session ended. Sign in again.',
+      lost: 'The picture was made but didn’t arrive. Try again.',
     },
     approximate: 'Approximate view',
     simulated: 'Simulation',
@@ -877,5 +897,7 @@ export const en: Copy = {
       'Tere, Cami and friends help you choose what to wear with the clothes you already have.',
     welcomeStart: 'Let’s go to your closet',
     welcomePrivacy: 'No account. Your data stays on your phone.',
+    welcomePrivacyTryOn:
+      'Your closet needs no account. Your photos only leave if you send them from the fitting room.',
   },
 };

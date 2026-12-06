@@ -1,7 +1,7 @@
 # ADR-010 — Prueba de colorimetría en el dispositivo
 
 - Fecha: 9/11/2026.
-- Estado: aceptada para el prototipo local. Sustituye a [ADR-009](0009-foto-de-persona-y-objetivo-de-estilo.md) en lo relativo a la foto de la persona.
+- Estado: aceptada para el prototipo local. Sustituye a [ADR-009](0009-foto-de-persona-y-objetivo-de-estilo.md) en lo relativo a la foto de la persona. Desde el 6/12/2026, [ADR-014](0014-probador-con-foto-de-la-persona.md) permite que el probador envíe una foto de la persona con confirmación; la colorimetría no cambia.
 - Alcance: **Colorimetría** dentro de Cambiar mi estilo.
 
 ## Contexto

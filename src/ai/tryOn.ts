@@ -11,6 +11,8 @@ export const TRY_ON_ERROR_CODES = [
   'image',
   /** The person's allowance or the shared budget is used up. */
   'quota',
+  /** The session ended or the account no longer exists; signing in again fixes it. */
+  'auth',
   /** The editor declined to produce a picture from these photos. */
   'rejected',
   /** No answer in time. The operation may still finish on the other side. */
@@ -21,19 +23,27 @@ export const TRY_ON_ERROR_CODES = [
   'aborted',
   /** The answer was not a usable picture. */
   'response',
+  /** The picture was made but its answer never arrived, and the service does not keep it. */
+  'lost',
   /** Any other refusal. */
   'server',
 ] as const;
 export type TryOnErrorCode = (typeof TRY_ON_ERROR_CODES)[number];
 
-/** Carries a code for the interface to word; the message is only for logs and tests. */
+/**
+ * Carries a code for the interface to word; the message is only for logs and tests. `keep` says
+ * whether asking again may reuse the operation key; by default it follows the code.
+ */
 export class TryOnError extends Error {
+  public readonly keep: boolean;
   constructor(
     public readonly code: TryOnErrorCode,
     message: string = code,
+    keep: boolean = keepsOperation(code),
   ) {
     super(message);
     this.name = 'TryOnError';
+    this.keep = keep;
   }
 }
 
@@ -55,9 +65,11 @@ export function keepsOperation(code: TryOnErrorCode): boolean {
  * processor or retention cannot ship behind the previous notice.
  */
 export interface TryOnRoute {
-  /** True when nothing leaves the device and the result is not a generated picture. */
+  /** True when the result is not a generated picture. */
   simulated: boolean;
-  /** Who receives both photos, in the order they travel. Empty for the simulation. */
+  /** True when the photos leave the phone for the app's service, which needs a session. */
+  sends: boolean;
+  /** Who receives both photos, in the order they travel. Empty when nobody else does. */
   processors: readonly string[];
   /** Days a processor may keep the photos; 0 when they are dropped after answering. */
   retentionDays: number;
@@ -65,6 +77,7 @@ export interface TryOnRoute {
 
 export const SIMULATED_ROUTE: TryOnRoute = {
   simulated: true,
+  sends: false,
   processors: [],
   retentionDays: 0,
 };
@@ -134,12 +147,14 @@ export function createSimulatedTryOn({
 }
 
 /**
- * The fitting room's own switch: turning it on never enables another AI feature. Only a
- * development build has a route for now, and it is the simulation; a store or TestFlight build
- * shows no entry to the fitting room until a verified route exists.
+ * The fitting room's own switch: turning it on never enables another AI feature. A verified
+ * route from the service wins; without one, a development build rehearses with the simulation
+ * and a store or TestFlight build shows no entry to the fitting room.
  */
 export function tryOnRoute(
+  remote: TryOnRoute | undefined,
   development: boolean = typeof __DEV__ !== 'undefined' && __DEV__,
 ): TryOnRoute | undefined {
+  if (remote) return remote;
   return development ? SIMULATED_ROUTE : undefined;
 }
