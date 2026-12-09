@@ -240,8 +240,6 @@ export const en: Copy = {
     edit: (name: string) => `Edit ${name}`,
     emptyCategory: 'You have no items in this category.',
     title: 'My closet',
-    count: (total: number, available: number) =>
-      `${total} ${total === 1 ? 'item' : 'items'} · ${available} available`,
     addShort: '+ Add item',
     add: 'Add item',
     build: 'Build an outfit',
@@ -291,6 +289,7 @@ export const en: Copy = {
     goalSaved: 'Your goal is saved.',
     stylesSaved: 'Your styles are saved.',
     itemSaved: 'Done, it’s saved.',
+    itemDeleted: 'Done, it’s out of your closet.',
     allSet: (name: string) => (name ? `All set, ${name}.` : 'All set.'),
     unsaved: 'Removed from saved.',
     outfitSaved: 'Outfit saved.',
@@ -450,6 +449,13 @@ export const en: Copy = {
     discardQuestion: 'Discard changes?',
     keepEditing: 'Keep editing',
     discard: 'Discard changes',
+    delete: 'Delete item',
+    deleteQuestion: (name: string) => `Delete ${name}?`,
+    deleteNote: (saved: number) =>
+      saved
+        ? `${saved === 1 ? '1 saved outfit that uses it is' : `${saved} saved outfits that use it are`} removed too. This can’t be undone.`
+        : 'This can’t be undone.',
+    keepItem: 'Keep it',
     nameTitle: 'Name · optional',
     nameLabel: 'Item name, optional',
     nameHint: (suggested: string) =>

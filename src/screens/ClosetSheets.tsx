@@ -8,7 +8,7 @@ import { ItemEditor } from '../components/ItemEditor';
 import { CombineGarmentSheet } from './CombineGarmentSheet';
 import { useTryOnAvailable } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
-import type { OutfitActions } from './actions';
+import { savedOutfitsWith, withoutItem, type OutfitActions } from './actions';
 
 /** `capture` adds a garment from its photo; `new` is the form without one. */
 export type Editor = WardrobeItem | 'new' | 'capture' | null;
@@ -80,6 +80,14 @@ export function ClosetSheets({
           saveItem(item);
           setEditor(null);
           autosave.noticeAfterSave(t.notices.itemSaved);
+        }}
+        savedCount={
+          editor === 'new' ? 0 : savedOutfitsWith(data, editor.id).length
+        }
+        onDelete={(item) => {
+          update((current) => withoutItem(current, item.id));
+          setEditor(null);
+          autosave.noticeAfterSave(t.notices.itemDeleted);
         }}
       />
     );

@@ -15,6 +15,28 @@ export function withoutDemo(current: LocalData): LocalData {
   };
 }
 
+/** Saved outfits that hold a garment, by its id. */
+export function savedOutfitsWith(current: LocalData, itemId: string) {
+  return current.savedOutfits.filter((outfit) =>
+    outfit.items.some((item) => item.id === itemId),
+  );
+}
+
+/**
+ * Removes one garment and the saved outfits that hold it. Past wears stay in the history, and
+ * every other garment, saved outfit and preference is left as it was.
+ */
+export function withoutItem(current: LocalData, itemId: string): LocalData {
+  if (!current.items.some((item) => item.id === itemId)) return current;
+  return {
+    ...current,
+    items: current.items.filter((item) => item.id !== itemId),
+    savedOutfits: current.savedOutfits.filter(
+      (outfit) => !outfit.items.some((item) => item.id === itemId),
+    ),
+  };
+}
+
 /** The example garments, named in the active language when they are added. */
 export function withDemo(
   current: LocalData,

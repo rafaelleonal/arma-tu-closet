@@ -26,14 +26,10 @@ export function ClosetScreen({
   onManual: () => void;
   onDemoReady: () => void;
 }) {
-  const { palette, s } = useUI();
+  const { s } = useUI();
   const t = useCopy();
-  const available = items.filter((item) => item.available).length;
   return (
     <>
-      <Text style={{ color: palette.muted, fontSize: 12 }}>
-        {t.closet.count(items.length, available)}
-      </Text>
       <View style={[s.pageHeading, { columnGap: 12, rowGap: 8 }]}>
         <Text accessibilityRole="header" style={s.title}>
           {t.closet.title}

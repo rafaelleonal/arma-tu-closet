@@ -7,7 +7,7 @@ import { slotFor } from '../outfitLayout';
 import { Dots } from '../Dots';
 import { Sticker } from '../Sticker';
 import { StickerIn } from '../StickerIn';
-import { stickerArt } from '../StickerAlbum';
+import { showsPhoto, stickerArt } from '../StickerAlbum';
 
 const TAG_HEIGHT = 20;
 const MAX_WIDTH = 440;
@@ -19,7 +19,8 @@ function describe(t: Copy, item: WardrobeItem) {
 
 /**
  * The outfit laid out as stickers on a dotted table. Each garment opens its swap, except the one
- * the outfit was built around.
+ * the outfit was built around. A photo speaks for itself; a label stays only where it adds
+ * something: under a drawing, whose colors it carries, and on the garment that is fixed.
  */
 export function OutfitStage({
   outfit,
@@ -44,6 +45,7 @@ export function OutfitStage({
         const slot = slotFor(outfit.items, item);
         const box = { width: slot.w * inner, height: slot.h * height };
         const pinned = item.id === pinnedItemId;
+        const tagged = pinned || !showsPhoto(item);
         return (
           <Pressable
             key={item.id}
@@ -66,14 +68,16 @@ export function OutfitStage({
               <Sticker
                 item={item}
                 maxWidth={box.width}
-                maxHeight={box.height - TAG_HEIGHT}
+                maxHeight={box.height - (tagged ? TAG_HEIGHT : 0)}
                 rotate={slot.rotate}
               />
-              <NameTag
-                item={item}
-                fixed={pinned}
-                style={{ maxWidth: box.width, marginTop: -8 }}
-              />
+              {tagged ? (
+                <NameTag
+                  item={item}
+                  fixed={pinned}
+                  style={{ maxWidth: box.width, marginTop: -8 }}
+                />
+              ) : null}
             </StickerIn>
           </Pressable>
         );

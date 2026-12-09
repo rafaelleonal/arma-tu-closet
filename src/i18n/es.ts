@@ -257,8 +257,6 @@ export const es = {
     edit: (name: string) => `Editar ${name}`,
     emptyCategory: 'No tienes prendas en esta categoría.',
     title: 'Mi clóset',
-    count: (total: number, available: number) =>
-      `${total} ${total === 1 ? 'prenda' : 'prendas'} · ${available} ${available === 1 ? 'disponible' : 'disponibles'}`,
     addShort: '+ Agregar prenda',
     add: 'Agregar prenda',
     build: 'Armar outfit',
@@ -309,6 +307,7 @@ export const es = {
     goalSaved: 'Guardé tu objetivo.',
     stylesSaved: 'Guardé tus estilos.',
     itemSaved: 'Listo, quedó guardada.',
+    itemDeleted: 'Listo, la quité de tu clóset.',
     allSet: (name: string) => (name ? `Todo listo, ${name}.` : 'Todo listo.'),
     unsaved: 'Lo quité de guardados.',
     outfitSaved: 'Outfit guardado.',
@@ -469,6 +468,13 @@ export const es = {
     discardQuestion: '¿Descartar cambios?',
     keepEditing: 'Seguir editando',
     discard: 'Descartar cambios',
+    delete: 'Eliminar prenda',
+    deleteQuestion: (name: string) => `¿Eliminar ${name}?`,
+    deleteNote: (saved: number) =>
+      saved
+        ? `También se ${saved === 1 ? 'quita 1 outfit guardado que la usa' : `quitan ${saved} outfits guardados que la usan`}. No se puede deshacer.`
+        : 'No se puede deshacer.',
+    keepItem: 'Conservarla',
     nameTitle: 'Nombre · opcional',
     nameLabel: 'Nombre de la prenda, opcional',
     nameHint: (suggested: string) =>

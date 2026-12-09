@@ -134,11 +134,6 @@ export function OutfitDeck(props: OutfitDeckProps) {
                 </Pressable>
               ))
             : null}
-          {outfits.length > 1 ? (
-            <Text style={styles.count}>
-              {t.outfit.pageCount(index + 1, outfits.length)}
-            </Text>
-          ) : null}
         </View>
         {trailing}
       </View>
@@ -208,5 +203,4 @@ const createStyles = (palette: Palette) =>
       backgroundColor: palette.line,
     },
     dotOn: { width: 16, backgroundColor: palette.ink },
-    count: { fontSize: 12, color: palette.muted, marginLeft: 6 },
   });

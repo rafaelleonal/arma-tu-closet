@@ -46,7 +46,7 @@ export function useAutosave(
   }, [data, hydrated, success, t]);
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(''), 6500);
+    const timer = setTimeout(() => setNotice(''), 3500);
     return () => clearTimeout(timer);
   }, [notice]);
   return {

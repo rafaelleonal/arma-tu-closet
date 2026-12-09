@@ -22,6 +22,11 @@ export function tiltFor(index: number) {
   return TILTS[index % TILTS.length];
 }
 
+/** Whether the sticker is a photo, the garment's own or the example's, and not a drawing. */
+export function showsPhoto(item: WardrobeItem) {
+  return Boolean(item.cutoutUri || item.photoUri || demoPhotoFor(item));
+}
+
 /** What a sticker shows, for assistive technology: a photo, an example photo or a drawing. */
 export function stickerArt(t: Copy, item: WardrobeItem) {
   return garmentArtLabel(

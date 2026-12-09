@@ -10,6 +10,7 @@ import type { Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import type { Autosave } from '../hooks/useAutosave';
+import { useDeckSwaps } from '../hooks/useDeckSwaps';
 import type { UpdateData } from '../hooks/useLocalData';
 import type { useRecommendations } from '../hooks/useRecommendations';
 import {
@@ -87,6 +88,7 @@ export function HomeShell(props: HomeShellProps) {
   /** The fitting room, and the garment it opens with when it comes from one. */
   const [tryOn, setTryOn] = useState<{ itemId?: string } | null>(null);
   const qa = useQaCloset();
+  const deckSwaps = useDeckSwaps(recs.recommendations, data.items);
   const actions = createOutfitActions(
     data,
     update,
@@ -120,6 +122,7 @@ export function HomeShell(props: HomeShellProps) {
                 recs={recs}
                 weather={weather}
                 actions={actions}
+                swaps={deckSwaps.byIdea}
                 onTab={onTab}
                 onEditContext={() => setContextOpen(true)}
                 onSwap={setSwap}
@@ -247,10 +250,11 @@ export function HomeShell(props: HomeShellProps) {
                 ? t.notices.swapped
                 : t.problems.swap(change.problem, swap.category),
             );
-            if (change.status === 'swapped') {
-              setSwap(null);
+            if (change.status !== 'swapped') return;
+            setSwap(null);
+            // A swap made on Hoy stays on its page; any other opens the outfit it produced.
+            if (!swap.ideaId || !deckSwaps.keep(swap.ideaId, change.outfit))
               setSelectedOutfit(change.outfit);
-            }
           }}
         />
       ) : null}

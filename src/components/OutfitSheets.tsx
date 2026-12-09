@@ -17,6 +17,8 @@ import { useCopy } from '../i18n';
 export interface SwapTarget {
   outfit: Outfit;
   category: Category;
+  /** On Hoy, the idea this outfit stands for: the swap takes its place in the deck. */
+  ideaId?: string;
 }
 
 /** Header, a bubble of three lines, the gap under the table, the actions and the padding. */

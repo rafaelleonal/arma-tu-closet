@@ -3,7 +3,7 @@ import { View, type ScrollViewInstance } from 'react-native';
 import type { Category, WardrobeItem } from '../domain';
 import { useFeedback } from './Feedback';
 import { Sheet } from './Sheet';
-import { Button, useUI } from './ui';
+import { useUI } from './ui';
 import {
   defaultWarmth,
   itemFormErrors,
@@ -16,9 +16,10 @@ import { CategoryChoices, ColorChoices } from './item-editor/Choices';
 import {
   AvailabilityField,
   WearMoreField,
-  DiscardPrompt,
   NameField,
 } from './item-editor/FormFields';
+import { DeleteLink } from './item-editor/DeleteGarment';
+import { EditorFooter, type EditorPrompt } from './item-editor/EditorFooter';
 import { GarmentPreview } from './item-editor/GarmentPreview';
 import { GarmentShortcuts } from './item-editor/GarmentShortcuts';
 import { PhotoSection } from './item-editor/PhotoSection';
@@ -89,6 +90,8 @@ export function ItemEditor({
   onClose,
   onCombine,
   onTryOn,
+  onDelete,
+  savedCount = 0,
 }: {
   item?: WardrobeItem;
   onSave: (item: WardrobeItem) => void;
@@ -96,6 +99,9 @@ export function ItemEditor({
   onCombine?: (item: WardrobeItem) => void;
   /** Present when this build has the fitting room; offered for a layer with its own photo. */
   onTryOn?: (item: WardrobeItem) => void;
+  /** Removes the garment for good, with the saved outfits that hold it. */
+  onDelete?: (item: WardrobeItem) => void;
+  savedCount?: number;
 }) {
   const { palette } = useUI();
   const t = useCopy();
@@ -104,7 +110,7 @@ export function ItemEditor({
   const fieldY = useRef({ colors: 0, details: 0 });
   const [initial] = useState(() => initialForm(item));
   const [submitted, setSubmitted] = useState(false);
-  const [confirmClose, setConfirmClose] = useState(false);
+  const [prompt, setPrompt] = useState<EditorPrompt>(null);
   const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState(initial.category);
   const [colors, setColors] = useState<string[]>(initial.colors);
@@ -142,7 +148,11 @@ export function ItemEditor({
       discardAndClose();
       return;
     }
-    setConfirmClose(true);
+    setPrompt('discard');
+  }
+  function removeItem() {
+    photo.cancelAll();
+    if (item) onDelete?.(item);
   }
   function chooseCategory(value: Category) {
     setCategory(value);
@@ -168,18 +178,17 @@ export function ItemEditor({
       onClose={closeEditor}
       scrollRef={scroll}
       footer={
-        confirmClose ? (
-          <DiscardPrompt
-            onKeep={() => setConfirmClose(false)}
-            onDiscard={discardAndClose}
-          />
-        ) : (
-          <Button
-            label={item ? t.itemEditor.saveChanges : t.closet.add}
-            disabled={photo.busy}
-            onPress={save}
-          />
-        )
+        <EditorFooter
+          prompt={prompt}
+          itemName={draft.name}
+          savedCount={savedCount}
+          saveLabel={item ? t.itemEditor.saveChanges : t.closet.add}
+          busy={photo.busy}
+          onSave={save}
+          onKeep={() => setPrompt(null)}
+          onDiscard={discardAndClose}
+          onDelete={removeItem}
+        />
       }
     >
       <GarmentPreview draft={draft} />
@@ -258,6 +267,9 @@ export function ItemEditor({
           }
         />
       </View>
+      {item && onDelete ? (
+        <DeleteLink onPress={() => setPrompt('delete')} />
+      ) : null}
     </Sheet>
   );
 }

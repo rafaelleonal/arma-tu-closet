@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { suggestTryOn } from '../domain';
+import type { Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import type { UpdateData } from '../hooks/useLocalData';
@@ -27,6 +28,8 @@ interface TodayScreenProps {
   recs: ReturnType<typeof useRecommendations>;
   weather: ReturnType<typeof useWeather>;
   actions: OutfitActions;
+  /** Swaps made on this screen, by the id of the idea each one replaces. */
+  swaps: Record<string, Outfit>;
   onTab: (tab: Tab) => void;
   onEditContext: () => void;
   onSwap: (swap: SwapTarget) => void;
@@ -108,18 +111,22 @@ function Recommendations({
   update,
   recs,
   actions,
+  swaps,
   onSwap,
   onCombine,
   reserved,
 }: TodayScreenProps & { reserved: number }) {
   const ai = useAiOutfitChoice(recs.recommendations, recs.context);
   const wearMore = recs.wearMoreItem;
+  const shown = ai.outfits.map((idea) => swaps[idea.id] ?? idea);
+  const ideaOf = (outfit: Outfit) =>
+    ai.outfits[shown.findIndex((value) => value.id === outfit.id)]?.id;
   return (
     <>
       <OutfitDeck
         // A new set of ideas starts again from its first page.
         key={ai.outfits.map((outfit) => outfit.id).join('|')}
-        outfits={ai.outfits}
+        outfits={shown}
         compact={data.appearance.outfitLayout === 'compact'}
         reserved={
           reserved + (data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0)
@@ -128,12 +135,19 @@ function Recommendations({
         isSaved={actions.isSaved}
         onFavorite={actions.favorite}
         onWorn={actions.worn}
-        onItem={(outfit, item) => onSwap({ outfit, category: item.category })}
+        onItem={(outfit, item) =>
+          onSwap({ outfit, category: item.category, ideaId: ideaOf(outfit) })
+        }
         onDismiss={(outfit) => {
           update((current) => ({
             ...current,
+            // A swapped page goes with the idea behind it, or the swap would come back.
             dislikedOutfitIds: [
-              ...new Set([...current.dislikedOutfitIds, outfit.id]),
+              ...new Set([
+                ...current.dislikedOutfitIds,
+                outfit.id,
+                ideaOf(outfit) ?? outfit.id,
+              ]),
             ],
           }));
           recs.regenerate();
