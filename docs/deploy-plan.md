@@ -43,7 +43,7 @@ Decisiones del 8/12/2026 para la primera versión de tienda:
 - **Sin iPad.** `ios.supportsTablet` es `false`: no hacen falta capturas ni revisión en iPad.
 - **Sin Analizar foto.** La build de `production` no define `EXPO_PUBLIC_AI_API_URL` ni `EXPO_PUBLIC_SHOW_COMING_SOON`, así que no muestra la acción ni su aviso «Ya casi…», y **Ajustes → Tus datos** no nombra un servicio que esa build no alcanza. Los perfiles `preview` y `testflight` sí muestran el aviso.
 - **Sin respaldo.** Se publica con datos solo en el teléfono. La ficha de la tienda debe decirlo, por ejemplo: «Tu clóset se guarda solo en tu teléfono; si desinstalas la app, se pierde». La app ya lo dice en **Ajustes → Tus datos**.
-`.env*` está ignorado, así que una build de EAS no incluye la URL local del análisis. Google exige subir el primer AAB a mano en Play Console; las siguientes pueden usar `eas submit`. `expo-doctor` (30/10/2026) pasa 19/20: cinco paquetes tienen parches de SDK 58 pendientes (`npx expo install --check`).
+`.env*` está ignorado, así que una build de EAS no incluye la URL local del análisis. EAS Build instala con pnpm 11, que falla si un paquete trae scripts de instalación sin decidir: [pnpm-workspace.yaml](../pnpm-workspace.yaml) deja apagados los de `esbuild` y `unrs-resolver`, herramientas de desarrollo que funcionan sin ellos. Un paquete nuevo con scripts necesita su propia entrada ahí. Google exige subir el primer AAB a mano en Play Console; las siguientes pueden usar `eas submit`. `expo-doctor` (30/10/2026) pasa 19/20: cinco paquetes tienen parches de SDK 58 pendientes (`npx expo install --check`).
 
 ## Camino de distribución
 

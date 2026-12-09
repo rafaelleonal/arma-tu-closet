@@ -1,0 +1,6 @@
+# Packages whose install scripts stay off. Both are dev tools (tsx and eslint) that work
+# without them. pnpm 11 and later, which EAS Build uses, fail the install unless each one
+# is decided here; pnpm 10 only warns.
+allowBuilds:
+  esbuild: false
+  unrs-resolver: false
