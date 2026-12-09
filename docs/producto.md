@@ -1,4 +1,4 @@
-# Arma tu outfit: primera hipótesis de producto
+# Tenue: primera hipótesis de producto
 
 Fecha: 23 de octubre de 2026. El usuario confirmó un prototipo funcional local con Expo. Este documento define el alcance recomendado y cómo evaluarlo; no acredita que cada función esté implementada ni representa demanda validada.
 

@@ -30,7 +30,7 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
  */
 export const es = {
   common: {
-    appName: 'Arma tu outfit',
+    appName: 'Tenue',
     retry: 'Intentar de nuevo',
     retryShort: 'Reintentar',
     tapToClose: 'Toca para cerrar',

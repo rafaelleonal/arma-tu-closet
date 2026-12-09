@@ -66,7 +66,7 @@ La referencia es el [onboarding de Letterly](https://x.com/bthreeagency/status/2
 7. **Español natural y neutro.** Cálido y de tú, sin modismos fuertes ni chistes forzados. Se dice «outfit» en lugar de «conjunto».
 8. **El inglés no es una traducción literal.** Las mismas reglas con frases propias del inglés: contracciones (*I’m*, *We’re*), «outfit» e «item» en lugar de «garment». Las prendas conservan sus nombres (Tere, Cami, Chama, Teni, Bufi) y dicen qué son en inglés: «I’m Tere, your tee.» Los tonos de la colorimetría usan los nombres habituales en inglés (*Light Spring*, *Deep Winter*).
 
-Todo texto visible vive en los catálogos de [src/i18n](../src/i18n/): `es.ts` es la fuente y `en.ts` repite su forma. Un texto nuevo se escribe en los dos ([ADR-012](adr/0012-idiomas-con-catalogos-tipados.md)). El nombre de la app, «Arma tu outfit», no se traduce.
+Todo texto visible vive en los catálogos de [src/i18n](../src/i18n/): `es.ts` es la fuente y `en.ts` repite su forma. Un texto nuevo se escribe en los dos ([ADR-012](adr/0012-idiomas-con-catalogos-tipados.md)). El nombre de la app, «Tenue», no se traduce.
 
 **Límites**
 
@@ -208,4 +208,6 @@ En Hoy cada dibujo se muestra como sticker: la misma ilustración sin carita sob
 
 Los dibujos son genéricos; su selección por categoría y algunas palabras del nombre no analiza la foto ni infiere estilo. La biblioteca todavía no distingue todos los tipos de prendas. [Archivos y prompts](../assets/garments/README.md). El nombre visible «Amplia» conserva el identificador persistido `editorial` para evitar un cambio de esquema innecesario.
 
-El gancho con destello es la marca de Arma tu outfit. En el onboarding, la bienvenida y la pantalla de carga, el gancho usa el color de texto y el destello usa el acento del tema. El icono de la app conserva su fondo verde claro. [Propuesta vectorial](../assets/brand/propuestas/02-en-el-gancho.svg) · [Icono](../assets/brand/app-icon.png).
+El gancho con destello es la marca dentro de la app. En el onboarding, la bienvenida y la pantalla de carga, el gancho usa el color de texto y el destello usa el acento del tema. [Propuesta vectorial](../assets/brand/propuestas/02-en-el-gancho.svg).
+
+Desde el 8/12/2026 el icono de la app es un fantasma que se desvanece, pensado para Tenue, el nombre visible de la app desde ese día. [Niebla](../assets/brand/app-icon.png) (marino sobre hueso) es el icono general y el de iOS en apariencia clara; [Crepúsculo](../assets/brand/app-icon-dark.png) (hueso sobre azul grisáceo) es el de iOS en apariencia oscura. No hay variante tintada ni icono adaptable de Android. Cada PNG mide 1024 px, no lleva transparencia y sale de su SVG vecino (`app-icon.svg`, `app-icon-dark.svg`), exportado con `qlmanage -t -s 1024` y aplanado a RGB. El icono y la marca interior todavía no coinciden.

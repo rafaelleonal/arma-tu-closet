@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Arma tu outfit",
+    "name": "Tenue",
     "slug": "arma-tu-outfit",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -9,6 +9,10 @@
     "backgroundColor": "#F6F3EC",
     "ios": {
       "supportsTablet": true,
+      "icon": {
+        "light": "./assets/brand/app-icon.png",
+        "dark": "./assets/brand/app-icon-dark.png"
+      },
       "bundleIdentifier": "com.armatuoutfit.prototype",
       "config": {
         "usesNonExemptEncryption": false
@@ -19,7 +23,7 @@
       "package": "com.armatuoutfit.prototype"
     },
     "web": {
-      "name": "Arma tu outfit",
+      "name": "Tenue",
       "bundler": "metro"
     },
     "locales": {

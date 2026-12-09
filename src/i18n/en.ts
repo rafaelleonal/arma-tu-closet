@@ -17,7 +17,7 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
 /** English. TypeScript keeps it in step with the Spanish catalog. */
 export const en: Copy = {
   common: {
-    appName: 'Arma tu outfit',
+    appName: 'Tenue',
     retry: 'Try again',
     retryShort: 'Retry',
     tapToClose: 'Tap to close',
