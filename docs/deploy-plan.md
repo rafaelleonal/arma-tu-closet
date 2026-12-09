@@ -1,6 +1,6 @@
 # Plan de despliegue y distribución
 
-23/10/2026 · Plan, no despliegue realizado. Desde el 30/10/2026 el repositorio tiene [eas.json](../eas.json) y variantes de identificador; todavía no hay proyecto EAS vinculado, backend público, cuentas de tiendas ni binarios firmados.
+23/10/2026 · Plan, no despliegue realizado. Desde el 30/10/2026 el repositorio tiene [eas.json](../eas.json) y variantes de identificador; desde el 9/12/2026 el proyecto está vinculado con EAS (`@rafaelleonal/arma-tu-outfit`) y hay cuenta de Apple Developer con la app creada en App Store Connect; todavía no hay backend público ni binarios firmados, y no consta una cuenta de Google Play.
 
 ## Dónde alojar cada parte
 
@@ -23,7 +23,7 @@ El [plan del backend público](backend-publico.md) (9/11/2026) recomienda NestJS
 - **Staging:** proyecto Supabase separado, claves y cuotas pequeñas, usuarios de prueba, fotos sintéticas, build de prueba y canal de actualización propio.
 - **Producción:** proyecto y credenciales independientes, dominio, contactos reales y políticas de datos aprobadas. Las variables `EXPO_PUBLIC_` son públicas dentro del bundle; no alojan secretos.
 
-Antes de vincular EAS, elegir propietario del producto. El identificador de tiendas es `mx.rafaleon.outfit` en iOS y Android ([app.json](../app.json)), decidido el 9/12/2026 en lugar de `com.armatuoutfit.prototype`: es el que el titular ya tenía registrado en Apple, con la app «Tenue» creada en App Store Connect y sin builds subidas. Hasta la primera subida se puede cambiar, y después no. En Android falta registrarlo; ahí aparece en la URL de la ficha de Play. Registrar credenciales y recuperación en un gestor seguro, no en el repositorio.
+El proyecto de EAS pertenece a la cuenta personal `rafaelleonal` (`owner` y `extra.eas.projectId` en [app.json](../app.json)); conserva el `slug` `arma-tu-outfit`. El identificador de tiendas es `mx.rafaleon.outfit` en iOS y Android ([app.json](../app.json)), decidido el 9/12/2026 en lugar de `com.armatuoutfit.prototype`: es el que el titular ya tenía registrado en Apple, con la app «Tenue» creada en App Store Connect y sin builds subidas. Hasta la primera subida se puede cambiar, y después no. En Android falta registrarlo; ahí aparece en la URL de la ficha de Play. Registrar credenciales y recuperación en un gestor seguro, no en el repositorio.
 
 Configuración preparada el 30/10/2026:
 

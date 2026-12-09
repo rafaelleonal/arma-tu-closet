@@ -62,6 +62,12 @@
       ],
       "expo-apple-authentication",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cf91edcd-d6b2-4945-8517-b7e3e63b1630"
+      }
+    },
+    "owner": "rafaelleonal"
   }
 }
