@@ -283,7 +283,11 @@ export const es = {
     personalize: 'Volver a personalizar',
     dataTitle: 'Tus datos',
     dataPrivacy:
-      'Tu ropa y tus fotos se guardan solo en este dispositivo, sin copia en la nube. Si borras la app, se pierden. Solo Analizar foto envía la foto de una prenda a OpenAI. El estilista envía a la IA nombres y detalles de prendas, sin fotos.',
+      'Tu ropa y tus fotos se guardan solo en este dispositivo, sin copia en la nube. Si borras la app, se pierden.',
+    dataPrivacyAnalysis:
+      'Solo Analizar foto envía la foto de una prenda a OpenAI.',
+    dataPrivacyStylist:
+      'El estilista envía a la IA nombres y detalles de prendas, sin fotos.',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'prenda propia' : 'prendas propias'} · ${worn} ${worn === 1 ? 'uso registrado' : 'usos registrados'}`,
     weatherCredit: 'Clima automático: datos de Open-Meteo',

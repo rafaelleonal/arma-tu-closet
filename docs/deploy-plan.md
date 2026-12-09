@@ -23,7 +23,7 @@ El [plan del backend público](backend-publico.md) (9/11/2026) recomienda NestJS
 - **Staging:** proyecto Supabase separado, claves y cuotas pequeñas, usuarios de prueba, fotos sintéticas, build de prueba y canal de actualización propio.
 - **Producción:** proyecto y credenciales independientes, dominio, contactos reales y políticas de datos aprobadas. Las variables `EXPO_PUBLIC_` son públicas dentro del bundle; no alojan secretos.
 
-Antes de vincular EAS, elegir propietario del producto. El identificador definitivo de tiendas es `com.armatuoutfit.prototype` en iOS y Android ([app.json](../app.json)), decidido el 30/10/2026; en Android no se puede cambiar después de la primera subida y aparece en la URL de la ficha de Play. Registrar credenciales y recuperación en un gestor seguro, no en el repositorio.
+Antes de vincular EAS, elegir propietario del producto. El identificador de tiendas es `mx.rafaleon.outfit` en iOS y Android ([app.json](../app.json)), decidido el 9/12/2026 en lugar de `com.armatuoutfit.prototype`: es el que el titular ya tenía registrado en Apple, con la app «Tenue» creada en App Store Connect y sin builds subidas. Hasta la primera subida se puede cambiar, y después no. En Android falta registrarlo; ahí aparece en la URL de la ficha de Play. Registrar credenciales y recuperación en un gestor seguro, no en el repositorio.
 
 Configuración preparada el 30/10/2026:
 
@@ -36,7 +36,14 @@ Configuración preparada el 30/10/2026:
 
 [app.config.js](../app.config.js) aplica el sufijo según `APP_VARIANT`, que solo fijan los perfiles de EAS; `expo run` local conserva el identificador de `app.json`. `eas submit --profile production` envía Android a la pista interna como `draft`. `ios.config.usesNonExemptEncryption: false` declara que la app solo usa el cifrado estándar del sistema (HTTPS); revisarlo si se añade cifrado propio.
 
-El icono del fantasma está configurado en `app.json`, con variante clara y oscura en iOS. Pendiente antes de la primera subida: icono adaptable de Android, splash, `scheme`, política de privacidad pública y decidir qué hace **Analizar foto** en la build de tienda. Sin `EXPO_PUBLIC_AI_API_URL` muestra que el análisis no está configurado; `.env*` está ignorado, así que una build de EAS no incluye la URL local. Google exige subir el primer AAB a mano en Play Console; las siguientes pueden usar `eas submit`. `expo-doctor` (30/10/2026) pasa 19/20: cinco paquetes tienen parches de SDK 58 pendientes (`npx expo install --check`).
+El icono del fantasma está configurado en `app.json`, con variante clara y oscura en iOS. Pendiente antes de la primera subida: icono adaptable de Android, splash, `scheme` y política de privacidad pública.
+
+Decisiones del 8/12/2026 para la primera versión de tienda:
+
+- **Sin iPad.** `ios.supportsTablet` es `false`: no hacen falta capturas ni revisión en iPad.
+- **Sin Analizar foto.** La build de `production` no define `EXPO_PUBLIC_AI_API_URL` ni `EXPO_PUBLIC_SHOW_COMING_SOON`, así que no muestra la acción ni su aviso «Ya casi…», y **Ajustes → Tus datos** no nombra un servicio que esa build no alcanza. Los perfiles `preview` y `testflight` sí muestran el aviso.
+- **Sin respaldo.** Se publica con datos solo en el teléfono. La ficha de la tienda debe decirlo, por ejemplo: «Tu clóset se guarda solo en tu teléfono; si desinstalas la app, se pierde». La app ya lo dice en **Ajustes → Tus datos**.
+`.env*` está ignorado, así que una build de EAS no incluye la URL local del análisis. Google exige subir el primer AAB a mano en Play Console; las siguientes pueden usar `eas submit`. `expo-doctor` (30/10/2026) pasa 19/20: cinco paquetes tienen parches de SDK 58 pendientes (`npx expo install --check`).
 
 ## Camino de distribución
 

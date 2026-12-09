@@ -1,6 +1,6 @@
 # Tenue
 
-El nombre visible es Tenue desde el 8/12/2026. El repositorio, el `slug`, el identificador `com.armatuoutfit.prototype` y la clave de datos conservan el nombre anterior, Arma tu outfit.
+El nombre visible es Tenue desde el 8/12/2026. El identificador de la app es `mx.rafaleon.outfit`. El repositorio, el `slug` y la clave de datos conservan el nombre anterior, Arma tu outfit.
 
 App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto individual para aprender desarrollo móvil y comprobar si las sugerencias ayudan en el día a día.
 

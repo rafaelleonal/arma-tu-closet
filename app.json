@@ -8,19 +8,19 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#F6F3EC",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "icon": {
         "light": "./assets/brand/app-icon.png",
         "dark": "./assets/brand/app-icon-dark.png"
       },
-      "bundleIdentifier": "com.armatuoutfit.prototype",
+      "bundleIdentifier": "mx.rafaleon.outfit",
       "config": {
         "usesNonExemptEncryption": false
       },
       "usesAppleSignIn": true
     },
     "android": {
-      "package": "com.armatuoutfit.prototype"
+      "package": "mx.rafaleon.outfit"
     },
     "web": {
       "name": "Tenue",
