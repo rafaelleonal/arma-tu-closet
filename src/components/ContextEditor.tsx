@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { OCCASIONS } from '../domain';
+import type { ActivityId, ResolvedPlan } from '../domain';
 import type { LocalData } from '../storage/schema';
 import type { Palette } from '../theme/ThemeProvider';
 import type { WeatherSettings } from '../weather/types';
@@ -10,23 +10,38 @@ import {
   MAX_TEMPERATURE,
   MIN_TEMPERATURE,
 } from './context-editor/ManualWeather';
+import { PlanPicker } from './context-editor/PlanPicker';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
-import { Button, Chip, FieldLabel, useUI } from './ui';
+import { Button, FieldLabel, useUI } from './ui';
 import { useCopy } from '../i18n';
 
 interface Props {
   value: LocalData['context'];
   weather: WeatherSettings;
-  onSave: (context: LocalData['context'], weather: WeatherSettings) => void;
+  /** The routine's activities, offered first. */
+  routine?: readonly ActivityId[];
+  plan: ResolvedPlan;
+  onSave: (
+    context: LocalData['context'],
+    weather: WeatherSettings,
+    activity: ActivityId | undefined,
+  ) => void;
   onClose: () => void;
 }
 
 /**
- * The occasion and the weather, in the order they change most. The manual city and the season
+ * Today's plan and the weather, in the order they change most. The manual city and the season
  * are no longer asked: no suggestion uses them, and their saved values are left as they are.
  */
-export function ContextEditor({ value, weather, onSave, onClose }: Props) {
+export function ContextEditor({
+  value,
+  weather,
+  routine,
+  plan,
+  onSave,
+  onClose,
+}: Props) {
   const { palette } = useUI();
   const styles = createStyles(palette);
   const t = useCopy();
@@ -35,6 +50,7 @@ export function ContextEditor({ value, weather, onSave, onClose }: Props) {
     { id: 'manual', label: t.weather.manual },
   ] as const;
   const [draft, setDraft] = useState(value);
+  const [activity, setActivity] = useState(plan.activity);
   const [settings, setSettings] = useState(weather);
   const [cityOpen, setCityOpen] = useState(!weather.location);
   const [backupOpen, setBackupOpen] = useState(false);
@@ -58,7 +74,7 @@ export function ContextEditor({ value, weather, onSave, onClose }: Props) {
   );
   return (
     <Sheet
-      title={t.context.title}
+      title={t.plans.title}
       onClose={onClose}
       footer={
         <>
@@ -68,29 +84,25 @@ export function ContextEditor({ value, weather, onSave, onClose }: Props) {
             </Text>
           ) : null}
           <Button
-            label={t.context.apply}
+            label={t.plans.apply}
             onPress={() => {
               if (automatic && !settings.location) {
                 setCityOpen(true);
                 setError(t.context.chooseCity);
                 return;
               }
-              onSave(draft, settings);
+              onSave(draft, settings, activity);
             }}
           />
         </>
       }
     >
-      <FieldLabel>{t.context.occasion}</FieldLabel>
-      <View style={styles.wrap}>
-        {OCCASIONS.map((occasion) => (
-          <Chip
-            key={occasion}
-            label={t.occasions[occasion]}
-            selected={draft.occasion === occasion}
-            onPress={() => setDraft((current) => ({ ...current, occasion }))}
-          />
-        ))}
+      <View style={{ marginTop: 6 }}>
+        <PlanPicker
+          routine={routine ?? []}
+          value={activity}
+          onChange={setActivity}
+        />
       </View>
       <FieldLabel>{t.context.weather}</FieldLabel>
       <Segmented

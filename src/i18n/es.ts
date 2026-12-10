@@ -10,6 +10,7 @@ import type {
   StyleId,
   SwapProblem,
 } from '../domain/types';
+import type { ActivityId } from '../domain/activities';
 
 const MISSING: Record<MissingPiece, string> = {
   shoes: 'calzado',
@@ -102,6 +103,35 @@ export const es = {
     regular: 'Regular',
     loose: 'Holgado',
   } satisfies Record<Fit, string> as Record<Fit, string>,
+  activities: {
+    home: { label: 'En casa', hint: 'Trabajo remoto o un día tranquilo' },
+    work: {
+      label: 'Trabajo',
+      hint: 'Oficina, reuniones o atención a clientes',
+    },
+    study: { label: 'Estudio', hint: 'Escuela, universidad o cursos' },
+    exercise: { label: 'Ejercicio', hint: 'Gym, entrenamiento o deporte' },
+    errands: {
+      label: 'Pendientes',
+      hint: 'Compras, citas y vueltas por la ciudad',
+    },
+    leisure: {
+      label: 'Tiempo libre',
+      hint: 'Hobbies, paseos y planes tranquilos',
+    },
+    social: { label: 'Salidas', hint: 'Cafés, cenas o reuniones con amigos' },
+    events: { label: 'Eventos', hint: 'Celebraciones y ocasiones especiales' },
+  } satisfies Record<ActivityId, { label: string; hint: string }> as Record<
+    ActivityId,
+    { label: string; hint: string }
+  >,
+  plans: {
+    title: '¿Qué tienes planeado?',
+    everyday: 'Día a día',
+    seeAll: 'Ver todos los planes',
+    seeLess: 'Ver solo mis planes',
+    apply: 'Ver outfits',
+  },
   occasions: {
     casual: 'Día a día',
     work: 'Trabajo',
@@ -261,14 +291,16 @@ export const es = {
     add: 'Agregar prenda',
     build: 'Armar outfit',
     emptyHint:
-      'Primer paso: agrega una prenda. Con una de arriba, una de abajo y calzado te armo tu primer outfit.',
-    emptySlots: ['Arriba', 'Abajo', 'Calzado'],
-    emptyProgress: '0 de 3 para tu primer outfit',
+      'Primer paso: agrega una prenda. Con una de arriba y una de abajo ya te armo tu primer outfit.',
+    emptySlots: ['Arriba', 'Abajo', 'Calzado (opcional)'],
+    emptyProgress: '0 de 2 para tu primer outfit',
     showDemo: 'Ver el clóset de ejemplo',
   },
   style: {
     title: 'Mi estilo',
     colors: 'Colores',
+    routine: 'Mi rutina',
+    routineHint: 'Elige los planes que forman parte de tu semana.',
   },
   combine: {
     title: 'Combínala',
@@ -335,6 +367,7 @@ export const es = {
     themeLabel: (name: string) => `Tema ${name}`,
   },
   themes: {
+    mist: 'Niebla',
     linen: 'Lino',
     paper: 'Papel',
     midnight: 'Medianoche',
@@ -383,7 +416,7 @@ export const es = {
     manual: 'Manual',
     manualShort: 'manual',
     pillLabel: (degrees: number, automatic: boolean, occasion: string) =>
-      `Editar clima y ocasión. ${degrees} grados${automatic ? '' : ', clima manual'}, ${occasion}`,
+      `Cambiar el plan y el clima. ${degrees} grados${automatic ? '' : ', clima manual'}, ${occasion}`,
     loading: 'Consultando el clima. Mientras, se usa el manual.',
     usingManual: (error: string) =>
       `${error || 'Sin clima reciente.'} Se usa el clima manual.`,
@@ -655,7 +688,7 @@ export const es = {
       'anchor-unavailable':
         'Esta prenda no está disponible o tiene un color que evitas, así que no puede ir en el look.',
       'too-few-garments':
-        'Hacen falta al menos 3 prendas disponibles para pedir un look.',
+        'Hacen falta al menos 2 prendas disponibles para pedir un look.',
     },
     errors: {
       configuration:
@@ -878,6 +911,7 @@ export const es = {
     welcomeTitle: 'Qué bueno que llegaste.',
     welcome:
       'Soy Tenue. Te ayudo a decidir qué ponerte con la ropa que ya tienes.',
+    welcomeSoon: '(Y pronto, mucho más. Palabra de fantasma.)',
     welcomeStart: 'Empezar',
     welcomePrivacy: 'Sin cuenta. Tus datos se quedan en tu teléfono.',
     welcomePrivacyTryOn:
@@ -893,22 +927,21 @@ export const es = {
         : 'Mucho gusto. Ahora elige cómo me veo.',
     themeTitle: 'Elige un tema',
     themeHint: 'Puedes cambiarlo cuando quieras en Ajustes.',
-    occasionSay: 'Con esto elijo outfits que encajen con tu día.',
-    occasionQuestion: '¿Para qué te vistes casi siempre?',
-    occasionHints: {
-      casual: 'Mandados, escuela, oficina relajada',
-      work: 'Juntas, oficina, clientes',
-      formal: 'Bodas, graduaciones, ceremonias',
-      sport: 'Gimnasio, correr, caminar',
-      outing: 'Cenas, fiestas, fin de semana',
-    } satisfies Record<Occasion, string> as Record<Occasion, string>,
+    routineSay: 'Quiero conocer un poquito tu rutina.',
+    routineTitle: '¿Qué haces en una semana normal?',
+    routineHint: 'Elige todas las que quieras.',
+    routineNext: 'Así es mi semana',
+    routineContinue: 'Continuar',
     colorsSay: 'Ya casi. ¿Qué colores te gustan?',
     colorsTitle: 'Tus colores',
     startSay: (name: string) =>
       name ? `Listo, ${name}. Último paso.` : 'Listo. Último paso.',
     startWith: '¿Con qué ropa empezamos?',
     ownClothes: 'Con mi ropa',
-    ownClothesHint: 'Tomas foto a tus prendas. Con tres ya te armo un outfit.',
+    ownClothesBadge: 'Recomendado',
+    ownClothesHint:
+      'Tu clóset con superpoderes: le tomas foto a tus prendas y yo las combino. Con dos ya hay outfit.',
+    ownClothesGo: 'Que empiece la magia →',
     demoClothes: 'Con el clóset de ejemplo',
     demoClothesHint:
       'Pruebas la app con ropa de muestra y la quitas cuando quieras.',

@@ -78,7 +78,7 @@ export function ClosetScreen({
 
 const SLOTS = ['tee', 'trousers', 'sneakers'] as const;
 
-/** Tenue says the first step, the three places an outfit needs, and the one button to start. */
+/** Tenue says the first step, the two places an outfit needs plus optional shoes, and the one button. */
 function EmptyCloset({
   onAdd,
   onDemo,
@@ -102,7 +102,13 @@ function EmptyCloset({
                 style={{ opacity: 0.35 }}
               />
             </View>
-            <Text style={{ color: palette.muted, fontSize: 13 }}>
+            <Text
+              style={{
+                color: palette.muted,
+                fontSize: 13,
+                textAlign: 'center',
+              }}
+            >
               {t.closet.emptySlots[index]}
             </Text>
           </View>

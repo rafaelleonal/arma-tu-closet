@@ -1,4 +1,9 @@
 import {
+  activitiesFromOccasion,
+  isDayPlan,
+  isLifestyle,
+  type DayPlan,
+  type Lifestyle,
   CATEGORIES,
   COLOR_TONES,
   FITS,
@@ -25,6 +30,7 @@ export type Preferences = Pick<
   'preferredColors' | 'excludedColors' | 'rotationDays'
 >;
 export const THEME_IDS = [
+  'mist',
   'linen',
   'paper',
   'midnight',
@@ -98,13 +104,20 @@ export interface LocalData extends PersonalizedLocalData {
   weather: WeatherSettings;
   /** Optional in v3: existing documents simply have no goal yet. */
   styleGoal?: StyleGoal;
+  /**
+   * Optional in v3 since 10/12/2026: the activities of a normal week. Reading an older document
+   * derives it from its occasion; a new document starts empty.
+   */
+  lifestyle?: Lifestyle;
+  /** Optional in v3: the plan chosen in Hoy for one local day. Past days are simply ignored. */
+  plan?: DayPlan;
 }
 
 export function createDefaultProfile(): Profile {
   return { name: '', styleIds: [] };
 }
 export function createDefaultAppearance(): Appearance {
-  return { themeId: 'linen', outfitLayout: 'editorial', showReasons: true };
+  return { themeId: 'mist', outfitLayout: 'editorial', showReasons: true };
 }
 export function createLocalData(): LocalData {
   return {
@@ -115,6 +128,7 @@ export function createLocalData(): LocalData {
     appearance: createDefaultAppearance(),
     onboarding: { step: 0 },
     weather: createDefaultWeather(),
+    lifestyle: { activities: [] },
     preferences: { preferredColors: [], excludedColors: [], rotationDays: 3 },
     context: {
       occasion: 'casual',
@@ -285,8 +299,22 @@ export function isLocalData(value: unknown): value is LocalData {
     personalizedLocalData(value) &&
     value.version === 3 &&
     isWeatherSettings(value.weather) &&
-    (value.styleGoal === undefined || styleGoal(value.styleGoal))
+    (value.styleGoal === undefined || styleGoal(value.styleGoal)) &&
+    (value.lifestyle === undefined || isLifestyle(value.lifestyle)) &&
+    (value.plan === undefined || isDayPlan(value.plan))
   );
+}
+
+/** A document saved before routines gets one from its occasion; an existing routine stays. */
+function withLifestyle(data: LocalData): LocalData {
+  return data.lifestyle
+    ? data
+    : {
+        ...data,
+        lifestyle: {
+          activities: activitiesFromOccasion(data.context.occasion),
+        },
+      };
 }
 
 function isLegacyLocalData(value: unknown): value is LegacyLocalData {
@@ -299,22 +327,26 @@ export function parseLocalData(raw: string): LocalData {
   if (isLegacyLocalData(value)) {
     // Existing completion state and every v1 field stay intact. No new onboarding
     // marker is added; completed users only revisit setup by their own action.
-    return {
+    return withLifestyle({
       ...value,
       version: 3,
       profile: createDefaultProfile(),
       appearance: createDefaultAppearance(),
       weather: createDefaultWeather(),
-    };
+    });
   }
   if (personalizedLocalData(value) && value.version === 2)
-    return { ...value, version: 3, weather: createDefaultWeather() };
+    return withLifestyle({
+      ...value,
+      version: 3,
+      weather: createDefaultWeather(),
+    });
   if (!isLocalData(value))
     throw new StorageError(
       'incompatible',
       'El formato guardado no es compatible. Tus datos no se reemplazaron.',
     );
-  return value;
+  return withLifestyle(value);
 }
 
 // Conservative bound for the web preview's shared localStorage quota, including

@@ -82,9 +82,12 @@ export function StepHeader({
 export function StepFooter({
   step,
   onGo,
+  nextLabel,
 }: {
   step: number;
   onGo: (step: number) => void;
+  /** Replaces the step's usual label, for a step whose answer changes it. */
+  nextLabel?: string;
 }) {
   const { palette } = useUI();
   const t = useCopy();
@@ -153,7 +156,7 @@ export function StepFooter({
               </Text>
             </Pressable>
             <Button
-              label={t.onboarding.next[step]}
+              label={nextLabel ?? t.onboarding.next[step]}
               onPress={() => onGo(step + 1)}
               style={{
                 minHeight: 52,

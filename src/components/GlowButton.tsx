@@ -6,16 +6,10 @@ import { useUI } from './ui';
 const CYCLE_MS = 5200;
 
 /**
- * The one thing to do next, with a border that slowly shifts between the theme's colors. With
- * Reducir movimiento the border stays still in the accent.
+ * A border color that slowly shifts between the theme's accent, its second color and its line. With Reducir movimiento it stays
+ * still in the accent.
  */
-export function GlowButton({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
+export function useGlowColor() {
   const { palette } = useUI();
   const { reduceMotion } = useFeedback();
   const [cycle] = useState(() => new Animated.Value(0));
@@ -35,10 +29,23 @@ export function GlowButton({
     loop.start();
     return () => loop.stop();
   }, [cycle, reduceMotion]);
-  const borderColor = cycle.interpolate({
+  return cycle.interpolate({
     inputRange: [0, 0.33, 0.66, 1],
-    outputRange: [palette.rust, palette.ink, palette.green, palette.rust],
+    // Through the theme's light line, so the border breathes even where accent and ink are close.
+    outputRange: [palette.rust, palette.green, palette.line, palette.rust],
   });
+}
+
+/** The one thing to do next, inside a glowing border. */
+export function GlowButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  const { palette } = useUI();
+  const borderColor = useGlowColor();
   return (
     <Animated.View style={[styles.ring, { borderColor }]}>
       <Pressable

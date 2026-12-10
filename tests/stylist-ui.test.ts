@@ -154,12 +154,12 @@ test('the sheet shows looks, a partial answer or an error, never an empty succes
   assert.equal(full.kind, 'answer');
   assert.equal(full.kind === 'answer' && full.noLooks, false);
 
-  // The only look lacks shoes: the rules drop it, but the summary and the missing piece stay.
+  // The only look lacks a bottom: the rules drop it, but the summary and the missing piece stay.
   const partial = resolve({
-    summary: 'Te falta calzado formal.',
+    summary: 'Te falta una parte de abajo formal.',
     keyGarments: [],
-    looks: [{ items: [top, bottom], note: 'Sin calzado.' }],
-    missing: [{ category: 'shoes', description: 'Mocasines café' }],
+    looks: [{ items: [top, shoes], note: 'Sin parte de abajo.' }],
+    missing: [{ category: 'bottom', description: 'Pantalón de vestir' }],
   });
   assert.equal(partial.kind, 'answer');
   assert.equal(partial.kind === 'answer' && partial.noLooks, true);

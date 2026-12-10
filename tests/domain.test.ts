@@ -63,10 +63,41 @@ test('empty and incomplete wardrobes give actionable states and no invented garm
   assert.equal(incomplete.status, 'insufficient');
   assert.deepEqual(incomplete.problem, {
     kind: 'missing',
-    missing: ['shoes'],
-    onePieceWouldDo: false,
+    missing: ['bottom'],
+    onePieceWouldDo: true,
   });
   assert.deepEqual(incomplete.outfits, []);
+  const onlyShoes = generateRecommendations(
+    [item('shoes', 'shoes')],
+    context(),
+  );
+  assert.equal(onlyShoes.status, 'insufficient');
+  assert.deepEqual(onlyShoes.outfits, []);
+});
+
+test('shoes are optional: a base goes alone without them and wears them when there are some', () => {
+  const barefoot = generateRecommendations(
+    [item('top', 'top'), item('bottom', 'bottom')],
+    context(),
+  );
+  assert.equal(barefoot.status, 'ready');
+  assert.deepEqual(
+    barefoot.outfits[0].items.map((garment) => garment.id),
+    ['top', 'bottom'],
+  );
+  assert.ok(isValidOutfit(barefoot.outfits[0].items));
+  const shod = generateRecommendations(minimal(), context(), { limit: 10 });
+  assert.ok(
+    shod.outfits.every((outfit) =>
+      outfit.items.some((garment) => garment.category === 'shoes'),
+    ),
+  );
+  // Without shoes there is nothing to mark for rain.
+  const rainy = generateRecommendations(
+    [item('top', 'top'), item('bottom', 'bottom')],
+    context({ raining: true }),
+  );
+  assert.ok(!rainy.outfits[0].warnings.includes('shoes-not-rain-ready'));
 });
 
 test('every recommendation uses unique, owned, available garments and a valid base', () => {
@@ -134,7 +165,11 @@ test('one-piece is an alternate complete base and never mixed with top or bottom
     ['dress', 'shoes'],
   );
   assert.equal(isValidOutfit([...minimal(), dress]), false);
-  assert.equal(isValidOutfit([dress]), false);
+  assert.equal(isValidOutfit([dress]), true);
+  assert.equal(
+    isValidOutfit([dress, item('a', 'shoes'), item('b', 'shoes')]),
+    false,
+  );
 });
 
 test('recent wear is a flexible preference; scarcity can still repeat clothing', () => {
@@ -406,7 +441,7 @@ test('style choices never override excluded colors, availability or valid base s
   );
   assert.equal(
     generateRecommendations(
-      [item('dress', 'one-piece', { styleIds: ['creative'] })],
+      [item('styled-shoes', 'shoes', { styleIds: ['creative'] })],
       ctx,
     ).status,
     'insufficient',

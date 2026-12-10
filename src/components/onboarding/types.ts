@@ -10,6 +10,7 @@ export type PersonalizationPatch = Partial<
     | 'onboarding'
     | 'weather'
     | 'styleGoal'
+    | 'lifestyle'
   >
 >;
 

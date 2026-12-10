@@ -45,6 +45,8 @@ Empezar con uso propio; después, si se decide hacer un piloto, probar con 5–8
 
 **Salida observable:** una revisión con conteos y ejemplos que permita decidir continuar, corregir o replantear. [Producto](docs/producto.md) propone umbrales exploratorios: 5 de 8 altas útiles sin ayuda en ocho minutos, 4 de 8 personas usando sugerencias/ajustes al menos tres días y elecciones habitualmente menores de dos minutos. Son criterios provisionales; con otra muestra se reportan sus conteos y no se presentan como prueba estadística o comercial.
 
+**Rutina y planes (10/12/2026):** la primera versión separa la rutina del plan de un día ([ADR-016](docs/adr/0016-rutina-y-plan-del-dia.md)). Posibles evoluciones, sin construir todavía: rutina distinta entre semana y fin de semana; varias actividades el mismo día; outfits versátiles para actividades compatibles; cambios parciales de ropa o dos outfits independientes; lista de prendas para llevar (por ejemplo, la del gym); preferencias aprendidas en el dispositivo y confirmadas por la persona; afinidades de comodidad y formalidad por actividad.
+
 ### Fase 3 — Una mejora según el problema observado
 
 Elegir un problema y volver a medirlo después. Las opciones no forman una lista obligatoria de funciones.

@@ -88,6 +88,26 @@ export const en: Copy = {
     regular: 'Regular',
     loose: 'Loose',
   },
+  activities: {
+    home: { label: 'At home', hint: 'Remote work or a quiet day' },
+    work: { label: 'Work', hint: 'Office, meetings or clients' },
+    study: { label: 'Study', hint: 'School, college or courses' },
+    exercise: { label: 'Exercise', hint: 'Gym, training or sports' },
+    errands: {
+      label: 'Errands',
+      hint: 'Shopping, appointments and getting around town',
+    },
+    leisure: { label: 'Free time', hint: 'Hobbies, walks and easy plans' },
+    social: { label: 'Going out', hint: 'Coffee, dinners or friends' },
+    events: { label: 'Events', hint: 'Celebrations and special occasions' },
+  },
+  plans: {
+    title: 'What’s the plan?',
+    everyday: 'Day to day',
+    seeAll: 'See all plans',
+    seeLess: 'Only my plans',
+    apply: 'See outfits',
+  },
   occasions: {
     casual: 'Everyday',
     work: 'Work',
@@ -244,14 +264,16 @@ export const en: Copy = {
     add: 'Add item',
     build: 'Build an outfit',
     emptyHint:
-      'First step: add an item. With a top, a bottom and shoes I can put your first outfit together.',
-    emptySlots: ['Top', 'Bottom', 'Shoes'],
-    emptyProgress: '0 of 3 for your first outfit',
+      'First step: add an item. With a top and a bottom I can already put your first outfit together.',
+    emptySlots: ['Top', 'Bottom', 'Shoes (optional)'],
+    emptyProgress: '0 of 2 for your first outfit',
     showDemo: 'See the example closet',
   },
   style: {
     title: 'My style',
     colors: 'Colors',
+    routine: 'My routine',
+    routineHint: 'Choose the plans that are part of your week.',
   },
   combine: {
     title: 'Style it',
@@ -317,6 +339,7 @@ export const en: Copy = {
     themeLabel: (name: string) => `${name} theme`,
   },
   themes: {
+    mist: 'Mist',
     linen: 'Linen',
     paper: 'Paper',
     midnight: 'Midnight',
@@ -365,7 +388,7 @@ export const en: Copy = {
     manual: 'Manual',
     manualShort: 'manual',
     pillLabel: (degrees: number, automatic: boolean, occasion: string) =>
-      `Edit weather and occasion. ${degrees} degrees${automatic ? '' : ', manual weather'}, ${occasion}`,
+      `Change the plan and weather. ${degrees} degrees${automatic ? '' : ', manual weather'}, ${occasion}`,
     loading: 'Checking the weather. Meanwhile, the manual one is used.',
     usingManual: (error: string) =>
       `${error || 'No recent weather.'} Using the manual weather.`,
@@ -638,7 +661,7 @@ export const en: Copy = {
       'anchor-unavailable':
         'This item isn’t available or has a color you avoid, so it can’t go in the look.',
       'too-few-garments':
-        'You need at least 3 available items to ask for a look.',
+        'You need at least 2 available items to ask for a look.',
     },
     errors: {
       configuration:
@@ -859,6 +882,7 @@ export const en: Copy = {
     welcomeTitle: 'So glad you’re here.',
     welcome:
       'I’m Tenue. I help you decide what to wear with the clothes you already have.',
+    welcomeSoon: '(And soon, much more. Ghost’s honor.)',
     welcomeStart: 'Get started',
     welcomePrivacy: 'No account. Your data stays on your phone.',
     welcomePrivacyTryOn:
@@ -874,23 +898,21 @@ export const en: Copy = {
         : 'Nice to meet you. Now choose how I look.',
     themeTitle: 'Choose a theme',
     themeHint: 'You can change it anytime in Settings.',
-    occasionSay: 'This helps me pick outfits that fit your day.',
-    occasionQuestion: 'What do you usually dress for?',
-    occasionHints: {
-      casual: 'Errands, school, a relaxed office',
-      work: 'Meetings, office, clients',
-      formal: 'Weddings, graduations, ceremonies',
-      sport: 'Gym, running, walking',
-      outing: 'Dinners, parties, weekends',
-    },
+    routineSay: 'I’d like to get to know your routine a little.',
+    routineTitle: 'What does a normal week look like?',
+    routineHint: 'Pick as many as you like.',
+    routineNext: 'That’s my week',
+    routineContinue: 'Continue',
     colorsSay: 'Almost there. Which colors do you like?',
     colorsTitle: 'Your colors',
     startSay: (name: string) =>
       name ? `All set, ${name}. One last step.` : 'All set. One last step.',
     startWith: 'Which clothes do we start with?',
     ownClothes: 'With my clothes',
+    ownClothesBadge: 'Recommended',
     ownClothesHint:
-      'You photograph your items. With three I can put an outfit together.',
+      'Your closet with superpowers: snap your clothes and I’ll pair them up. Two pieces already make an outfit.',
+    ownClothesGo: 'Let the magic begin →',
     demoClothes: 'With the example closet',
     demoClothesHint:
       'Try the app with sample clothes and remove them whenever you like.',

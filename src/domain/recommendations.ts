@@ -249,7 +249,9 @@ function makeOutfit(
       reasons.push({ kind: 'rotation', days: context.rotationDays });
   } else warnings.push({ kind: 'worn-recently' });
   if (context.raining) {
-    if (!items.find((item) => item.category === 'shoes')?.rainReady)
+    const shoes = items.find((item) => item.category === 'shoes');
+    // Without shoes there is nothing to mark for rain; the outfit simply has none.
+    if (shoes && !shoes.rainReady)
       warnings.push({ kind: 'shoes-not-rain-ready' });
     if (!items.find((item) => item.category === 'layer')?.rainReady)
       warnings.push({ kind: 'no-rain-layer' });
@@ -281,7 +283,10 @@ export function composeOutfit(
   return isValidOutfit(items) ? makeOutfit(items, context) : undefined;
 }
 
-/** A complete base is top + bottom OR one-piece, always with shoes. Extras are optional. */
+/**
+ * A complete base is top + bottom OR one-piece. Shoes, a layer and an accessory are optional,
+ * at most one of each.
+ */
 export function isValidOutfit(items: WardrobeItem[]): boolean {
   if (
     !items.length ||
@@ -291,11 +296,7 @@ export function isValidOutfit(items: WardrobeItem[]): boolean {
   const counts = new Map<Category, number>();
   for (const item of items)
     counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-  if (
-    [...counts.values()].some((count) => count > 1) ||
-    counts.get('shoes') !== 1
-  )
-    return false;
+  if ([...counts.values()].some((count) => count > 1)) return false;
   return counts.get('one-piece') === 1
     ? !counts.has('top') && !counts.has('bottom')
     : counts.get('top') === 1 && counts.get('bottom') === 1;
@@ -306,9 +307,8 @@ function missingForPinned(
   tops: WardrobeItem[],
   bottoms: WardrobeItem[],
   onePieces: WardrobeItem[],
-  shoes: WardrobeItem[],
 ): MissingPiece[] {
-  const missing: MissingPiece[] = shoes.length ? [] : ['shoes'];
+  const missing: MissingPiece[] = [];
   if (pinned.category === 'one-piece' || onePieces.length) return missing;
   if (!tops.length) missing.push('top');
   if (!bottoms.length) missing.push('bottom');
@@ -366,7 +366,7 @@ export function generateRecommendations(
       : pool('one-piece', 24);
   const shoes = pool('shoes', 16);
   if (pinned) {
-    const missing = missingForPinned(pinned, tops, bottoms, onePieces, shoes);
+    const missing = missingForPinned(pinned, tops, bottoms, onePieces);
     if (missing.length)
       return {
         status: 'insufficient',
@@ -374,24 +374,15 @@ export function generateRecommendations(
         problem: { kind: 'pinned-missing', missing },
       };
   }
-  if (
-    !shoes.length ||
-    (!onePieces.length && (!tops.length || !bottoms.length))
-  ) {
-    const missing: MissingPiece[] = !shoes.length
-      ? ['shoes']
-      : [
-          ...(tops.length ? [] : (['top'] as const)),
-          ...(bottoms.length ? [] : (['bottom'] as const)),
-        ];
+  if (!onePieces.length && (!tops.length || !bottoms.length)) {
+    const missing: MissingPiece[] = [
+      ...(tops.length ? [] : (['top'] as const)),
+      ...(bottoms.length ? [] : (['bottom'] as const)),
+    ];
     return {
       status: 'insufficient',
       outfits: [],
-      problem: {
-        kind: 'missing',
-        missing,
-        onePieceWouldDo: shoes.length > 0,
-      },
+      problem: { kind: 'missing', missing, onePieceWouldDo: true },
     };
   }
   const bases = rankSets(
@@ -403,8 +394,11 @@ export function generateRecommendations(
     ],
     context,
   ).slice(0, 120);
+  // Shoes join the base when the closet has them; without any, the base goes alone.
   const dressed = rankSets(
-    bases.flatMap((base) => shoes.map((shoe) => [...base, shoe])),
+    shoes.length
+      ? bases.flatMap((base) => shoes.map((shoe) => [...base, shoe]))
+      : bases,
     context,
   ).slice(0, 96);
   const layers: (WardrobeItem | undefined)[] =

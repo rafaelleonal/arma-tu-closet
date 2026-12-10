@@ -12,19 +12,19 @@ Actualizado: 9 de noviembre de 2026. Criterios de diseño de la app local de Exp
 
 **Gustos para vestir** afectan el orden de las sugerencias: hasta tres estilos opcionales, colores preferidos, colores a evitar, ocasión y rotación. La disponibilidad y compatibilidad básica se respetan antes de ordenar por gusto. Un estilo no desbloquea categorías ni excluye prendas por género.
 
-**Cómo quiero usar la app** afecta la presentación: temas Lino, Papel, Medianoche, Salvia, Chicle (rosa juguetón) y Malva (rosa empolvado); disposición Compacta o Amplia; opción de mostrar motivos. Elegir Medianoche no convierte el vestuario en oscuro, y Chicle o Malva no favorecen prendas rosas: el tema no cambia la puntuación. Ocultar motivos no oculta advertencias o errores necesarios para decidir.
+**Cómo quiero usar la app** afecta la presentación: temas Niebla (por defecto desde el 10/12/2026: Tenue en el azul marino del icono sobre el hueso del arranque), Lino, Papel, Medianoche, Salvia, Chicle (rosa juguetón) y Malva (rosa empolvado); disposición Compacta o Amplia; opción de mostrar motivos. Elegir Medianoche no convierte el vestuario en oscuro, y Chicle o Malva no favorecen prendas rosas: el tema no cambia la puntuación. Ocultar motivos no oculta advertencias o errores necesarios para decidir.
 
 Un estilo es una preferencia declarada, no una propiedad descubierta en una foto. Con los atributos actuales, el motor solo puede aproximarlo mediante reglas explicables. No inferir material, corte, marca, silueta o ajuste corporal; no decir «aprendimos tu estilo» por completar el formulario.
 
 ## Bienvenida y cinco pasos con Tenue
 
-Desde el 9/12/2026 el onboarding lo guía Tenue, el fantasma del icono ([Tenue.tsx](../src/components/Tenue.tsx)). En cada paso comenta en una burbuja y debajo va la pregunta, que es el encabezado para lectores de pantalla. Cambia de expresión según el momento: ojos felices, mirada hacia arriba o un guiño. Tenue toma el acento de cada tema (terracota en Lino, lavanda en Medianoche, rosa en Chicle…) y sus ojos el papel; se desvanece hacia abajo. La burbuja se asienta al aparecer y no se mueve con Reducir movimiento.
+Desde el 9/12/2026 el onboarding lo guía Tenue, el fantasma del icono ([Tenue.tsx](../src/components/Tenue.tsx)). En cada paso comenta en una burbuja y debajo va la pregunta, que es el encabezado para lectores de pantalla. Cambia de expresión según el momento: ojos felices, mirada hacia arriba o un guiño. Tenue toma el acento de cada tema (marino en Niebla, terracota en Lino, lavanda en Medianoche, rosa en Chicle…) y sus ojos el papel; se desvanece hacia abajo. La burbuja se asienta al aparecer y no se mueve con Reducir movimiento.
 
 Primero va la persona y la app, y al final la ropa ([Onboarding.tsx](../src/components/Onboarding.tsx)):
 
 1. **Tu nombre.** Opcional; aparece en Hoy junto a la fecha.
 2. **Elige un tema.** Las mismas tarjetas de Ajustes. Al elegir uno, el resto del onboarding cambia en el acto.
-3. **¿Para qué te vistes casi siempre?** Una ocasión, en filas con un ejemplo cada una; es la de Hoy, así que cambia las ideas del día.
+3. **¿Qué haces en una semana normal?** La rutina, desde el 10/12/2026: ocho actividades en una cuadrícula de dos columnas, cada una con Tenue vestido para ella (sudadera para En casa, blazer para Trabajo…). Se eligen todas las que se quieran o ninguna; nada viene marcado. El botón dice «Así es mi semana» con alguna elegida y «Continuar» sin ninguna. La rutina no elige el plan de hoy ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)).
 4. **Tus colores.** El selector de Mi estilo, con cada color como una tarjeta grande de ese color.
 5. **¿Con qué ropa empezamos?** Dos tarjetas: con tu ropa o con el clóset de ejemplo. Al volver a personalizar, este paso termina con **¡Listo!** y no toca la ropa.
 
@@ -32,7 +32,7 @@ Los estilos (Así me visto y Quiero probar) ya no se preguntan aquí: viven en M
 
 En el primer arranque, antes del paso 1, la bienvenida muestra a Tenue grande y contento, «Qué bueno que llegaste.», una frase de qué hace, **Empezar** y que no hace falta cuenta. No se persiste: si la persona cierra la app a mitad del alta, vuelve al paso guardado sin repetirla. Editar preferencias no la muestra. En el pie, la acción principal es una píldora, **Lo hago después** queda al centro y **Atrás** es un botón redondo con flecha.
 
-El [guardarropa de Tenue](guardarropa-tenue.md) incluye 14 variantes de tela para 12 tipos en los seis temas. Tenue lleva camisa al elegir el tema y cambia de ropa en Más detalles según el tipo y, para playera y vestido, el primer color.
+El [guardarropa de Tenue](guardarropa-tenue.md) incluye 14 variantes de tela para 12 tipos en todos los temas. Tenue lleva camisa al elegir el tema y cambia de ropa en Más detalles según el tipo y, para playera y vestido, el primer color.
 
 ## Tono de la app
 
@@ -99,7 +99,7 @@ Al aparecer, cada sticker «se pega»: llega un poco más grande y girado, y se 
 | Con foto sin recortar | La foto en un marco claro cuadrado. |
 | Sin foto | El dibujo genérico sin carita, sobre su propio papel. Para lectores de pantalla sigue siendo «Ilustración genérica». |
 
-El papel del sticker es claro en todos los temas, como un sticker real sobre cualquier superficie; por eso el dibujo no se tiñe con el tema en Hoy. Lo único del tema que se escribe sobre ese papel es la marca de un sticker de palabra («✦» o «✓»): usa el rol `stickerMark`, que en los temas claros es su acento y en Medianoche conserva el de Lino, porque un acento pensado para fondo oscuro no se lee sobre papel claro. Un test comprueba ese contraste en los seis temas. En iOS cada sticker se rasteriza (`shouldRasterizeIOS`): se dibuja una vez con su borde y su sombra y se reutiliza al desplazarse, porque la sombra de una vista sin fondo es costosa de calcular en cada cuadro. Los colores de la prenda siguen aparte, en la etiqueta con su nombre.
+El papel del sticker es claro en todos los temas, como un sticker real sobre cualquier superficie; por eso el dibujo no se tiñe con el tema en Hoy. Lo único del tema que se escribe sobre ese papel es la marca de un sticker de palabra («✦» o «✓»): usa el rol `stickerMark`, que en los temas claros es su acento y en Medianoche conserva el de Lino, porque un acento pensado para fondo oscuro no se lee sobre papel claro. Un test comprueba ese contraste en los siete temas. En iOS cada sticker se rasteriza (`shouldRasterizeIOS`): se dibuja una vez con su borde y su sombra y se reutiliza al desplazarse, porque la sombra de una vista sin fondo es costosa de calcular en cada cuadro. Los colores de la prenda siguen aparte, en la etiqueta con su nombre.
 
 Los motivos van en una burbuja con la voz de Tenue, como en el onboarding: «Hoy vamos en plan urbano.» en lugar de «Estilo: urbano». El dominio devuelve cada motivo como código ([reasons.ts](../src/domain/reasons.ts)) y [describe.ts](../src/i18n/describe.ts) lo dice en el idioma activo sin añadir afirmaciones; un texto que no reconoce se muestra tal cual. Se dicen hasta dos. Las advertencias no cambian de voz ni se ocultan al desactivar los motivos.
 
@@ -131,7 +131,7 @@ Toda la ropa, de ejemplo o propia, se ve como un álbum de stickers de 3 columna
 
 El clóset de ejemplo usó hasta el 10/11/2026 un perchero con prendas colgadas de canto que giraban de frente al elegirlas. Se retiró a petición de la persona después de probarlo en su teléfono: la animación no convencía y era la única pantalla que no seguía la base de stickers. Con él se fueron el panel de la prenda elegida y su interruptor de disponibilidad en esa vista; la disponibilidad se cambia en el editor.
 
-El clóset vacío muestra, en una burbuja, lo que necesita un outfit y tres stickers de dibujo (arriba, abajo y calzado); debajo van **Agregar prenda** y **Ver el clóset de ejemplo**, que sigue siendo una elección explícita. La cuenta de prendas va sobre el título y **+ Agregar prenda** a su lado.
+El clóset vacío muestra, en una burbuja, lo que necesita un outfit y tres stickers de dibujo (arriba, abajo y calzado, este marcado como opcional); debajo van **Agregar prenda** y **Ver el clóset de ejemplo**, que sigue siendo una elección explícita. La cuenta de prendas va sobre el título y **+ Agregar prenda** a su lado.
 
 En desarrollo, abajo a la izquierda hay una etiqueta pequeña «Prueba: Actual» que abre el selector de clósets de prueba ([CONTRIBUTING](../CONTRIBUTING.md)). Una app publicada no la muestra.
 
@@ -155,7 +155,7 @@ En iPhone la hoja empieza bajo la barra de estado y su pie deja libre el indicad
 
 El compositor sigue eligiendo por categorías; no es un lienzo para arrastrar prendas. En **Así me visto** y en Cambiar mi estilo los estilos se eligen como en el onboarding: stickers de palabra, hasta tres, y un cuarto se rechaza diciendo por qué ([StylePicker.tsx](../src/components/style/StylePicker.tsx)). La colorimetría no cambia de contenido.
 
-**Clima y ocasión** pide solo lo que cambia una sugerencia, en el orden en que más se toca: primero la ocasión; después el clima, con dos pestañas. En **Manual** hay una tarjeta con la temperatura, que se sube o baja con dos botones y sigue cambiando si se mantienen pulsados, y el interruptor de lluvia. En **Automático** va la ciudad en una fila con **Cambiar**, que despliega la búsqueda y **Usar mi ubicación** con su aviso de privacidad, y una línea que dice qué clima manual se usa cuando no hay dato reciente, con **Cambiar** para ajustarlo. **Aplicar** va al pie. Ya no se preguntan la ciudad en modo manual ni la estación: ninguna sugerencia las usa, y sus valores guardados se conservan. La hoja tampoco nombra al proveedor del clima; su crédito, que la licencia de los datos exige, está una sola vez en Mi estilo → Almacenamiento.
+**¿Qué tienes planeado?** (antes Clima y ocasión) pide solo lo que cambia una sugerencia, en el orden en que más se toca: primero el plan de hoy, uno solo, con los de la rutina primero y **Ver todos los planes** para el resto; tocar el elegido lo quita y deja un día ordinario. Después el clima, con dos pestañas. La píldora de Hoy dice el nombre del plan («22° · En casa») o «Día a día» sin plan. El plan dura solo ese día local; al volver otro día, Hoy abre con un día ordinario, o con la única actividad de la rutina si no es Eventos. En **Manual** hay una tarjeta con la temperatura, que se sube o baja con dos botones y sigue cambiando si se mantienen pulsados, y el interruptor de lluvia. En **Automático** va la ciudad en una fila con **Cambiar**, que despliega la búsqueda y **Usar mi ubicación** con su aviso de privacidad, y una línea que dice qué clima manual se usa cuando no hay dato reciente, con **Cambiar** para ajustarlo. **Ver outfits** va al pie. Ya no se preguntan la ciudad en modo manual ni la estación: ninguna sugerencia las usa, y sus valores guardados se conservan. La hoja tampoco nombra al proveedor del clima; su crédito, que la licencia de los datos exige, está una sola vez en Mi estilo → Almacenamiento.
 
 ## Agregar prenda
 

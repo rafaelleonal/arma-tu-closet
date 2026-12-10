@@ -9,8 +9,8 @@ import type {
 
 /** The stylist sees at most this many garments; more would cost tokens without better looks. */
 export const STYLIST_MAX_GARMENTS = 80;
-/** Fewer garments cannot form even one base (top + bottom + shoes). */
-export const STYLIST_MIN_GARMENTS = 3;
+/** Fewer garments cannot form even one base (top + bottom; shoes are optional). */
+export const STYLIST_MIN_GARMENTS = 2;
 export const STYLIST_MAX_LOOKS = 3;
 export const STYLIST_MAX_KEY_GARMENTS = 8;
 export const STYLIST_MAX_MISSING = 3;
@@ -28,7 +28,7 @@ const TRIM_ORDER: Category[] = [
 export type StylistSelectionProblem =
   /** The fixed garment was deleted, is unavailable or has an excluded color. */
   | 'anchor-unavailable'
-  /** Fewer than three garments are available without an excluded color. */
+  /** Fewer than two garments are available without an excluded color. */
   | 'too-few-garments';
 
 export type StylistSelection =

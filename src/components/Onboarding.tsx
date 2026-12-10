@@ -9,14 +9,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LocalData, OnboardingStep } from '../storage/schema';
 import { MotionIn, useFeedback } from './Feedback';
 import { useUI } from './ui';
+import { useCopy } from '../i18n';
 import { ColorsStep, type ColorMode } from './onboarding/ColorsStep';
 import {
   LAST_STEP,
   StepFooter,
   StepHeader,
 } from './onboarding/OnboardingChrome';
+import { ActivityStep } from './onboarding/ActivityStep';
 import { NameStep } from './onboarding/NameStep';
-import { OccasionStep } from './onboarding/OccasionStep';
 import { StartStep } from './onboarding/StartStep';
 import { ThemeStep } from './onboarding/ThemeStep';
 import type { OnboardingEntry, PersonalizationPatch } from './onboarding/types';
@@ -47,6 +48,7 @@ export function Onboarding({
   onTryOn,
 }: OnboardingProps) {
   const { palette } = useUI();
+  const copy = useCopy().onboarding;
   const feedback = useFeedback();
   const edit = mode === 'edit';
   const savedStep = data.onboarding?.step ?? 0;
@@ -99,7 +101,7 @@ export function Onboarding({
           <MotionIn trigger={step}>
             {step === 0 ? <NameStep {...stepProps} /> : null}
             {step === 1 ? <ThemeStep {...stepProps} /> : null}
-            {step === 2 ? <OccasionStep {...stepProps} /> : null}
+            {step === 2 ? <ActivityStep {...stepProps} /> : null}
             {step === 3 ? (
               <ColorsStep
                 {...stepProps}
@@ -112,7 +114,17 @@ export function Onboarding({
             ) : null}
           </MotionIn>
         </ScrollView>
-        <StepFooter step={step} onGo={go} />
+        <StepFooter
+          step={step}
+          onGo={go}
+          nextLabel={
+            step === 2
+              ? data.lifestyle?.activities.length
+                ? copy.routineNext
+                : copy.routineContinue
+              : undefined
+          }
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

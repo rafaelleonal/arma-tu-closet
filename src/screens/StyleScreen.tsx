@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import type { Context, Outfit } from '../domain';
+import {
+  ACTIVITY_IDS,
+  toggleActivity,
+  type Context,
+  type Outfit,
+} from '../domain';
 import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
 import { useStylistAvailable } from '../hooks/useStylist';
+import { ActivityGrid } from '../components/activities/ActivityGrid';
 import { ColorPicker, type ColorMode } from '../components/ColorPicker';
 import { SavedShelf } from '../components/style/SavedShelf';
 import { SettingsButton } from '../components/style/SettingsButton';
@@ -120,6 +126,30 @@ export function StyleScreen({
         />
       ) : null}
       <SavedShelf outfits={data.savedOutfits} onOpen={onOpenOutfit} />
+      <Text style={[s.sectionTitle, { marginTop: 34, marginBottom: 6 }]}>
+        {t.style.routine}
+      </Text>
+      <Text style={{ color: palette.muted, fontSize: 14, marginBottom: 14 }}>
+        {t.style.routineHint}
+      </Text>
+      {/* Only the routine changes: today's plan, garments and history stay as they are. */}
+      <ActivityGrid
+        compact
+        mode="multiple"
+        options={ACTIVITY_IDS}
+        selected={data.lifestyle?.activities ?? []}
+        onToggle={(activity) =>
+          update((current) => ({
+            ...current,
+            lifestyle: {
+              activities: toggleActivity(
+                current.lifestyle?.activities ?? [],
+                activity,
+              ),
+            },
+          }))
+        }
+      />
       <Text style={[s.sectionTitle, { marginTop: 34, marginBottom: 14 }]}>
         {t.style.colors}
       </Text>

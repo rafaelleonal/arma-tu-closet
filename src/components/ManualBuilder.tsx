@@ -9,13 +9,14 @@ import { Button, Chip, useUI } from './ui';
 
 type Shape = 'separates' | 'one-piece';
 
+// Shoes are optional since 10/12/2026: the base is the clothes on the body.
 const REQUIRED: Record<Shape, Category[]> = {
-  separates: ['top', 'bottom', 'shoes'],
-  'one-piece': ['one-piece', 'shoes'],
+  separates: ['top', 'bottom'],
+  'one-piece': ['one-piece'],
 };
-const OPTIONAL: Category[] = ['layer', 'accessory'];
+const OPTIONAL: Category[] = ['shoes', 'layer', 'accessory'];
 
-/** "Parte de abajo y calzado": the categories still missing, as one phrase. */
+/** "Parte de arriba y parte de abajo": the categories still missing, as one phrase. */
 function missingPhrase(t: Copy, categories: Category[]) {
   return t.list(
     categories.map((category) => t.categories[category].toLowerCase()),

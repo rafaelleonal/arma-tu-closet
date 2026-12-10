@@ -9,8 +9,8 @@ const ThemeContext = createContext<{
   themeId: ThemeId;
   isDark: boolean;
 }>({
-  palette: getTheme('linen'),
-  themeId: 'linen',
+  palette: getTheme('mist'),
+  themeId: 'mist',
   isDark: false,
 });
 

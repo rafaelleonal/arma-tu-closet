@@ -49,8 +49,8 @@ El formato del código lo define Prettier ([.prettierrc.json](.prettierrc.json))
 Usa un clóset de QA y fotos sintéticas. En web, un origen separado permite conservar el clóset habitual; documenta qué host y puerto usaste. No borres datos de la persona para preparar un caso.
 
 1. Completar onboarding sin nombre ni colores; probar la elección de demo y la de clóset propio vacío por separado.
-2. Agregar arriba + abajo + calzado, o prenda completa + calzado. Confirmar que el clóset persiste después de cerrar y volver a abrir.
-3. Cambiar temperatura, lluvia y ocasión; verificar que las sugerencias y advertencias corresponden a las prendas declaradas.
+2. Agregar arriba + abajo, o prenda completa; el calzado es opcional. Confirmar que el clóset persiste después de cerrar y volver a abrir.
+3. Cambiar temperatura, lluvia y el plan del día (y comprobar que otro día vuelve a un día ordinario); verificar que las sugerencias y advertencias corresponden a las prendas declaradas.
 4. Excluir un color y desactivar una prenda; comprobar que las nuevas sugerencias y los intercambios respetan ambos límites.
 5. Cambiar una pieza, guardar y registrar uso. Guardar no aumenta usos; repetir el registro del mismo conjunto el mismo día no lo duplica en la UI.
 6. Revisar el comportamiento con un clóset insuficiente y con un guardado cuya prenda dejó de estar disponible.

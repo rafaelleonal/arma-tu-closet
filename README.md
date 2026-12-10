@@ -11,9 +11,9 @@ App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto indi
 - Ver una bienvenida con Tenue, el fantasma que guía la app, y responder un onboarding de cinco pasos: tu nombre, el tema, para qué te vistes, tus colores y con qué ropa empezar. Todos son opcionales.
 - Usar la app en español o en inglés: sigue el idioma del teléfono, o elige uno en **Ajustes → Idioma** ([ADR-012](docs/adr/0012-idiomas-con-catalogos-tipados.md)).
 - Activar o desactivar la vibración en móvil; las transiciones respetan Reducir movimiento.
-- Personalizar la apariencia con los temas Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
+- Personalizar la apariencia con los temas Niebla (por defecto), Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
 - Agregar prendas con lo esencial (categoría y colores; foto y nombre opcionales) y ajustar en **Más detalles** tipo, estampado y corte (opcionales; el tipo depende de la categoría), ocasiones, abrigo, lluvia y estilos. Editar también la disponibilidad, o eliminar una prenda: se van con ella los outfits guardados que la usan, y lo avisa antes.
-- Obtener hasta tres sugerencias con clima automático de Open-Meteo o clima manual, y la ocasión elegida; cambiar una prenda o pedir otra combinación.
+- Obtener hasta tres sugerencias con clima automático de Open-Meteo o clima manual, y el plan del día (En casa, Ejercicio, Salidas…), que dura solo ese día; cambiar una prenda o pedir otra combinación.
 - Armar conjuntos por categorías, guardarlos y registrar cuándo los usaste. Guardar y usar son acciones distintas.
 - Ver tu ropa en **Mi clóset** como álbum de stickers, igual para el clóset de ejemplo y para la ropa propia.
 - En iOS 17+ con la build de desarrollo, **Quitar fondo** recorta la foto de una prenda en el teléfono y conserva la original ([ADR-006](docs/adr/0006-recorte-de-fondo-en-dispositivo.md)).
@@ -52,7 +52,7 @@ Opciones de desarrollo:
 
 Usa la URL que indique Expo. En navegador, `localhost` y `127.0.0.1` tienen almacenamientos independientes: cambiar de origen puede mostrar un clóset distinto. Para el iPhone, el proyecto abre directamente en Expo Go de App Store; sigue la [guía de prueba](docs/prueba-iphone.md). La copia temporal SDK 54 que se usó antes queda como histórica.
 
-Para probar el flujo: completa el onboarding, elige **Con el clóset de ejemplo** o **Con mi ropa**, revisa **Hoy** y cambia una prenda. Con ropa propia necesitas arriba + abajo + calzado, o una prenda completa + calzado. Las preferencias se editan cada una en su sitio dentro de **Mi estilo**; **Ajustes → Volver a personalizar** repite los cuatro pasos.
+Para probar el flujo: completa el onboarding, elige **Con el clóset de ejemplo** o **Con mi ropa**, revisa **Hoy** y cambia una prenda. Con ropa propia basta arriba + abajo, o una prenda completa; el calzado es opcional y, si lo hay, se incluye. Las preferencias se editan cada una en su sitio dentro de **Mi estilo**; **Ajustes → Volver a personalizar** repite los cuatro pasos.
 
 ## Clima y análisis de fotos
 

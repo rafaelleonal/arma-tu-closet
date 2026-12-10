@@ -27,7 +27,7 @@ La disponibilidad y los colores excluidos son restricciones. Clima, ocasión y r
 
 `src/account` es la cuenta opcional: solo existe si la build tiene backend, solo la pide el probador para enviar fotos y su sesión vive en el llavero, nunca en el documento local. Inicia con Apple y Supabase emite la sesión que verifica el API ([probador con cuenta](integraciones.md#probador-con-cuenta)).
 
-El esquema v3 agrega `weather` con migración desde v1/v2 en la misma clave; conserva el inventario, fotos, guardados y preferencias.
+El esquema v3 agrega `weather` con migración desde v1/v2 en la misma clave; conserva el inventario, fotos, guardados y preferencias. Desde el 10/12/2026 acepta dos campos opcionales: `lifestyle` (la rutina) y `plan` (el plan de un día local). Al leer un documento sin rutina se deriva de su ocasión ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)).
 
 ## Personalización local
 

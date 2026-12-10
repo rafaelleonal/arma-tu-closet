@@ -22,7 +22,7 @@ Personas que tienen ropa suficiente para su día a día, repiten combinaciones p
 4. Indicar frío, templado o calor; ver hasta tres combinaciones construidas con piezas disponibles. Si solo existe una válida, mostrar una.
 5. Cambiar una prenda o fijar la que ya decidió usar. Puede guardar el conjunto o tocar «Lo usé».
 
-Un conjunto base puede ser parte superior + parte inferior + calzado, o prenda completa + calzado. Las capas y accesorios son opcionales. No imponer pantalones ni una plantilla de vestido según el perfil de la persona.
+Un conjunto base puede ser parte superior + parte inferior, o prenda completa. Calzado, capas y accesorios son opcionales ([ADR-015](adr/0015-calzado-opcional.md)). No imponer pantalones ni una plantilla de vestido según el perfil de la persona.
 
 Si no hay una combinación posible, explicar el motivo y permitir completar el clóset. La entrega incluye armado manual por categorías e intercambio de piezas. Un lienzo libre para organizar prendas sigue como posibilidad futura. Nunca inventar una prenda, presentar una compra como si fuera propia ni completar el conjunto con una imagen de catálogo sin avisar.
 

@@ -25,7 +25,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <I18nProvider language={data?.appearance.language}>
-        <ThemeProvider themeId={data?.appearance.themeId ?? 'linen'}>
+        <ThemeProvider themeId={data?.appearance.themeId ?? 'mist'}>
           <FeedbackProvider enabled={data?.appearance.hapticsEnabled !== false}>
             <Main local={local} />
           </FeedbackProvider>

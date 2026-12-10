@@ -18,6 +18,8 @@ Estos ADRs documentan las decisiones estructurales ya implementadas en el protot
 | [012](0012-idiomas-con-catalogos-tipados.md) | Español e inglés con catálogos tipados; el dominio y los adaptadores devuelven códigos | Aceptada para el prototipo local |
 | [013](0013-estilista-con-ia.md) | Estilista con IA: compone looks con índices de la ropa propia que el cliente valida | Aceptada para evaluación en desarrollo |
 | [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío | Aceptada el 6/12/2026; sin ruta verificada todavía, el flujo solo simula y no envía nada |
+| [016](0016-rutina-y-plan-del-dia.md) | Rutina habitual y plan del día separados de la ocasión; el plan solo vale en su fecha local | Aceptada el 10/12/2026 |
+| [015](0015-calzado-opcional.md) | El calzado es opcional en la base de un outfit; si hay, se incluye | Aceptada el 10/12/2026; ajusta la base de ADR-003 |
 
 ## Cuándo crear un ADR
 

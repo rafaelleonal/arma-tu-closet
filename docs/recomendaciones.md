@@ -1,12 +1,12 @@
 # Recomendaciones locales del prototipo
 
-El motor es una función local determinista. No llama a una IA, no analiza fotografías y no consulta el clima. La ocasión es manual; la UI suministra temperatura y lluvia manuales o derivadas de Open-Meteo. Los nombres, colores, abrigo y etiquetas de las prendas son datos declarados por la persona. El análisis opcional de fotos propone nombre, categoría y colores; solo los atributos confirmados llegan al inventario.
+El motor es una función local determinista. No llama a una IA, no analiza fotografías y no consulta el clima. La ocasión sale del plan de hoy (`resolvePlan` en [`activities.ts`](../src/domain/activities.ts)): cada actividad tiene una ocasión fija, y sin plan vigente se usa un día ordinario ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)); la UI suministra temperatura y lluvia manuales o derivadas de Open-Meteo. Los nombres, colores, abrigo y etiquetas de las prendas son datos declarados por la persona. El análisis opcional de fotos propone nombre, categoría y colores; solo los atributos confirmados llegan al inventario.
 
 ## Reglas y preferencias
 
 Las prendas deben existir en el guardarropa actual y estar disponibles. Un color excluido impide usar toda la prenda, incluso si tiene otros colores o el mismo color también aparece entre los preferidos. Se ignoran mayúsculas, espacios al inicio/final y acentos al comparar colores. Estos son límites obligatorios.
 
-Cada combinación usa parte de arriba + parte de abajo, o una prenda completa, y siempre incluye calzado. Puede llevar una capa exterior y un accesorio. No se infiere género ni se obliga a usar prendas por identidad. Una prenda completa ocupa la base entera; no se mezcla con partes de arriba o de abajo.
+Cada combinación usa parte de arriba + parte de abajo, o una prenda completa. El calzado es opcional desde el 10/12/2026 ([ADR-015](adr/0015-calzado-opcional.md)): si hay calzado disponible, cada propuesta lo incluye; si no, la base va sola. Puede llevar una capa exterior y un accesorio. No se infiere género ni se obliga a usar prendas por identidad. Una prenda completa ocupa la base entera; no se mezcla con partes de arriba o de abajo.
 
 Ocasión, abrigo, lluvia, colores preferidos, estilos elegidos y rotación son preferencias flexibles. El motor favorece las etiquetas correspondientes, el abrigo aproximado, calzado/capa marcados para lluvia y las prendas sin uso reciente. Si hay pocas opciones puede repetir prendas o proponer protección incompleta, con advertencias visibles. Un guardarropa negro funciona: no se exige variedad de colores. La comodidad térmica y la etiqueta de lluvia son aproximaciones, no garantías sobre materiales o seguridad.
 

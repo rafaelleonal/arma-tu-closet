@@ -31,6 +31,7 @@ import { QaClosetToggle, useQaCloset } from '../components/QaClosetToggle';
 import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import { createOutfitActions } from './actions';
+import { withContext, withPlan } from './contextActions';
 import { ClosetSheets, type Editor } from './ClosetSheets';
 import { ClosetScreen } from './ClosetScreen';
 import { StyleScreen } from './StyleScreen';
@@ -46,28 +47,6 @@ export interface HomeShellProps {
   tab: Tab;
   onTab: (tab: Tab) => void;
   onPersonalize: () => void;
-}
-
-/** Applies an edited context, keeping a newer forecast fetched for the same city while the editor was open. */
-function withContext(
-  current: LocalData,
-  context: LocalData['context'],
-  settings: LocalData['weather'],
-): LocalData {
-  const latest = current.weather.snapshot;
-  const snapshot =
-    settings.location?.id === current.weather.location?.id &&
-    latest &&
-    (!settings.snapshot ||
-      Date.parse(latest.fetchedAt) > Date.parse(settings.snapshot.fetchedAt))
-      ? latest
-      : settings.snapshot;
-  return {
-    ...current,
-    context,
-    weather: { ...settings, snapshot },
-    dislikedOutfitIds: [],
-  };
 }
 
 /** The three tabs plus the sheets and editors they open. */
@@ -201,9 +180,17 @@ export function HomeShell(props: HomeShellProps) {
         <ContextEditor
           value={data.context}
           weather={data.weather}
+          routine={data.lifestyle?.activities}
+          plan={recs.plan}
           onClose={() => setContextOpen(false)}
-          onSave={(value, settings) => {
-            update((current) => withContext(current, value, settings));
+          onSave={(value, settings, activity) => {
+            update((current) =>
+              withPlan(
+                withContext(current, value, settings),
+                activity,
+                recs.today,
+              ),
+            );
             setContextOpen(false);
           }}
         />

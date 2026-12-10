@@ -130,7 +130,7 @@ test('a fixed garment that is gone, unavailable or excluded stops the request be
     });
   }
   assert.deepEqual(
-    buildStylistRequest(closet.slice(0, 2), context, {
+    buildStylistRequest(closet.slice(0, 1), context, {
       look: 'rockstar',
       language: 'es',
     }),
@@ -166,7 +166,7 @@ test('trimming to 80 keeps the fixed garment, shoes and a full base, determinist
   );
 });
 
-test('resolution drops looks with unknown indices, no shoes, two tops or without the fixed garment', () => {
+test('resolution drops looks with unknown indices, two tops or without the fixed garment; shoes are optional', () => {
   const { garments, input } = ready(closet);
   const at = (id: string) => garments.findIndex((garment) => garment.id === id);
   const [top1, top2, bottom, shoes, layer, dress] = [
@@ -193,6 +193,7 @@ test('resolution drops looks with unknown indices, no shoes, two tops or without
     free.looks.map((look) => look.outfit.items.map((garment) => garment.id)),
     [
       ['top-1', 'bottom-1', 'shoes-1', 'layer-1'],
+      ['top-1', 'bottom-1'],
       ['dress-1', 'shoes-1'],
     ],
   );
@@ -203,7 +204,7 @@ test('resolution drops looks with unknown indices, no shoes, two tops or without
   const anchored = resolveStylistProposal(proposal, garments, context, dress);
   assert.deepEqual(
     anchored.looks.map((look) => look.outfit.id),
-    [free.looks[1].outfit.id],
+    [free.looks[2].outfit.id],
   );
   assert.equal(input.anchor, undefined);
 });

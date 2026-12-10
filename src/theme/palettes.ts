@@ -1,5 +1,5 @@
 export type ThemeId =
-  'linen' | 'paper' | 'midnight' | 'sage' | 'bubblegum' | 'mauve';
+  'mist' | 'linen' | 'paper' | 'midnight' | 'sage' | 'bubblegum' | 'mauve';
 export interface Palette {
   paper: string;
   ink: string;
@@ -27,6 +27,7 @@ export const STICKER_INK = '#242923';
 
 /** In the order Ajustes shows them; the interface names each one. */
 export const THEME_OPTIONS: { id: ThemeId }[] = [
+  { id: 'mist' },
   { id: 'linen' },
   { id: 'paper' },
   { id: 'midnight' },
@@ -36,6 +37,25 @@ export const THEME_OPTIONS: { id: ThemeId }[] = [
 ];
 
 const themes: Record<ThemeId, Palette> = {
+  // The icon's own colors: Tenue in navy on the bone paper of the splash screen.
+  mist: {
+    paper: '#F4F2ED',
+    ink: '#1A2033',
+    muted: '#5D6375',
+    line: '#DAD8D2',
+    rust: '#1D2D55',
+    green: '#4A5B80',
+    white: '#FFFFFF',
+    wash: '#E9E8E3',
+    sand: '#E6E3DB',
+    onInk: '#FFFFFF',
+    art: '#EAE9E4',
+    overlay: '#1A203388',
+    floating: '#FFFFFFE6',
+    errorBg: '#F4E0D7',
+    swatchBorder: '#1A203326',
+    stickerMark: '#1D2D55',
+  },
   linen: {
     paper: '#F6F3EC',
     ink: '#242923',

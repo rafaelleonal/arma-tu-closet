@@ -6,3 +6,4 @@ export * from './colorimetry';
 export * from './reasons';
 export * from './stylist';
 export * from './tryOn';
+export * from './activities';

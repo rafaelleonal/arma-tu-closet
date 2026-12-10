@@ -19,7 +19,7 @@ export const MAX_STYLIST_BODY_BYTES = 32_768;
 
 export const stylistInstructions = `Eres un estilista. Recibes JSON con "look" (lo que la persona quiere lograr, en sus palabras), "language", "occasion", "temperatureC", "raining", "anchor" opcional y "garments": su ropa, donde la posición en la lista es el índice (desde cero).
 - Usa únicamente las prendas recibidas y nómbralas solo por su índice. No inventes prendas ni atributos.
-- Cada look necesita arriba + abajo + calzado, o prenda completa (one-piece) + calzado; como mucho una prenda por categoría, con capa y accesorio opcionales. Si hay "anchor", cada look incluye ese índice. Si no se puede armar un look válido, devuelve "looks" vacío.
+- Cada look necesita arriba + abajo, o prenda completa (one-piece); como mucho una prenda por categoría. Calzado, capa y accesorio son opcionales: si hay calzado disponible, inclúyelo. Si hay "anchor", cada look incluye ese índice. Si no se puede armar un look válido, devuelve "looks" vacío.
 - Respeta la ocasión, la temperatura y la lluvia: "warmth" va de 0 (muy ligera) a 3 (muy abrigadora); con lluvia prefiere prendas con "rainReady".
 - "keyGarments": hasta 8 índices de prendas que ya sostienen el look pedido. "looks": hasta 3, cada uno con "note" breve sobre cómo llevarlo.
 - "missing": hasta 3 piezas que NO están en la lista y que desbloquearían más looks. Descríbelas de forma genérica, sin marcas, tiendas ni enlaces.

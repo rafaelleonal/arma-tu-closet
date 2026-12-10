@@ -665,3 +665,23 @@ Tenue se viste con 14 capas transparentes para 12 tipos de prenda; el [guardarro
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (165 pruebas). Navegador, Expo web en 8093 a 390 px, con almacenamiento nuevo: en el paso de tema Tenue lleva la camisa de popelina; en **Agregar prenda → Sin foto → Más detalles**, al elegir Playera aparece Tenue con la playera blanca junto a los tipos. No se guardó ninguna prenda.
 
 Sin verificar: las capas en el simulador o en un iPhone; las variantes por color (playera negra, vestido de mezclilla) dentro de la app; Android; lector de pantalla.
+
+## 10/12/2026 — Niebla por defecto, último paso destacado y calzado opcional
+
+Tras probar la build 1.0.0 (6) en TestFlight, el titular pidió un tema por defecto con Tenue en azul, una línea juguetona en la bienvenida, destacar **Con mi ropa** y que el calzado sea opcional. Se añadió el tema Niebla (el marino `#1D2D55` del icono sobre el hueso `#F4F2ED` del arranque), primero en la lista y por defecto en documentos nuevos; quien ya eligió tema lo conserva. La bienvenida suma «(Y pronto, mucho más. Palabra de fantasma.)». En el último paso, **Con mi ropa** lleva la insignia «Recomendado», a Tenue con camisa, un borde que cambia de color y «Que empiece la magia →»; el clóset de ejemplo queda como opción más discreta. El borde animado ahora pasa por el gris claro del tema para notarse también en Niebla. El calzado es opcional en el recomendador, el estilista y el compositor manual ([ADR-015](adr/0015-calzado-opcional.md)).
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (167 pruebas; nuevas: una base sin calzado sale sola y con calzado en el clóset siempre lo lleva; sin calzado no se avisa de lluvia en el calzado; Niebla cumple 4.5:1 en sus superficies).
+
+Navegador, Expo web en 8093 a 390 px, con un almacenamiento nuevo de QA: la bienvenida y el paso de tema abren en Niebla con Tenue marino; el último paso muestra la tarjeta destacada y su borde pasa de marino a pizarra y a gris; Mi clóset vacío dice «0 de 2» con el calzado como opcional; con solo una parte de arriba y una de abajo sin foto, Hoy propone el outfit sin calzado.
+
+Sin verificar: en iPhone; el borde con Reducir movimiento; Android; lector de pantalla. Queda pendiente la pregunta de estilo de vida (varias ocasiones), que el titular quiere explorar antes de cambiar lo que se guarda.
+
+## 10/12/2026 — Rutina en el onboarding y plan del día en Hoy
+
+Implementación de la especificación del titular ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)). El paso 3 del onboarding pide la rutina con ocho actividades en una cuadrícula, cada una con Tenue vestido; Hoy cambia el plan desde su píldora, con la rutina primero y **Ver todos los planes**; Mi estilo suma **Mi rutina**. El plan solo vale en su fecha local, y [`useLocalDay`](../src/hooks/useLocalDay.ts) relee la fecha al volver al primer plano y a medianoche.
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (182 pruebas). [`tests/lifestyle.test.ts`](../tests/lifestyle.test.ts) cubre el mapeo a ocasiones, el orden y los duplicados de la rutina, fechas locales e imposibles, el plan del mismo día, el regreso días después (la boda del sábado no sigue el miércoles), la única actividad habitual (salvo Eventos), la migración desde cada ocasión, un clóset vacío, la ida y vuelta del documento, datos inválidos como error recuperable, que elegir un plan no toca rutina, prendas ni historial, y que los límites del recomendador se mantienen.
+
+Navegador, Expo web en 8093 con un almacenamiento nuevo de QA, a 390 px en Niebla y español: el paso 3 sin selección ofrece **Continuar**; al marcar En casa, Ejercicio, Pendientes y Salidas cambia a **Así es mi semana** y se guarda la rutina. Con el clóset de ejemplo, Hoy abre en «Día a día»; la hoja muestra los cuatro planes y, al expandir, los ocho; elegir Eventos cambia la píldora y el outfit (vestido), guarda el plan con la fecha de hoy, deja la rutina igual y no registra uso. Al recargar sigue Eventos; con la fecha del plan movida al sábado anterior, Hoy vuelve a «Día a día» sin preguntar. Mi rutina muestra la misma selección. A 320 px en Medianoche e inglés, la hoja y el estado seleccionado se leen bien; cerrar sin guardar no cambia el plan.
+
+Sin verificar: el cambio de día con la app abierta a medianoche y al volver de segundo plano (solo hay pruebas de las funciones puras); el simulador o un iPhone; VoiceOver y texto grande; Android. La burbuja de Hoy («Vamos bien para…») sigue nombrando la ocasión, no el plan.

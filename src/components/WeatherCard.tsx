@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Context } from '../domain';
+import type { Context, ResolvedPlan } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import { useUI } from './ui';
@@ -8,22 +8,29 @@ import { useCopy } from '../i18n';
 
 type Weather = ReturnType<typeof useWeather>;
 
-/** Today's weather and occasion in one line. Manual weather is always labeled as manual. */
+/**
+ * Today's weather and plan in one line: the plan's own name, even when two plans share an
+ * occasion. Manual weather is always labeled as manual.
+ */
 export function WeatherPill({
   data,
   context,
+  plan,
   weather,
   onEdit,
 }: {
   data: LocalData;
   context: Context;
+  plan: ResolvedPlan;
   weather: Weather;
   onEdit: () => void;
 }) {
   const { palette } = useUI();
   const t = useCopy();
   const automatic = weather.effective?.source === 'automatic';
-  const occasion = t.occasions[data.context.occasion];
+  const occasion = plan.activity
+    ? t.activities[plan.activity].label
+    : t.plans.everyday;
   const degrees = Math.round(
     automatic ? data.weather.snapshot!.temperatureC : context.temperatureC,
   );

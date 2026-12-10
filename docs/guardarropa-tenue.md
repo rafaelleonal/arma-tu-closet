@@ -4,7 +4,7 @@
 
 ![Catorce variantes de Tenue a 88 puntos en los seis temas](tenue-coleccion.png)
 
-[Tenue](../src/components/Tenue.tsx) dibuja el cuerpo, el degradado y los ojos. [TenueWardrobe](../src/components/TenueWardrobe.tsx) coloca encima una de las [capas transparentes](../assets/garments/tenue-vestido/PROMPTS.md). La ropa mantiene su textura en los seis temas.
+[Tenue](../src/components/Tenue.tsx) dibuja el cuerpo, el degradado y los ojos. [TenueWardrobe](../src/components/TenueWardrobe.tsx) coloca encima una de las [capas transparentes](../assets/garments/tenue-vestido/PROMPTS.md). La ropa mantiene su textura en todos los temas.
 
 En el paso de tema del onboarding aparece la camisa de popelina. En **Agregar o editar prenda → Más detalles → Tipo** y al revisar una propuesta de foto se muestra a Tenue en las categorías con ilustraciones. La captura rápida solo pide categoría y colores y conserva sus dibujos.
 
@@ -24,10 +24,11 @@ Referencias anteriores: [lámina conceptual](tenue-temas.png) y [primera etapa v
 
 ## Qué cambia al elegir un tema
 
-El cuerpo toma `rust` y los ojos toman `paper` de las [paletas](../src/theme/palettes.ts). El azul marino del icono se conserva en la marca. Los valores de la tabla corresponden al código y la lámina los aproxima.
+El cuerpo toma `rust` y los ojos toman `paper` de las [paletas](../src/theme/palettes.ts). El azul marino del icono es el cuerpo de Tenue en Niebla, el tema por defecto desde el 10/12/2026; la lámina de la colección es anterior y no lo incluye. Los valores de la tabla corresponden al código y la lámina los aproxima.
 
 | Tema | Cuerpo | Ojos y fondo |
 | --- | --- | --- |
+| Niebla | #1D2D55 | #F4F2ED |
 | Lino | #95462F | #F6F3EC |
 | Papel | #373B44 | #FAFAFA |
 | Medianoche | #CFBDF7 | #101113 |

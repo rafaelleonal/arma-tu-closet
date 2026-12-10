@@ -1,7 +1,7 @@
 # ADR-003 — Recomendador local determinista
 
 - Fecha: 2026-10-23
-- Estado: aceptada para el prototipo
+- Estado: aceptada para el prototipo. La base sin calzado obligatorio la ajusta [ADR-015](0015-calzado-opcional.md) desde el 10/12/2026.
 - Alcance: generación, intercambio y registro de uso de conjuntos
 
 ## Contexto

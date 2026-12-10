@@ -68,6 +68,7 @@ export function TodayScreen(props: TodayScreenProps) {
         <WeatherPill
           data={data}
           context={recs.context}
+          plan={recs.plan}
           weather={weather}
           onEdit={onEditContext}
         />

@@ -69,6 +69,17 @@ export function Welcome({
               >
                 {t.onboarding.welcome}
               </Text>
+              <Text
+                style={{
+                  color: palette.rust,
+                  fontSize: 15,
+                  fontWeight: '600',
+                  marginTop: 10,
+                  textAlign: 'center',
+                }}
+              >
+                {t.onboarding.welcomeSoon}
+              </Text>
             </View>
           </MotionIn>
         </View>

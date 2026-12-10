@@ -413,7 +413,7 @@ test('fresh factories return independent empty user data and valid defaults', ()
   a.appearance.themeId = 'sage';
   a.items.push(seedWardrobe[0]);
   assert.deepEqual(b.profile, { name: '', styleIds: [] });
-  assert.equal(b.appearance.themeId, 'linen');
+  assert.equal(b.appearance.themeId, 'mist');
   assert.deepEqual(b.items, []);
   assert.deepEqual(b.onboarding, { step: 0 });
   assert.equal(b.onboarded, false);

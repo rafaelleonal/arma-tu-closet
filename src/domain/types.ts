@@ -149,7 +149,7 @@ export type RecommendationProblem =
   | { kind: 'pinned-unavailable' }
   | { kind: 'pinned-excluded' }
   | { kind: 'pinned-missing'; missing: MissingPiece[] }
-  /** `onePieceWouldDo` is false only when shoes are what is missing. */
+  /** `onePieceWouldDo`: a one-piece would also complete the base. Always true since shoes became optional. */
   | { kind: 'missing'; missing: MissingPiece[]; onePieceWouldDo: boolean };
 
 export interface RecommendationResult {
