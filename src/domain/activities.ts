@@ -45,14 +45,14 @@ export function occasionForActivity(activity: ActivityId): Occasion {
 }
 
 /** What Tenue wears on each activity card. It shows the activity, not who does it. */
-export const ACTIVITY_LOOK: Record<ActivityId, GarmentKind> = {
+export const ACTIVITY_LOOK: Record<ActivityId, GarmentKind | undefined> = {
   home: 'hoodie',
   work: 'blazer',
   study: 'sweater',
-  exercise: 'tank',
+  exercise: undefined,
   errands: 'tee',
-  leisure: 'jacket',
-  social: 'shirt',
+  leisure: undefined,
+  social: 'blouse',
   events: 'dress',
 };
 

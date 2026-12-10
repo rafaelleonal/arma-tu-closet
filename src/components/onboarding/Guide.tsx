@@ -14,12 +14,14 @@ export function TenueSays({
   mood = 'neutral',
   say,
   size = 84,
+  scene,
   kind,
 }: {
   kind?: React.ComponentProps<typeof Tenue>['kind'];
   mood?: TenueMood;
   say: string;
   size?: number;
+  scene?: React.ComponentProps<typeof Tenue>['scene'];
 }) {
   const { reduceMotion } = useFeedback();
   const [progress] = useState(() => new Animated.Value(1));
@@ -43,7 +45,7 @@ export function TenueSays({
       <Dots />
       {/* Its own layer, so the dotted band stays behind it on web too. */}
       <View>
-        <Tenue kind={kind} mood={mood} size={size} />
+        <Tenue scene={scene} kind={kind} mood={mood} size={size} />
       </View>
       <Animated.View
         style={{

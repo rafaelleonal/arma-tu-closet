@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Context, ResolvedPlan } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
+import { Tenue } from './Tenue';
 import { useUI } from './ui';
 import { useCopy } from '../i18n';
 
@@ -28,12 +29,14 @@ export function WeatherPill({
   const { palette } = useUI();
   const t = useCopy();
   const automatic = weather.effective?.source === 'automatic';
+  const clear = automatic && data.weather.snapshot?.weatherCode === 0;
   const occasion = plan.activity
     ? t.activities[plan.activity].label
     : t.plans.everyday;
   const degrees = Math.round(
     automatic ? data.weather.snapshot!.temperatureC : context.temperatureC,
   );
+  const umbrella = context.raining && degrees >= 20;
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,10 +48,14 @@ export function WeatherPill({
         pressed && { opacity: 0.72 },
       ]}
     >
-      <Text style={{ fontSize: 17, color: palette.rust }}>
-        {context.raining ? '☂' : '☼'}
-      </Text>
-      <Text style={{ fontSize: 13, color: palette.ink }}>
+      {context.raining || clear ? (
+        <Tenue
+          kind={umbrella ? 'jacket' : undefined}
+          scene={umbrella ? 'umbrella' : context.raining ? 'rain' : 'sun'}
+          size={34}
+        />
+      ) : null}
+      <Text style={{ flexShrink: 1, fontSize: 13, color: palette.ink }}>
         {degrees}°{automatic ? '' : ` ${t.weather.manualShort}`} · {occasion}
       </Text>
       <Text style={{ fontSize: 11, color: palette.muted }}>▾</Text>

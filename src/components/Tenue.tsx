@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import type { GarmentKind } from '../domain';
 import { TenueWardrobe } from './TenueWardrobe';
+import { SceneLayers, type Scene } from './TenueScene';
 import Svg, {
   Defs,
   Ellipse,
@@ -64,7 +65,8 @@ function Eyes({ mood, color }: { mood: TenueMood; color: string }) {
 export function Tenue({
   kind,
   garmentColor,
-  wardrobe = kind !== undefined,
+  scene = kind === 'sunglasses' ? 'sun' : undefined,
+  wardrobe = kind !== undefined || scene !== undefined,
   size = 44,
   mood = 'neutral',
 }: {
@@ -72,6 +74,7 @@ export function Tenue({
   garmentColor?: string;
   /** Reserve a stable frame while selecting or clearing a garment. */
   wardrobe?: boolean;
+  scene?: Scene;
   size?: number;
   mood?: TenueMood;
 }) {
@@ -101,9 +104,11 @@ export function Tenue({
           <Stop offset={1} stopColor={palette.rust} stopOpacity={0} />
         </LinearGradient>
       </Defs>
-      <Path d={`M282 ${bottom}${ARCH}V${bottom}Z`} fill={`url(#${fade})`} />
-      <Eyes mood={mood} color={palette.paper} />
-      {kind && <TenueWardrobe color={garmentColor} kind={kind} />}
+      <SceneLayers scene={scene}>
+        <Path d={`M282 ${bottom}${ARCH}V${bottom}Z`} fill={`url(#${fade})`} />
+        <Eyes mood={mood} color={palette.paper} />
+        {kind && <TenueWardrobe color={garmentColor} kind={kind} />}
+      </SceneLayers>
     </Svg>
   );
 }

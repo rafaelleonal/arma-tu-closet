@@ -4,7 +4,7 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { TryOnPhotoProblem } from '../../hooks/useTryOn';
 import { useCopy, type Copy } from '../../i18n';
 import { Bubble } from '../Bubble';
-import { CrewSticker } from '../onboarding/CrewSticker';
+import { Tenue } from '../Tenue';
 import { Button, useUI } from '../ui';
 import { Mirror, QuietLink, TrayTitle } from './Mirror';
 
@@ -39,11 +39,7 @@ function Viewfinder({ top }: { top: number }) {
         </Text>
       </View>
       <View style={styles.say}>
-        <CrewSticker
-          kind="jacket"
-          size={84}
-          style={{ transform: [{ rotate: '-5deg' }] }}
-        />
+        <Tenue scene="mirror" kind="jacket" mood="look" size={84} />
         <View style={{ flex: 1 }}>
           <Bubble tail="left">{t.tryOn.photoSay}</Bubble>
         </View>

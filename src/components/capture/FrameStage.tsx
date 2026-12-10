@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Linking,
+  ScrollView,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,9 +12,11 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import { useCopy } from '../../i18n';
 import { STICKER_INK, STICKER_PAPER } from '../../theme/palettes';
+import { Tenue } from '../Tenue';
 import { Dots } from '../Dots';
 import { launchPicker } from '../item-editor/localPhoto';
 import { Button, useUI } from '../ui';
+import { RoundClose } from './RoundClose';
 import type { Shot } from './shot';
 
 /** Same compression as a photo chosen from the gallery. */
@@ -171,7 +174,11 @@ function NoCamera({
     >
       <Dots />
       <RoundClose onPress={onClose} />
-      <View style={styles.noCameraBody}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.noCameraBody}
+      >
+        {!waiting && <Tenue scene="camera" kind="tee" mood="wink" size={116} />}
         {waiting ? null : (
           <Text style={[s.subtitle, { textAlign: 'center' }]}>{message}</Text>
         )}
@@ -183,7 +190,7 @@ function NoCamera({
             {error || settingsError}
           </Text>
         ) : null}
-      </View>
+      </ScrollView>
       <View style={{ gap: 10 }}>
         {canAsk ? <Button label={t.capture.allow} onPress={onAllow} /> : null}
         {blocked && !broken && Platform.OS !== 'web' ? (
@@ -204,38 +211,6 @@ function NoCamera({
         />
       </View>
     </View>
-  );
-}
-
-export function RoundClose({
-  onPress,
-  dark,
-}: {
-  onPress: () => void;
-  dark?: boolean;
-}) {
-  const { palette } = useUI();
-  const t = useCopy();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t.common.close}
-      onPress={onPress}
-      style={[
-        styles.close,
-        dark
-          ? { backgroundColor: SCRIM }
-          : {
-              backgroundColor: palette.white,
-              borderWidth: 1,
-              borderColor: palette.line,
-            },
-      ]}
-    >
-      <Text style={{ fontSize: 24, color: dark ? STICKER_PAPER : palette.ink }}>
-        ×
-      </Text>
-    </Pressable>
   );
 }
 
@@ -264,7 +239,13 @@ const SCRIM = '#00000066';
 const styles = StyleSheet.create({
   camera: { flex: 1, backgroundColor: STICKER_INK },
   paper: { flex: 1, paddingHorizontal: 24 },
-  noCameraBody: { flex: 1, justifyContent: 'center', gap: 12 },
+  noCameraBody: {
+    flexGrow: 1,
+    alignItems: 'center',
+    paddingVertical: 12,
+    justifyContent: 'center',
+    gap: 12,
+  },
   top: { paddingHorizontal: 16 },
   bottom: {
     position: 'absolute',
@@ -304,12 +285,5 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     backgroundColor: STICKER_PAPER,
-  },
-  close: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

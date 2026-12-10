@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WardrobeItem } from '../../domain';
 import { colorName, useCopy, type Copy } from '../../i18n';
 import type { Palette } from '../../theme/ThemeProvider';
-import { CrewSticker } from '../onboarding/CrewSticker';
+import { Tenue } from '../Tenue';
 import { useUI } from '../ui';
 import { garmentFromItem } from './session';
 import { GarmentArt } from './Tile';
@@ -27,7 +27,7 @@ export function tryOnQuestion(t: Copy, pair: WardrobeItem[]): string {
 
 /**
  * The way into the fitting room from Hoy, under the day's main action. With two jackets ready
- * to compare it shows them and asks which; otherwise Chama, the jacket, stands in.
+ * to compare it shows them and asks which; otherwise Tenue looks in the mirror.
  */
 export function TryOnCard({
   suggested,
@@ -56,7 +56,7 @@ export function TryOnCard({
             </View>
           ))
         ) : (
-          <CrewSticker kind="jacket" size={48} />
+          <Tenue scene="mirror" kind="jacket" mood="look" size={56} />
         )}
       </View>
       <View style={{ flex: 1 }}>

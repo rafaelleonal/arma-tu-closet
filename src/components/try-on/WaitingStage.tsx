@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import { useCopy } from '../../i18n';
 import { Bubble } from '../Bubble';
-import { CrewSticker } from '../onboarding/CrewSticker';
+import { Tenue } from '../Tenue';
 import { Button, useUI } from '../ui';
 import { Mirror, TrayTitle } from './Mirror';
 import { garmentStatus, selectedGarments, type TryOnSession } from './session';
@@ -43,11 +43,7 @@ export function WaitingStage({
       onClose={onClose}
       overlay={
         <View pointerEvents="none" style={styles.say}>
-          <CrewSticker
-            kind="jacket"
-            size={72}
-            style={{ transform: [{ rotate: '-5deg' }] }}
-          />
+          <Tenue scene="mirror" kind="jacket" mood="look" size={72} />
           <Bubble tail="left">{copy.waitingSay}</Bubble>
         </View>
       }

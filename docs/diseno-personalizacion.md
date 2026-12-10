@@ -175,7 +175,7 @@ El probador es la única parte de la app donde la protagonista es una foto de la
 
 - **La foto ocupa la pantalla.** Se ve completa, con una copia desenfocada rellenando los lados, y las decisiones van en una bandeja con esquinas redondas sobre ella. Los controles que flotan sobre la foto llevan su propio fondo.
 - **Las prendas son fichas de producto, no stickers.** Rectas, sin borde de papel ni giro: la foto de la prenda llenando la ficha, o su recorte sobre un fondo liso. Dos prendas se comparan mejor si se presentan igual. Fuera del probador siguen siendo stickers.
-- **Una idea por pantalla y una acción principal:** tu foto, elige hasta dos, confirma, espera, compara. Chama, la chamarra, pide la foto y acompaña la espera; el aviso de qué fotos salen y a dónde se dice claro y sin personaje.
+- **Una idea por pantalla y una acción principal:** tu foto, elige hasta dos, confirma, espera, compara. Tenue frente al espejo pide la foto y acompaña la espera. El aviso de qué fotos salen y a dónde se dice claro y sin personaje.
 - **Nada simulado pasa por generado.** Un resultado dice «Vista aproximada»; la simulación de desarrollo dice «Simulación».
 
 ## Texto e ilustraciones

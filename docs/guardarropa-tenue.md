@@ -67,3 +67,25 @@ El plan para las siguientes etapas abarca las 34 opciones de [prenda](../src/dom
 ## Prompt de la lámina conceptual
 
 Usar como referencias Tenue con cuello Oxford y con camisa de rayas. Crear una lámina horizontal 3:2 con seis columnas iguales en el orden y los colores de la tabla, encabezadas por sus nombres. Alinear tres filas de fantasmas idénticos con cabeza redonda, lados rectos, ojos ovalados y degradado inferior, sin boca ni extremidades. Primera fila con cuello marfil y dos botones, segunda con blusa azul claro de mangas abullonadas y lazo, tercera con vestido rojo de tirantes y falda plisada. Mantener la ropa igual en todas las columnas. Formas planas, sin contornos gruesos ni sombras.
+
+## Escenas de Tenue
+
+La propiedad `scene` de `Tenue` combina objetos transparentes con el fantasma del tema activo. Por ejemplo, `<Tenue scene="boxes" size={96} />` muestra el clóset vacío.
+
+- `camera` acompaña las opciones de captura cuando la cámara aún no está disponible.
+- `boxes` aparece al iniciar el clóset con ropa propia.
+- `coffee` identifica «En casa» en el selector de actividades.
+- `rain` y `sun` acompañan la lluvia y el cielo despejado en la tarjeta de clima.
+- `mirror` acompaña la elección de foto y la espera en el probador cuando está habilitado.
+
+[Ver las escenas](tenue-escenas.png) · [Comparar los siete temas](tenue-escenas-temas.png)
+
+### Matcha y accesorios
+
+- Estudio usa `matcha` con suéter y Ejercicio usa `shaker` con playera deportiva rosa y moño.
+- Tiempo libre usa `oversized` sin otra prenda. Salidas combina `bow` y blusa. Eventos combina `bag` y vestido.
+- La tarjeta del clima usa `umbrella` con chamarra cuando llueve y marca 20 °C o más. Por debajo conserva el impermeable.
+
+Estas ilustraciones son iguales para todas las personas y no afectan las recomendaciones.
+
+[Ver colección](tenue-girly.png) · [Ver los siete temas](tenue-girly-temas.png)

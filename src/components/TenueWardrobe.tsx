@@ -19,7 +19,7 @@ const layers: Partial<Record<GarmentKind, number>> = {
 };
 
 export function hasTenueLayer(kind: GarmentKind) {
-  return layers[kind] !== undefined;
+  return kind === 'sunglasses' || layers[kind] !== undefined;
 }
 
 function layerFor(kind: GarmentKind, color?: string): number | undefined {

@@ -6,7 +6,7 @@ import { useCopy } from '../../i18n';
 import { Dots } from '../Dots';
 import { NameTag } from '../NameTag';
 import { Button, useUI } from '../ui';
-import { RoundClose } from './FrameStage';
+import { RoundClose } from './RoundClose';
 
 /**
  * The garment says it is in the closet and offers what comes next. A failed write replaces the

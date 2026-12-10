@@ -15,7 +15,7 @@ import { ColorChoices } from '../item-editor/Choices';
 import { capturedItem } from '../itemForm';
 import { Button, FieldLabel, useUI } from '../ui';
 import { CategoryGrid } from './CategoryGrid';
-import { RoundClose } from './FrameStage';
+import { RoundClose } from './RoundClose';
 import { persistShot, shotPreviewUri, type Shot } from './shot';
 
 /**

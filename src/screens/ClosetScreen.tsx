@@ -90,7 +90,7 @@ function EmptyCloset({
   const t = useCopy();
   return (
     <>
-      <TenueSays mood="look" say={t.closet.emptyHint} />
+      <TenueSays scene="boxes" size={96} mood="look" say={t.closet.emptyHint} />
       <View style={styles.slots}>
         {SLOTS.map((kind, index) => (
           <View key={kind} style={styles.slotColumn}>

@@ -4,7 +4,17 @@ import { ACTIVITY_LOOK, type ActivityId } from '../../domain';
 import { useCopy } from '../../i18n';
 import { useFeedback } from '../Feedback';
 import { Tenue } from '../Tenue';
+import type { Scene } from '../TenueScene';
 import { useUI } from '../ui';
+
+const scenes: Partial<Record<ActivityId, Scene>> = {
+  home: 'coffee',
+  study: 'matcha',
+  exercise: 'shaker',
+  leisure: 'oversized',
+  social: 'bow',
+  events: 'bag',
+};
 
 /**
  * Activities as two columns of small cards, each with Tenue dressed for it. `multiple` edits a
@@ -104,7 +114,8 @@ function ActivityCard({
       </View>
       <Tenue
         kind={ACTIVITY_LOOK[activity]}
-        mood={selected ? 'happy' : 'neutral'}
+        scene={scenes[activity]}
+        mood={selected ? 'happy' : activity === 'exercise' ? 'wink' : 'neutral'}
         size={compact ? 48 : 64}
       />
       <Text
