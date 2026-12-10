@@ -32,6 +32,7 @@ export function DetailsSection({
   value,
   onChange,
   category,
+  primaryColor,
   onWarmthChosen,
   open,
   onToggle,
@@ -42,6 +43,7 @@ export function DetailsSection({
   onChange: (patch: Partial<Details>) => void;
   /** Types are offered only for the garment's current category. */
   category: Category;
+  primaryColor?: string;
   onWarmthChosen: () => void;
   open: boolean;
   onToggle: () => void;
@@ -117,6 +119,7 @@ export function DetailsSection({
         <>
           {name}
           <DescriptionChoices
+            primaryColor={primaryColor}
             category={category}
             value={{ kind, pattern, fit }}
             onChange={onChange}

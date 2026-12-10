@@ -131,7 +131,10 @@ test('malformed nested data is rejected before the UI can hydrate it', () => {
       data.appearance.showReasons = 'yes';
     },
     (data) => {
-      data.onboarding = { step: 4 };
+      data.onboarding = { step: 5 };
+    },
+    (data) => {
+      data.onboarding = { step: -1 };
     },
     (data) => {
       data.onboarding = { step: 0.5 };
@@ -246,6 +249,9 @@ test('v3 stores partial onboarding, styles and appearance through a semantic rou
   data.onboarded = false;
   data.onboarding = { step: 2 };
   assert.ok(isLocalData(data));
+  assert.deepEqual(parseLocalData(serializeLocalData(data)), data);
+  // The fifth step (9/12/2026) is the last one; a document saved on it reads back the same.
+  data.onboarding = { step: 4 };
   assert.deepEqual(parseLocalData(serializeLocalData(data)), data);
   delete data.onboarding;
   assert.deepEqual(parseLocalData(serializeLocalData(data)), data);

@@ -242,6 +242,7 @@ export function ItemEditor({
         style={{ marginTop: 24, borderTopWidth: 1, borderColor: palette.line }}
       >
         <DetailsSection
+          primaryColor={colors[0]}
           value={details}
           onChange={(patch) =>
             setDetails((current) => ({ ...current, ...patch }))

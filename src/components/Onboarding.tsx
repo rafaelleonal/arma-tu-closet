@@ -6,18 +6,19 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { LocalData } from '../storage/schema';
+import type { LocalData, OnboardingStep } from '../storage/schema';
 import { MotionIn, useFeedback } from './Feedback';
 import { useUI } from './ui';
-import { AppearanceStep } from './onboarding/AppearanceStep';
 import { ColorsStep, type ColorMode } from './onboarding/ColorsStep';
 import {
   LAST_STEP,
   StepFooter,
   StepHeader,
 } from './onboarding/OnboardingChrome';
-import { HelloStep, type Struggle } from './onboarding/HelloStep';
-import { StyleStep } from './onboarding/StyleStep';
+import { NameStep } from './onboarding/NameStep';
+import { OccasionStep } from './onboarding/OccasionStep';
+import { StartStep } from './onboarding/StartStep';
+import { ThemeStep } from './onboarding/ThemeStep';
 import type { OnboardingEntry, PersonalizationPatch } from './onboarding/types';
 import { Welcome } from './onboarding/Welcome';
 
@@ -33,7 +34,10 @@ export interface OnboardingProps {
   onTryOn?: () => void;
 }
 
-/** Four optional steps. The current step is saved so a first run can resume where it stopped. */
+/**
+ * Tenue guides five optional steps: the person and the app first, the closet last. The current
+ * step is saved so a first run can resume where it stopped.
+ */
 export function Onboarding({
   data,
   mode,
@@ -48,12 +52,11 @@ export function Onboarding({
   const savedStep = data.onboarding?.step ?? 0;
   const [step, setStep] = useState(edit ? 0 : savedStep);
   const [colorMode, setColorMode] = useState<ColorMode>('favorite');
-  const [struggle, setStruggle] = useState<Struggle>();
   // Shown once per launch before the first step; not persisted, so it needs no schema change.
   const [welcome, setWelcome] = useState(!edit && savedStep === 0);
   const scroll = useRef<ScrollViewInstance>(null);
   function go(next: number) {
-    const safe = Math.max(0, Math.min(LAST_STEP, next)) as 0 | 1 | 2 | 3;
+    const safe = Math.max(0, Math.min(LAST_STEP, next)) as OnboardingStep;
     if (safe !== step) feedback.selection();
     setStep(safe);
     onChange({ onboarding: { step: safe } });
@@ -94,25 +97,18 @@ export function Onboarding({
           }}
         >
           <MotionIn trigger={step}>
-            {step === 0 ? (
-              <HelloStep
-                {...stepProps}
-                struggle={struggle}
-                onStruggle={setStruggle}
-              />
-            ) : null}
-            {step === 1 ? (
-              <StyleStep {...stepProps} startExploring={struggle === 'style'} />
-            ) : null}
-            {step === 2 ? (
+            {step === 0 ? <NameStep {...stepProps} /> : null}
+            {step === 1 ? <ThemeStep {...stepProps} /> : null}
+            {step === 2 ? <OccasionStep {...stepProps} /> : null}
+            {step === 3 ? (
               <ColorsStep
                 {...stepProps}
                 mode={colorMode}
                 onMode={setColorMode}
               />
             ) : null}
-            {step === 3 ? (
-              <AppearanceStep {...stepProps} edit={edit} onFinish={onFinish} />
+            {step === 4 ? (
+              <StartStep {...stepProps} edit={edit} onFinish={onFinish} />
             ) : null}
           </MotionIn>
         </ScrollView>

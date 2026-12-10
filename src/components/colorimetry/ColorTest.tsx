@@ -47,7 +47,7 @@ function Intro({
   const copy = t.colorTest;
   return (
     <>
-      <Guide kind="scarf" say={copy.introSay} title={copy.introTitle} />
+      <Guide mood="look" say={copy.introSay} title={copy.introTitle} />
       <Text style={[s.subtitle, { fontSize: 14 }]}>
         {copy.steps(COLOR_TEST_STEPS)}
       </Text>
@@ -101,7 +101,7 @@ function Result({
   const info = COLOR_TONE_INFO[tone];
   return (
     <>
-      <Guide kind="scarf" say={copy.resultSay} title={t.tones[tone].label} />
+      <Guide mood="happy" say={copy.resultSay} title={t.tones[tone].label} />
       <Text style={[s.subtitle, { fontSize: 14, marginBottom: 16 }]}>
         {t.tones[tone].description}
       </Text>

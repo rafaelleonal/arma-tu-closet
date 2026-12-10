@@ -36,7 +36,7 @@ Configuración preparada el 30/10/2026:
 
 [app.config.js](../app.config.js) aplica el sufijo según `APP_VARIANT`, que solo fijan los perfiles de EAS; `expo run` local conserva el identificador de `app.json`. `eas submit --profile production` envía Android a la pista interna como `draft`. `ios.config.usesNonExemptEncryption: false` declara que la app solo usa el cifrado estándar del sistema (HTTPS); revisarlo si se añade cifrado propio.
 
-El icono del fantasma está configurado en `app.json`, con variante clara y oscura en iOS. Pendiente antes de la primera subida: icono adaptable de Android, splash, `scheme` y política de privacidad pública.
+El icono del fantasma está configurado en `app.json`, con variante clara y oscura en iOS. La versión de la app es 1.0.0, la misma que la versión 1.0 creada en App Store Connect; las builds de prueba anteriores salieron como 0.1.0. La pantalla de arranque muestra el fantasma sobre el hueso del icono Niebla ([splash.png](../assets/brand/splash.png), con su SVG al lado) y se queda hasta que la app lee el clóset guardado, con un límite de 4 s. `expo-splash-screen` está fijado en 58.0.11, la versión que trae el SDK. Pendiente antes de enviar a revisión: icono adaptable de Android, `scheme` y política de privacidad pública.
 
 Decisiones del 8/12/2026 para la primera versión de tienda:
 

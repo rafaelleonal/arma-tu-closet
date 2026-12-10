@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tenue",
     "slug": "arma-tu-outfit",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/brand/app-icon.png",
     "userInterfaceStyle": "light",
@@ -61,7 +61,16 @@
         }
       ],
       "expo-apple-authentication",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F2ED"
+        }
+      ]
     ],
     "extra": {
       "eas": {

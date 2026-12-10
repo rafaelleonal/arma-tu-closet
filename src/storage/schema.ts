@@ -60,8 +60,14 @@ export class StorageError extends Error {
     this.name = 'StorageError';
   }
 }
+/**
+ * The onboarding step a first run resumes on. Five steps since 9/12/2026 (four before): an older
+ * saved step is still valid and only resumes a little earlier or later in the new order.
+ */
+export type OnboardingStep = 0 | 1 | 2 | 3 | 4;
+export const LAST_ONBOARDING_STEP: OnboardingStep = 4;
 export interface OnboardingProgress {
-  step: 0 | 1 | 2 | 3;
+  step: OnboardingStep;
 }
 
 interface CommonLocalData {
@@ -256,7 +262,7 @@ function personalizedLocalData(
         finite(onboarding.step) &&
         Number.isInteger(onboarding.step) &&
         onboarding.step >= 0 &&
-        onboarding.step <= 3))
+        onboarding.step <= LAST_ONBOARDING_STEP))
   );
 }
 

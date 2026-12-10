@@ -635,3 +635,33 @@ Navegador, Expo web en 8093 a 375 px, con el clóset de ejemplo en un almacenami
 Simulador iPhone 17 Pro (iOS 26.5), build de desarrollo recompilada: el icono Niebla y el nombre «Tenue» aparecen en la pantalla de inicio, la app abre, y Hoy se ve sin etiquetas ni contador con el tema Chicle. Solo se miró: no se tocó nada que escriba en ese clóset.
 
 Sin verificar: eliminar una prenda y cambiarla en Hoy en iOS o Android; el fantasma de la pantalla de carga en nativo; el icono Crepúsculo a la vista (la build lo incluye, pero la pantalla de inicio del simulador usa iconos claros); Android; un iPhone físico; lector de pantalla. En móvil, la foto de una prenda eliminada queda como archivo sin referencia.
+
+## 9/12/2026 — Primera build para TestFlight, versión 1.0.0 y pantalla de arranque
+
+La primera build de iOS en EAS falló al instalar dependencias: EAS usa pnpm 11, que rechaza los scripts de instalación sin decidir de `esbuild` y `unrs-resolver`. [pnpm-workspace.yaml](../pnpm-workspace.yaml) los deja apagados; la instalación se probó con pnpm 10, 11 y 12 en una copia del proyecto, sin cambios en el lockfile. La build 4 (0.1.0) terminó en EAS y el titular la subió a App Store Connect con `xcrun altool`, porque la cola de envíos de EAS iba en unos 59 minutos; quedó en «Procesando».
+
+Después, la versión pasó a 1.0.0, la misma de la app creada en App Store Connect, y se añadió la pantalla de arranque con `expo-splash-screen` 58.0.11, fijada en la versión que trae el SDK. La pantalla se mantiene hasta que se lee el clóset guardado, con un límite de 4 s.
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (165 pruebas). Navegador, Expo web en 8093: la bienvenida abre igual. Simulador iPhone 17 Pro (iOS 26.5), build de desarrollo recompilada con `xcodebuild`: se instaló como app nueva (`mx.rafaleon.outfit`, clóset vacío) junto a la anterior, que conserva el clóset del titular; al cargar el bundle se ve el fantasma marino sobre el fondo hueso y luego la bienvenida de Tenue.
+
+Sin verificar: la pantalla de arranque en una build de release (en desarrollo convive con la carga del bundle), en un iPhone físico y en Android.
+
+## 9/12/2026 — Onboarding guiado por Tenue
+
+El onboarding pasó de cuatro pasos con prendas que hablan (Tere, Cami, Chama, Teni) a cinco guiados por Tenue, el fantasma del icono, a partir de la maqueta aprobada por el titular: nombre, tema, ocasión, colores y con qué ropa empezar. Tenue toma el acento de cada tema y cambia de expresión. Los estilos se quedan en Mi estilo, y no se pregunta género ni ciudad. Los colores son tarjetas grandes del propio color. Mi clóset vacío muestra a Tenue con el primer paso, tres huecos y **+ Agregar prenda** con un borde que cambia de color. Guardar una prenda muestra las seis categorías con su dibujo y no elige ninguna por defecto. La colorimetría también habla con Tenue.
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (165 pruebas). [`tests/storage.test.ts`](../tests/storage.test.ts) ahora acepta el paso 4 guardado y rechaza 5 y -1.
+
+Navegador, Expo web en 8093 a 375 px, con almacenamiento nuevo: bienvenida con Tenue terracota (Lino); paso 1 con nombre; paso 2, al elegir Medianoche, la pantalla y Tenue pasan a lavanda en el acto; paso 3 con las cinco ocasiones; paso 4 con las tarjetas de color; paso 5 con las dos tarjetas; **Con mi ropa** lleva a Mi clóset vacío, donde el borde del botón cambia de color (leído en tres momentos: lavanda, blanco y salvia). Se corrigió que los puntos del fondo se vieran encima de Tenue en web.
+
+Simulador iPhone 17 Pro (iOS 26.5), build de desarrollo recompilada después de que el titular aceptara la licencia de Xcode 27.2, con un clóset de prueba vacío y el tema Medianoche: Mi clóset vacío con Tenue lavanda, los tres huecos y el botón con borde animado; el editor sin foto con la cuadrícula de seis categorías; las tarjetas de color en Mi estilo. No se repitió el onboarding en iOS para no borrar ese clóset.
+
+Sin verificar: la pantalla de guardar prenda con una foto; el onboarding completo en iOS; Android; lector de pantalla.
+
+## 10/12/2026 — Guardarropa de Tenue
+
+Tenue se viste con 14 capas transparentes para 12 tipos de prenda; el [guardarropa de Tenue](guardarropa-tenue.md) explica cuáles y cuándo se usan, y los prompts quedan en [PROMPTS.md](../assets/garments/tenue-vestido/PROMPTS.md). El cuerpo sigue tomando el acento del tema y la ropa conserva su tela.
+
+`pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` aprobados (165 pruebas). Navegador, Expo web en 8093 a 390 px, con almacenamiento nuevo: en el paso de tema Tenue lleva la camisa de popelina; en **Agregar prenda → Sin foto → Más detalles**, al elegir Playera aparece Tenue con la playera blanca junto a los tipos. No se guardó ninguna prenda.
+
+Sin verificar: las capas en el simulador o en un iPhone; las variantes por color (playera negra, vestido de mezclilla) dentro de la app; Android; lector de pantalla.

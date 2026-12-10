@@ -35,7 +35,7 @@ El esquema v2 añadió `profile`, `appearance` y progreso de `onboarding`. `pars
 
 `ThemeProvider` aplica roles de color compartidos en pantallas, hojas, campos y controles. Las paletas están separadas de los colores reales de las prendas. La preferencia visual nunca llega al motor de recomendaciones. Los estilos del perfil sí llegan como contexto y se comparan solo con etiquetas explícitas de las prendas; no se deducen desde fotos ni género.
 
-El onboarding persiste decisiones y paso al avanzar. En una instalación existente, volver a personalizar aplica cambios al momento y conserva el inventario; la elección demo/propio solo existe al completar el alta inicial.
+El onboarding persiste decisiones y paso al avanzar. Desde el 9/12/2026 tiene cinco pasos (0 a 4); un paso guardado por una versión de cuatro sigue siendo válido y solo reanuda en otro punto del nuevo orden. En una instalación existente, volver a personalizar aplica cambios al momento y conserva el inventario; la elección demo/propio solo existe al completar el alta inicial.
 
 ## Orden para aprender y evolucionar
 

@@ -85,6 +85,7 @@ export function ColorPicker({
   );
 }
 
+/** The tile is the color itself, big enough to judge it; the name sits on it. */
 function ColorTile({
   color,
   mode,
@@ -101,6 +102,7 @@ function ColorTile({
   const { palette } = useUI();
   const t = useCopy();
   const name = colorName(t, color);
+  const ink = DARK_SWATCHES.includes(color) ? '#FFFFFF' : '#242923';
   return (
     <Pressable
       accessibilityRole="button"
@@ -113,48 +115,49 @@ function ColorTile({
       accessibilityState={{ selected }}
       aria-pressed={selected}
       onPress={onPress}
-      style={{
-        flexBasis: 83,
+      style={({ pressed }) => ({
+        flexBasis: 96,
         flexGrow: 1,
-        borderRadius: 14,
-        alignItems: 'center',
-        paddingVertical: 15,
-        backgroundColor: selected ? palette.sand : palette.white,
-        borderWidth: 1,
-        borderColor: selected ? palette.ink : palette.line,
-      }}
+        height: 84,
+        borderRadius: 16,
+        padding: 10,
+        justifyContent: 'space-between',
+        backgroundColor: colorHex[color],
+        borderWidth: selected ? 3 : 1,
+        borderColor: selected ? palette.ink : palette.swatchBorder,
+        opacity: pressed ? 0.85 : 1,
+      })}
     >
-      <View
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: colorHex[color],
-          borderWidth: 1,
-          borderColor: palette.swatchBorder,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <View style={{ alignItems: 'flex-end', minHeight: 22 }}>
         {selected ? (
-          <Text
+          <View
             style={{
-              color: DARK_SWATCHES.includes(color) ? '#FFFFFF' : '#242923',
-              fontSize: 17,
+              width: 22,
+              height: 22,
+              borderRadius: 11,
+              backgroundColor: palette.ink,
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            {mode === 'favorite' ? '✓' : '−'}
+            <Text style={{ color: palette.paper, fontSize: 13 }}>
+              {mode === 'favorite' ? '✓' : '−'}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <View>
+        <Text style={{ color: ink, fontSize: 14, fontWeight: '600' }}>
+          {name}
+        </Text>
+        {inOther ? (
+          <Text style={{ color: ink, fontSize: 10, opacity: 0.8 }}>
+            {mode === 'favorite'
+              ? t.colorPicker.youAvoid
+              : t.colorPicker.youLike}
           </Text>
         ) : null}
       </View>
-      <Text style={{ color: palette.ink, fontSize: 11, marginTop: 9 }}>
-        {name}
-      </Text>
-      {inOther ? (
-        <Text style={{ fontSize: 8, marginTop: 3, color: palette.muted }}>
-          {mode === 'favorite' ? t.colorPicker.youAvoid : t.colorPicker.youLike}
-        </Text>
-      ) : null}
     </Pressable>
   );
 }

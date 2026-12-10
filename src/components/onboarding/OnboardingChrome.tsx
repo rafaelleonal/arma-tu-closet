@@ -1,17 +1,12 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { AppLogo } from '../AppLogo';
 import { Button, useUI } from '../ui';
 import { useCopy } from '../../i18n';
 
-const STEPS = 4;
+const STEPS = 5;
 export const LAST_STEP = STEPS - 1;
 
-export function OnboardingLogo() {
-  return <AppLogo />;
-}
-
-/** Logo, step counter, optional close and the progress bar. */
+/** Step counter, optional close and the progress bar; Tenue speaks below it. */
 export function StepHeader({
   step,
   onClose,
@@ -36,11 +31,11 @@ export function StepHeader({
       <View
         style={{
           flexDirection: 'row',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           alignItems: 'center',
+          minHeight: 44,
         }}
       >
-        <OnboardingLogo />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 15 }}>
           <Text style={{ color: palette.muted, fontSize: 11 }}>
             {t.outfit.pageCount(step + 1, total)}

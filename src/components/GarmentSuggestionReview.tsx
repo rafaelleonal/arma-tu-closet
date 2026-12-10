@@ -79,6 +79,7 @@ export function GarmentSuggestionReview({
         ))}
       </View>
       <DescriptionChoices
+        primaryColor={draft.colors[0]}
         category={draft.category}
         value={draft}
         onChange={(patch) => setDraft((current) => ({ ...current, ...patch }))}

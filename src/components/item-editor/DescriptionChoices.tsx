@@ -10,6 +10,8 @@ import {
   type Pattern,
 } from '../../domain';
 import { useCopy } from '../../i18n';
+import { hasTenueLayer } from '../TenueWardrobe';
+import { Tenue } from '../Tenue';
 import { Chip, FieldLabel, useUI } from '../ui';
 
 export interface Description {
@@ -20,12 +22,14 @@ export interface Description {
 
 /** One value or none: tapping the chosen chip goes back to "not set". */
 function SingleChoice<T extends string>({
+  preview,
   title,
   options,
   value,
   labels,
   onChange,
 }: {
+  preview?: React.ReactNode;
   title: string;
   options: readonly T[];
   value?: T;
@@ -33,19 +37,29 @@ function SingleChoice<T extends string>({
   onChange: (value: T | undefined) => void;
 }) {
   const { s } = useUI();
+  const choices = (
+    <View style={[s.wrap, preview ? { flex: 1 } : undefined]}>
+      {options.map((option) => (
+        <Chip
+          key={option}
+          label={labels[option]}
+          selected={value === option}
+          onPress={() => onChange(value === option ? undefined : option)}
+        />
+      ))}
+    </View>
+  );
   return (
     <>
       <FieldLabel>{title}</FieldLabel>
-      <View style={s.wrap}>
-        {options.map((option) => (
-          <Chip
-            key={option}
-            label={labels[option]}
-            selected={value === option}
-            onPress={() => onChange(value === option ? undefined : option)}
-          />
-        ))}
-      </View>
+      {preview ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {choices}
+          {preview}
+        </View>
+      ) : (
+        choices
+      )}
     </>
   );
 }
@@ -53,21 +67,34 @@ function SingleChoice<T extends string>({
 /** Type, pattern and fit; types are only the ones that belong to the category. */
 export function DescriptionChoices({
   category,
+  primaryColor,
   value,
   onChange,
   titles,
 }: {
   category: Category;
+  primaryColor?: string;
   value: Description;
   onChange: (patch: Description) => void;
   titles: { kind: string; pattern: string; fit: string };
 }) {
   const t = useCopy();
+  const kinds = kindsFor(category);
   return (
     <>
       <SingleChoice
+        preview={
+          kinds.some(hasTenueLayer) ? (
+            <Tenue
+              wardrobe
+              garmentColor={primaryColor}
+              size={88}
+              kind={value.kind}
+            />
+          ) : undefined
+        }
         title={titles.kind}
-        options={kindsFor(category)}
+        options={kinds}
         value={value.kind}
         labels={t.kinds}
         onChange={(kind) => onChange({ kind })}

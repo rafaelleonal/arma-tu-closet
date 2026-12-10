@@ -8,7 +8,7 @@ App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto indi
 
 ## Qué puedes hacer
 
-- Ver una bienvenida con las prendas ilustradas y responder un onboarding conversacional de cuatro pasos: qué te cuesta al vestirte, tu estilo actual y deseado, tus colores y un primer conjunto de ejemplo. Puedes continuar sin completar las preferencias opcionales.
+- Ver una bienvenida con Tenue, el fantasma que guía la app, y responder un onboarding de cinco pasos: tu nombre, el tema, para qué te vistes, tus colores y con qué ropa empezar. Todos son opcionales.
 - Usar la app en español o en inglés: sigue el idioma del teléfono, o elige uno en **Ajustes → Idioma** ([ADR-012](docs/adr/0012-idiomas-con-catalogos-tipados.md)).
 - Activar o desactivar la vibración en móvil; las transiciones respetan Reducir movimiento.
 - Personalizar la apariencia con los temas Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
@@ -52,11 +52,11 @@ Opciones de desarrollo:
 
 Usa la URL que indique Expo. En navegador, `localhost` y `127.0.0.1` tienen almacenamientos independientes: cambiar de origen puede mostrar un clóset distinto. Para el iPhone, el proyecto abre directamente en Expo Go de App Store; sigue la [guía de prueba](docs/prueba-iphone.md). La copia temporal SDK 54 que se usó antes queda como histórica.
 
-Para probar el flujo: completa el onboarding, elige **Ver el clóset de ejemplo** o **Vamos con mi ropa**, revisa **Hoy** y cambia una prenda. Con ropa propia necesitas arriba + abajo + calzado, o una prenda completa + calzado. Las preferencias se editan cada una en su sitio dentro de **Mi estilo**; **Ajustes → Volver a personalizar** repite los cuatro pasos.
+Para probar el flujo: completa el onboarding, elige **Con el clóset de ejemplo** o **Con mi ropa**, revisa **Hoy** y cambia una prenda. Con ropa propia necesitas arriba + abajo + calzado, o una prenda completa + calzado. Las preferencias se editan cada una en su sitio dentro de **Mi estilo**; **Ajustes → Volver a personalizar** repite los cuatro pasos.
 
 ## Clima y análisis de fotos
 
-En **Hoy → Cambiar → Automático** (o en el primer paso del onboarding, al elegir «Nunca le atino al clima»), pulsa **Usar mi ubicación** en iOS/Android o busca la ciudad por nombre. El permiso de ubicación se pide solo al pulsar el botón; se guarda la ciudad, no tu posición, y no hay seguimiento en segundo plano. La app actualiza el clima al abrirse y cada 30 minutos mientras está activa; muestra la hora y usa la sensación térmica para ordenar conjuntos. Un dato de tres horas o más deja de usarse: vuelve al clima manual de respaldo. No promete pronóstico para todo el día. [ADR-005](docs/adr/0005-ubicacion-para-elegir-ciudad.md).
+En **Hoy → Cambiar → Automático** , pulsa **Usar mi ubicación** en iOS/Android o busca la ciudad por nombre. El permiso de ubicación se pide solo al pulsar el botón; se guarda la ciudad, no tu posición, y no hay seguimiento en segundo plano. La app actualiza el clima al abrirse y cada 30 minutos mientras está activa; muestra la hora y usa la sensación térmica para ordenar conjuntos. Un dato de tres horas o más deja de usarse: vuelve al clima manual de respaldo. No promete pronóstico para todo el día. [ADR-005](docs/adr/0005-ubicacion-para-elegir-ciudad.md).
 
 Para habilitar el análisis:
 

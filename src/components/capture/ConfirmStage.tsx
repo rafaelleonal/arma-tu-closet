@@ -8,12 +8,13 @@ import {
   View,
 } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
-import { CATEGORIES, type Category, type WardrobeItem } from '../../domain';
+import type { Category, WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
 import { Dots } from '../Dots';
 import { ColorChoices } from '../item-editor/Choices';
 import { capturedItem } from '../itemForm';
-import { Button, Chip, FieldLabel, useUI } from '../ui';
+import { Button, FieldLabel, useUI } from '../ui';
+import { CategoryGrid } from './CategoryGrid';
 import { RoundClose } from './FrameStage';
 import { persistShot, shotPreviewUri, type Shot } from './shot';
 
@@ -36,8 +37,8 @@ export function ConfirmStage({
 }) {
   const { palette } = useUI();
   const t = useCopy();
-  const [category, setCategory] = useState<Category>('top');
-  // No color starts chosen, so a default is never saved by accident.
+  // Nothing starts chosen, so a default is never saved by accident.
+  const [category, setCategory] = useState<Category>();
   const [colors, setColors] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -45,7 +46,7 @@ export function ConfirmStage({
 
   async function save() {
     setSubmitted(true);
-    if (!colors.length || saving) return;
+    if (!category || !colors.length || saving) return;
     setSaving(true);
     setError('');
     try {
@@ -103,23 +104,15 @@ export function ConfirmStage({
           <View style={{ marginTop: -22 }}>
             <FieldLabel>{t.capture.iAm}</FieldLabel>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            accessibilityRole="radiogroup"
-            // Bleeds to the panel's edges so a cut chip shows there are more.
-            style={{ marginHorizontal: -20 }}
-            contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
-          >
-            {CATEGORIES.map((value) => (
-              <Chip
-                key={value}
-                label={t.categories[value]}
-                selected={value === category}
-                onPress={() => setCategory(value)}
-              />
-            ))}
-          </ScrollView>
+          <CategoryGrid value={category} onChange={setCategory} />
+          {submitted && !category ? (
+            <Text
+              accessibilityRole="alert"
+              style={{ color: palette.rust, fontSize: 12, marginTop: 8 }}
+            >
+              {t.capture.categoryRequired}
+            </Text>
+          ) : null}
           <ColorChoices
             label={t.capture.myColor}
             value={colors}

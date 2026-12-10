@@ -261,7 +261,9 @@ export const es = {
     add: 'Agregar prenda',
     build: 'Armar outfit',
     emptyHint:
-      'Para un outfit necesitas una parte de arriba, una de abajo y calzado; o una prenda completa y calzado.',
+      'Primer paso: agrega una prenda. Con una de arriba, una de abajo y calzado te armo tu primer outfit.',
+    emptySlots: ['Arriba', 'Abajo', 'Calzado'],
+    emptyProgress: '0 de 3 para tu primer outfit',
     showDemo: 'Ver el clóset de ejemplo',
   },
   style: {
@@ -494,7 +496,7 @@ export const es = {
     fitTitle: 'Corte · opcional',
   },
   capture: {
-    hint: 'Ponme sobre un fondo liso',
+    hint: 'Ponla sobre un fondo liso',
     withoutPhoto: 'Sin foto',
     photoFailed: 'No pudimos abrir esa foto. Prueba con otra.',
     noCamera:
@@ -504,11 +506,12 @@ export const es = {
     allow: 'Permitir cámara',
     retake: 'Repetir foto',
     photoLabel: 'Foto de la prenda',
-    iAm: 'Soy',
-    myColor: 'Mi color',
+    iAm: '¿Qué prenda es?',
+    myColor: 'Color',
+    categoryRequired: 'Elige qué prenda es.',
     save: 'Guardar en el clóset',
-    saved: 'Ya estoy en tu clóset',
-    combineHint: '¿Vemos con qué me llevo bien?',
+    saved: 'Ya está en tu clóset',
+    combineHint: '¿Vemos con qué combina?',
     another: 'Agregar otra prenda',
     editDetails: 'Editar detalles',
   },
@@ -684,7 +687,7 @@ export const es = {
     yourColorsHint: 'Los que elijas se suman a tus favoritos.',
   },
   colorTest: {
-    introSay: 'Soy Bufi, la bufanda. Comparemos colores junto a tu cara.',
+    introSay: 'Comparemos colores junto a tu cara.',
     introTitle: 'Tu colorimetría',
     steps: (count: number) => `Son ${count} comparaciones rápidas.`,
     tips: [
@@ -872,58 +875,49 @@ export const es = {
       `Simulación: ${name} encima de tu foto, sin generar una imagen`,
   },
   onboarding: {
-    outfitSay: 'Soy Teni, los tenis. Con lo que me contaste armé esto.',
-    outfitTitle: 'Tu primer outfit',
-    occasionQuestion: '¿Para qué te vistes casi siempre?',
-    done: '¡Listo!',
-    startWith: '¿Con qué ropa empezamos?',
-    ownClothes: 'Vamos con mi ropa',
-    colorsSay: 'Yo soy Chama, la chamarra. Vamos con los colores.',
-    colorsTitle: '¿Qué colores te gustan?',
-    crewHello: '¡Hola! Soy Tere.',
-    noPreview: 'Con esos gustos no me salió nada. Ajústalos cuando quieras.',
-    exampleOutfit: 'Outfit de ejemplo con prendas ficticias',
-    exampleTag: 'Ejemplo con prendas ficticias',
-    helloSay: (name: string) =>
-      name ? `Mucho gusto, ${name}. Soy Tere.` : '¡Hola! Soy Tere, tu playera.',
-    nameTitle: '¿Cómo te llamas?',
-    nameLabel: 'Tu nombre, opcional',
-    namePlaceholder: 'Tu nombre · opcional',
-    struggleQuestion: '¿Qué se te complica al vestirte?',
-    struggles: {
-      decide: {
-        label: 'Me tardo mucho en decidir',
-        reply: 'De eso me encargo: cada día te propongo hasta tres outfits.',
-      },
-      colors: {
-        label: 'Me cuesta combinar colores',
-        reply: 'En un momento me dices cuáles te gustan y cuáles evitar.',
-      },
-      weather: {
-        label: 'Nunca le atino al clima',
-        reply: 'Dime tu ciudad y ajusto el abrigo al clima de hoy.',
-      },
-      style: {
-        label: 'Quiero cambiar de estilo',
-        reply: 'Cuéntame cómo quieres verte y armamos hacia allá.',
-      },
-    },
-    cityTitle: 'Tu ciudad · opcional',
-    closeLabel: 'Cerrar personalización',
-    stepLabel: (step: number, total: number) => `Paso ${step} de ${total}`,
-    later: 'Lo hago después',
-    next: ['Seguimos', 'Ahora los colores', 'Ver mi outfit'],
-    styleSay: (name: string) =>
-      `${name ? `${name}, soy` : 'Soy'} Cami, la camisa. Cuéntame de tu ropa.`,
-    styleTitle: '¿Cómo te vistes casi siempre?',
-    goalQuestion: '¿Y cómo te gustaría verte?',
-    styleHint: 'Hasta 3 en cada grupo · Opcional',
+    welcomeTitle: 'Qué bueno que llegaste.',
     welcome:
-      'Tere, Cami y compañía te ayudan a elegir qué ponerte con la ropa que ya tienes.',
-    welcomeStart: 'Vamos a tu clóset',
+      'Soy Tenue. Te ayudo a decidir qué ponerte con la ropa que ya tienes.',
+    welcomeStart: 'Empezar',
     welcomePrivacy: 'Sin cuenta. Tus datos se quedan en tu teléfono.',
     welcomePrivacyTryOn:
       'Tu clóset no necesita cuenta. Tus fotos solo salen si las envías desde el probador.',
+    nameSay: 'Antes de abrir tu clóset, conozcámonos.',
+    nameTitle: '¿Cómo te llamo?',
+    nameLabel: 'Tu nombre, opcional',
+    namePlaceholder: 'Tu nombre · opcional',
+    nameHint: 'Lo verás en Hoy, junto a la fecha.',
+    themeSay: (name: string) =>
+      name
+        ? `Mucho gusto, ${name}. Ahora elige cómo me veo.`
+        : 'Mucho gusto. Ahora elige cómo me veo.',
+    themeTitle: 'Elige un tema',
+    themeHint: 'Puedes cambiarlo cuando quieras en Ajustes.',
+    occasionSay: 'Con esto elijo outfits que encajen con tu día.',
+    occasionQuestion: '¿Para qué te vistes casi siempre?',
+    occasionHints: {
+      casual: 'Mandados, escuela, oficina relajada',
+      work: 'Juntas, oficina, clientes',
+      formal: 'Bodas, graduaciones, ceremonias',
+      sport: 'Gimnasio, correr, caminar',
+      outing: 'Cenas, fiestas, fin de semana',
+    } satisfies Record<Occasion, string> as Record<Occasion, string>,
+    colorsSay: 'Ya casi. ¿Qué colores te gustan?',
+    colorsTitle: 'Tus colores',
+    startSay: (name: string) =>
+      name ? `Listo, ${name}. Último paso.` : 'Listo. Último paso.',
+    startWith: '¿Con qué ropa empezamos?',
+    ownClothes: 'Con mi ropa',
+    ownClothesHint: 'Tomas foto a tus prendas. Con tres ya te armo un outfit.',
+    demoClothes: 'Con el clóset de ejemplo',
+    demoClothesHint:
+      'Pruebas la app con ropa de muestra y la quitas cuando quieras.',
+    editSay: 'Todo quedó guardado. Tu ropa sigue en su lugar.',
+    done: '¡Listo!',
+    closeLabel: 'Cerrar personalización',
+    stepLabel: (step: number, total: number) => `Paso ${step} de ${total}`,
+    later: 'Lo hago después',
+    next: ['Seguimos', 'Este me gusta', 'Ahora los colores', 'Seguimos'],
   },
 };
 

@@ -1,0 +1,68 @@
+# El guardarropa de Tenue
+
+## Colección integrada
+
+![Catorce variantes de Tenue a 88 puntos en los seis temas](tenue-coleccion.png)
+
+[Tenue](../src/components/Tenue.tsx) dibuja el cuerpo, el degradado y los ojos. [TenueWardrobe](../src/components/TenueWardrobe.tsx) coloca encima una de las [capas transparentes](../assets/garments/tenue-vestido/PROMPTS.md). La ropa mantiene su textura en los seis temas.
+
+En el paso de tema del onboarding aparece la camisa de popelina. En **Agregar o editar prenda → Más detalles → Tipo** y al revisar una propuesta de foto se muestra a Tenue en las categorías con ilustraciones. La captura rápida solo pide categoría y colores y conserva sus dibujos.
+
+| Categoría | Opciones ilustradas |
+| --- | --- |
+| Arriba | Playera blanca o negra, sin mangas, camisa, blusa de lazos, sudadera y suéter |
+| Abajo | Falda plisada |
+| Completa | Vestido de lino o camisero de mezclilla |
+| Capa | Chamarra, blazer y chaleco |
+| Accesorio | Bufanda |
+
+El primer color seleccionado decide dos variantes. Negro activa la playera negra y azul el vestido camisero. Por defecto se muestran la playera blanca y el vestido salvia. Las demás ilustraciones son fijas. Sin tipo o con uno pendiente de ilustrar, Tenue aparece sin ropa en las categorías de la tabla. El calzado conserva todo el espacio para sus opciones.
+
+[Detalle de la colección en Medianoche](tenue-medianoche.png)
+
+Referencias anteriores: [lámina conceptual](tenue-temas.png) y [primera etapa vectorial](tenue-etapa-1.png).
+
+## Qué cambia al elegir un tema
+
+El cuerpo toma `rust` y los ojos toman `paper` de las [paletas](../src/theme/palettes.ts). El azul marino del icono se conserva en la marca. Los valores de la tabla corresponden al código y la lámina los aproxima.
+
+| Tema | Cuerpo | Ojos y fondo |
+| --- | --- | --- |
+| Lino | #95462F | #F6F3EC |
+| Papel | #373B44 | #FAFAFA |
+| Medianoche | #CFBDF7 | #101113 |
+| Salvia | #315F4C | #F0F4EF |
+| Chicle | #B5175A | #FFF5F8 |
+| Malva | #86435C | #F8F2F3 |
+
+## Qué cambia al elegir una prenda
+
+En el selector de temas, mantener la misma camisa para comparar colores. Al añadir ropa, mostrar a Tenue sin vestir hasta que la persona elija un tipo. Si cambia de blusa a vestido, cambiar solo la prenda. Conservar el tema y la expresión. Usar la foto original como vista previa separada. La ilustración representa el tipo de prenda y no predice cómo queda puesta.
+
+El plan para las siguientes etapas abarca las 34 opciones de [prenda](../src/domain/types.ts). El color del personaje no determina género, preferencias ni recomendaciones. Una ilustración por tipo sobre el mismo cuerpo permite cubrir 204 combinaciones.
+
+| Tipo | Rasgo que identifica la prenda |
+| --- | --- |
+| `tee`, `shirt`, `polo` | Cuello redondo, cuello abierto con dos botones o cuello de punto con tapeta corta, respectivamente. |
+| `blouse`, `tank` | Blusa con mangas abullonadas y lazo, o camiseta de tirantes anchos. |
+| `sweater`, `hoodie` | Cuello de canalé o capucha detrás de la cabeza con cordones al frente. |
+| `jeans`, `chinos`, `trousers` | Pretina con remaches, bolsillos diagonales o pinzas. Dejar que el bajo se desvanezca. |
+| `shorts`, `skirt` | Dos bajos cortos o una sola falda plisada. |
+| `joggers`, `leggings` | Cordón en la cintura o banda alta con costuras laterales. |
+| `dress`, `jumpsuit` | Vestido de tirantes y vuelo continuo o enterizo con cierre central y dos bajos. |
+| `sneakers`, `boots`, `loafers` | Agujetas, caña alta o antifaz sobre el empeine. El degradado entra en el par sin dibujar piernas. |
+| `dress-shoes`, `sandals`, `heels` | Puntera lisa, tiras abiertas o tacón visible en tres cuartos. |
+| `jacket`, `blazer`, `coat` | Chamarra con cierre, saco con solapas o abrigo largo de doble botonadura. |
+| `cardigan`, `vest` | Tejido abierto con botones o chaleco sin mangas en V. |
+| `hat`, `sunglasses` | Sombrero ajustado al arco o lentes translúcidos que dejan ver los ojos. |
+| `belt`, `scarf`, `bag` | Hebilla central, bufanda con un extremo al aire o bolso cruzado. |
+| `watch`, `jewelry` | Reloj sujeto a un puño vacío o collar corto bajo los ojos. |
+
+## Criterios para la siguiente prueba
+
+- Comprobar en dispositivo la playera negra en Medianoche y la blanca en Papel, a 88 puntos. Mantener las fotos originales sin tintar.
+- Conservar el nombre de la prenda junto a la ilustración. Si un detalle se pierde, priorizar la etiqueta.
+
+## Prompt de la lámina conceptual
+
+Usar como referencias Tenue con cuello Oxford y con camisa de rayas. Crear una lámina horizontal 3:2 con seis columnas iguales en el orden y los colores de la tabla, encabezadas por sus nombres. Alinear tres filas de fantasmas idénticos con cabeza redonda, lados rectos, ojos ovalados y degradado inferior, sin boca ni extremidades. Primera fila con cuello marfil y dos botones, segunda con blusa azul claro de mangas abullonadas y lazo, tercera con vestido rojo de tirantes y falda plisada. Mantener la ropa igual en todas las columnas. Formas planas, sin contornos gruesos ni sombras.

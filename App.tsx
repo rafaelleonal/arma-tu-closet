@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { Tab } from './src/components/AppChrome';
 import { FeedbackProvider } from './src/components/Feedback';
@@ -11,6 +12,12 @@ import { sweepSessionPhotos } from './src/storage/sessionPhotos';
 import { ThemeProvider } from './src/theme/ThemeProvider';
 import { I18nProvider } from './src/i18n';
 import { useWeather } from './src/weather/useWeather';
+
+// The native splash shows the ghost until the saved closet is read, so the app opens on its
+// content instead of passing through the loading screen.
+void SplashScreen.preventAutoHideAsync().catch(() => {});
+/** A read that never settles must not keep the splash up: the loading screen takes over. */
+const SPLASH_LIMIT_MS = 4000;
 
 export default function App() {
   const local = useLocalData();
@@ -38,6 +45,17 @@ function Main({ local }: { local: ReturnType<typeof useLocalData> }) {
   const [tab, setTab] = useState<Tab>('today');
   // A fitting-room session closed by force leaves its photos behind; no session is open yet.
   useEffect(() => void sweepSessionPhotos(), []);
+  const ready = (hydrated && !!data) || loadError;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+  useEffect(() => {
+    const timer = setTimeout(
+      () => void SplashScreen.hideAsync().catch(() => {}),
+      SPLASH_LIMIT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, []);
   if (!hydrated || !data)
     return <LoadingScreen error={loadError} onRetry={retry} />;
   const update: UpdateData = (fn) =>

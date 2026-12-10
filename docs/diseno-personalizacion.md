@@ -16,40 +16,23 @@ Actualizado: 9 de noviembre de 2026. Criterios de diseño de la app local de Exp
 
 Un estilo es una preferencia declarada, no una propiedad descubierta en una foto. Con los atributos actuales, el motor solo puede aproximarlo mediante reglas explicables. No inferir material, corte, marca, silueta o ajuste corporal; no decir «aprendimos tu estilo» por completar el formulario.
 
-## Bienvenida y cuatro pasos
+## Bienvenida y cinco pasos con Tenue
 
-El onboarding es una conversación con las prendas ilustradas: en cada paso una prenda comenta en una burbuja y debajo va la pregunta, que es el encabezado para lectores de pantalla. Las ilustraciones son decorativas y se mueven solo si Reducir movimiento está apagado.
+Desde el 9/12/2026 el onboarding lo guía Tenue, el fantasma del icono ([Tenue.tsx](../src/components/Tenue.tsx)). En cada paso comenta en una burbuja y debajo va la pregunta, que es el encabezado para lectores de pantalla. Cambia de expresión según el momento: ojos felices, mirada hacia arriba o un guiño. Tenue toma el acento de cada tema (terracota en Lino, lavanda en Medianoche, rosa en Chicle…) y sus ojos el papel; se desvanece hacia abajo. La burbuja se asienta al aparecer y no se mueve con Reducir movimiento.
 
-Sigue la misma base que el resto de la app. Las prendas que hablan son stickers con su carita sobre el fondo de puntos, y lo que dicen va en la misma burbuja de Hoy, con la cola hacia quien habla. En la bienvenida el fondo de puntos ocupa toda la pantalla; en cada paso es una franja de borde a borde. Los estilos se eligen como stickers de palabra: cada opción es un hueco punteado con «+» y, al elegirla, queda el sticker con «✓», o con «✦» si es un estilo que la persona quiere probar, igual que en Mi estilo. El hueco y el sticker miden lo mismo, así que elegir no mueve el resto. El primer outfit se muestra como collage de stickers sobre puntos, con sus motivos en la voz de las prendas; con el clóset de ejemplo lleva la etiqueta «Ejemplo con prendas ficticias» y omite los motivos sobre uso, porque nadie ha usado esas prendas. En el pie, la acción principal es una píldora, **Lo hago después** queda al centro y **Atrás** es un botón redondo con flecha.
+Primero va la persona y la app, y al final la ropa ([Onboarding.tsx](../src/components/Onboarding.tsx)):
 
-En el primer arranque, antes del paso 1, la bienvenida muestra las prendas saludando, el nombre de la app, una frase de qué hace, **Empezar** y que no hace falta cuenta. No se persiste: si la persona cierra la app a mitad del alta, vuelve al paso guardado sin repetirla. Editar preferencias no la muestra.
+1. **Tu nombre.** Opcional; aparece en Hoy junto a la fecha.
+2. **Elige un tema.** Las mismas tarjetas de Ajustes. Al elegir uno, el resto del onboarding cambia en el acto.
+3. **¿Para qué te vistes casi siempre?** Una ocasión, en filas con un ejemplo cada una; es la de Hoy, así que cambia las ideas del día.
+4. **Tus colores.** El selector de Mi estilo, con cada color como una tarjeta grande de ese color.
+5. **¿Con qué ropa empezamos?** Dos tarjetas: con tu ropa o con el clóset de ejemplo. Al volver a personalizar, este paso termina con **¡Listo!** y no toca la ropa.
 
-| Paso | Decisión | Ayuda y resultado |
-|---|---|---|
-| 1. Hola | Nombre opcional y qué le cuesta más al vestirse. | La respuesta no se guarda. Cada opción responde con lo que la app hace de verdad: «Nunca le atino al clima» muestra la ciudad y «Quiero cambiar de estilo» activa **Algo nuevo** al elegir un objetivo. La ubicación se pide solo al pulsar **Usar mi ubicación**. |
-| 2. Tu estilo | Hasta tres estilos actuales y hasta tres a los que quiere acercarse. | Se puede continuar sin elegir. No convertir estilos en identidades fijas. |
-| 3. Colores | Preferir y evitar, ambos opcionales. | Una misma opción no puede quedar en ambos grupos. Explicar que evitar un color puede reducir las combinaciones. |
-| 4. Tu conjunto | Ve un conjunto con lo que eligió, ocasión habitual, tema y clóset propio o demo. | Con clóset vacío usa prendas de ejemplo identificadas y no las escribe en el documento. Elecciones explícitas «Vamos con mi ropa» y «Ver el clóset de ejemplo». Sin solicitudes de cámara o ubicación. |
+Los estilos (Así me visto y Quiero probar) ya no se preguntan aquí: viven en Mi estilo. Tampoco se pregunta qué se complica al vestirse ni la ciudad; el clima automático se activa desde la píldora de Hoy. No se pregunta género: la app no lo usa, y se pediría solo cuando una función lo necesite, diciendo para qué.
 
-La rotación ya no se pregunta aquí: parte de 3 días y se cambia en Mi estilo → Ajustes. Tampoco la vista, las explicaciones ni la vibración: el paso 4 pide solo el tema, y lo demás vive en Ajustes con un valor inicial razonable.
+En el primer arranque, antes del paso 1, la bienvenida muestra a Tenue grande y contento, «Qué bueno que llegaste.», una frase de qué hace, **Empezar** y que no hace falta cuenta. No se persiste: si la persona cierra la app a mitad del alta, vuelve al paso guardado sin repetirla. Editar preferencias no la muestra. En el pie, la acción principal es una píldora, **Lo hago después** queda al centro y **Atrás** es un botón redondo con flecha.
 
-Mostrar «n de 4», acción principal y «Atrás». Las elecciones anteriores se conservan al volver. No bloquear por nombre, estilo o ciudad vacíos; no añadir una pantalla obligatoria de confirmación. Sin ciudad, el clima sigue siendo manual.
-
-## Persistencia y volver a personalizar
-
-Guardar el progreso permite cerrar y continuar en el mismo paso. Un error de guardado debe indicarse; no afirmar que quedó guardado hasta que termine. Al finalizar, las decisiones se aplican a la app y sobreviven a reiniciar.
-
-La persona que ya tiene clóset abre «Mi estilo → Ajustes → Volver a personalizar» y repasa los cuatro pasos. Para un solo cambio no hace falta: los estilos, los colores, el tema, la ocasión y la ciudad se editan cada uno en su sitio. Conservar identificadores, fotos, conjuntos guardados e historial. La elección inicial demo/propio se limita al primer arranque; volver a personalizar no es una acción de restablecimiento. Al migrar datos existentes, usar valores iniciales seguros sin obligar a repetir el alta.
-
-## Funciones que dependen del backend
-
-Mientras una build no tenga servicio de IA configurado (`isAiAvailable`), Analizar foto, en prendas, se muestra como «Ya casi…» y no es un control. Las alternativas manuales siguen disponibles. Web en `localhost` y las builds con `EXPO_PUBLIC_AI_API_URL` muestran la acción real.
-
-El aviso solo aparece en desarrollo y en los perfiles `preview` y `testflight` de [eas.json](../eas.json), que definen `EXPO_PUBLIC_SHOW_COMING_SOON`. El perfil `production` lo oculta porque la [guía 2.1 de Apple](https://developer.apple.com/app-store/review/guidelines/) pide retirar el contenido provisional antes de enviar. Sube a TestFlight con `eas build --profile testflight` y a revisión con `--profile production`.
-
-## Colorimetría
-
-La prueba simula el drapeado de la colorimetría personal de Corea y Japón: la selfie rodeada de dos colores, lado a lado, y nueve elecciones. Decide la persona; no hay IA ni medición. La pregunta pide una piel «más uniforme» y orienta hacia ojeras, sombras y rojeces. Nunca se pide «más clara», para no premiar aclarar la piel. El resultado se presenta como «según lo que elegiste» y aclara que es una simulación.
+El [guardarropa de Tenue](guardarropa-tenue.md) incluye 14 variantes de tela para 12 tipos en los seis temas. Tenue lleva camisa al elegir el tema y cambia de ropa en Más detalles según el tipo y, para playera y vestido, el primer color.
 
 ## Tono de la app
 
@@ -57,14 +40,14 @@ La referencia es el [onboarding de Letterly](https://x.com/bthreeagency/status/2
 
 **Reglas de voz**
 
-1. **Un personaje habla.** Las prendas son un equipo con nombre: Tere (playera), Cami (camisa), Chama (chamarra), Teni (tenis) y Bufi (bufanda). Cada una se presenta y comenta en primera persona.
+1. **Un personaje habla.** Tenue, el fantasma, se presenta y comenta en primera persona. Las prendas no hablan ni tienen nombre: hasta el 9/12/2026 lo hacían Tere, Cami, Chama, Teni y Bufi, y se retiraron para que la app no dependa de la ropa si crece hacia el estilo de vida.
 2. **Burbuja y pregunta van separadas.** La burbuja es pequeña y conversa; la pregunta va sola, grande y es el encabezado para lectores de pantalla.
 3. **Reacciona a lo que dices.** Usa el nombre cuando lo hay y responde a cada elección diciendo lo que la app hace de verdad.
-4. **Los botones avanzan la historia.** «Vamos a tu clóset», «Ahora los colores», «Ver mi outfit». Saltar se dice sin culpa: «Lo hago después».
+4. **Los botones avanzan la historia.** «Empezar», «Este me gusta», «Ahora los colores». Saltar se dice sin culpa: «Lo hago después».
 5. **La confianza se dice con la misma voz, sin rodeos.** «Sin cuenta. Tus datos se quedan en tu teléfono.»
 6. **Cierre con nombre.** «Todo listo, Alex.»
 7. **Español natural y neutro.** Cálido y de tú, sin modismos fuertes ni chistes forzados. Se dice «outfit» en lugar de «conjunto».
-8. **El inglés no es una traducción literal.** Las mismas reglas con frases propias del inglés: contracciones (*I’m*, *We’re*), «outfit» e «item» en lugar de «garment». Las prendas conservan sus nombres (Tere, Cami, Chama, Teni, Bufi) y dicen qué son en inglés: «I’m Tere, your tee.» Los tonos de la colorimetría usan los nombres habituales en inglés (*Light Spring*, *Deep Winter*).
+8. **El inglés no es una traducción literal.** Las mismas reglas con frases propias del inglés: contracciones (*I’m*, *We’re*), «outfit» e «item» en lugar de «garment». Tenue habla igual en inglés: «I’m Tenue.» Los tonos de la colorimetría usan los nombres habituales en inglés (*Light Spring*, *Deep Winter*).
 
 Todo texto visible vive en los catálogos de [src/i18n](../src/i18n/): `es.ts` es la fuente y `en.ts` repite su forma. Un texto nuevo se escribe en los dos ([ADR-012](adr/0012-idiomas-con-catalogos-tipados.md)). El nombre de la app, «Tenue», no se traduce.
 
@@ -118,7 +101,7 @@ Al aparecer, cada sticker «se pega»: llega un poco más grande y girado, y se 
 
 El papel del sticker es claro en todos los temas, como un sticker real sobre cualquier superficie; por eso el dibujo no se tiñe con el tema en Hoy. Lo único del tema que se escribe sobre ese papel es la marca de un sticker de palabra («✦» o «✓»): usa el rol `stickerMark`, que en los temas claros es su acento y en Medianoche conserva el de Lino, porque un acento pensado para fondo oscuro no se lee sobre papel claro. Un test comprueba ese contraste en los seis temas. En iOS cada sticker se rasteriza (`shouldRasterizeIOS`): se dibuja una vez con su borde y su sombra y se reutiliza al desplazarse, porque la sombra de una vista sin fondo es costosa de calcular en cada cuadro. Los colores de la prenda siguen aparte, en la etiqueta con su nombre.
 
-Los motivos van en una burbuja con la voz de las prendas, como en el onboarding: «Hoy vamos en plan urbano.» en lugar de «Estilo: urbano». El dominio devuelve cada motivo como código ([reasons.ts](../src/domain/reasons.ts)) y [describe.ts](../src/i18n/describe.ts) lo dice en el idioma activo sin añadir afirmaciones; un texto que no reconoce se muestra tal cual. Se dicen hasta dos. Las advertencias no cambian de voz ni se ocultan al desactivar los motivos.
+Los motivos van en una burbuja con la voz de Tenue, como en el onboarding: «Hoy vamos en plan urbano.» en lugar de «Estilo: urbano». El dominio devuelve cada motivo como código ([reasons.ts](../src/domain/reasons.ts)) y [describe.ts](../src/i18n/describe.ts) lo dice en el idioma activo sin añadir afirmaciones; un texto que no reconoce se muestra tal cual. Se dicen hasta dos. Las advertencias no cambian de voz ni se ocultan al desactivar los motivos.
 
 **Algo nuevo** aparece junto al indicador de páginas cuando hay un objetivo de estilo; para lectores de pantalla se llama «Hoy me animo a algo nuevo». El aviso de categorías faltantes solo se muestra con ese modo encendido.
 
@@ -151,6 +134,10 @@ El clóset de ejemplo usó hasta el 10/11/2026 un perchero con prendas colgadas 
 El clóset vacío muestra, en una burbuja, lo que necesita un outfit y tres stickers de dibujo (arriba, abajo y calzado); debajo van **Agregar prenda** y **Ver el clóset de ejemplo**, que sigue siendo una elección explícita. La cuenta de prendas va sobre el título y **+ Agregar prenda** a su lado.
 
 En desarrollo, abajo a la izquierda hay una etiqueta pequeña «Prueba: Actual» que abre el selector de clósets de prueba ([CONTRIBUTING](../CONTRIBUTING.md)). Una app publicada no la muestra.
+
+Con el clóset vacío, Tenue dice el primer paso: agregar una prenda, y que con una de arriba, una de abajo y calzado arma el primer outfit. Debajo van tres huecos punteados con esos dibujos y **+ Agregar prenda**, con un borde que pasa despacio por los colores del tema ([GlowButton.tsx](../src/components/GlowButton.tsx)); con Reducir movimiento se queda quieto en el acento. **Ver el clóset de ejemplo** es un enlace debajo. Mientras está vacío no aparecen el botón de la cabecera ni **Armar outfit**.
+
+Al guardar una prenda con foto, las seis categorías se ven a la vez, cada una con su dibujo, y ninguna viene elegida: así una chamarra no se guarda como parte de arriba por costumbre ([CategoryGrid.tsx](../src/components/capture/CategoryGrid.tsx)). Los rótulos son «¿Qué prenda es?» y «Color»; la prenda ya no habla en esa pantalla.
 
 ## Las hojas
 
@@ -204,10 +191,10 @@ Se quedan, aunque sean texto: permisos y privacidad (qué foto sale del teléfon
 
 Las nueve ilustraciones de prendas siguen las referencias de Café Sinónimo aportadas por el usuario: una tinta, trazo redondo e irregular, espacios transparentes y caras pequeñas. Comparten recursos entre el clóset, los conjuntos y las vistas de apariencia. La tinta adapta el dibujo al tema; las muestras de color describen la prenda. Las fotos se muestran sin tintado.
 
-En Hoy cada dibujo se muestra como sticker: la misma ilustración sin carita sobre una silueta clara con borde troquelado. La carita se queda en el onboarding, donde las prendas hablan: allí las seis que aparecen son stickers con carita (`stickers/crew/`). Todos se generan con [garment-stickers.py](../scripts/garment-stickers.py) a partir de los originales, que no cambian.
+En Hoy cada dibujo se muestra como sticker: la misma ilustración sin carita sobre una silueta clara con borde troquelado. Las prendas con carita (`stickers/crew/`) ya no hablan en el onboarding; la chamarra con carita sigue en el probador, que solo existe en desarrollo. Todos se generan con [garment-stickers.py](../scripts/garment-stickers.py) a partir de los originales, que no cambian.
 
 Los dibujos son genéricos; su selección por categoría y algunas palabras del nombre no analiza la foto ni infiere estilo. La biblioteca todavía no distingue todos los tipos de prendas. [Archivos y prompts](../assets/garments/README.md). El nombre visible «Amplia» conserva el identificador persistido `editorial` para evitar un cambio de esquema innecesario.
 
-La marca dentro de la app es el mismo fantasma del icono ([AppLogo.tsx](../src/components/AppLogo.tsx)). En el onboarding y la pantalla de carga usa el color de texto del tema y se desvanece hacia abajo; los ojos toman el color del papel. Hasta el 8/12/2026 la marca fue un gancho con destello; sus [propuestas](../assets/brand/propuestas/02-en-el-gancho.svg) se conservan.
+La marca dentro de la app es el mismo fantasma del icono ([AppLogo.tsx](../src/components/AppLogo.tsx), que dibuja a [Tenue](../src/components/Tenue.tsx)). Toma el acento del tema y se desvanece hacia abajo; los ojos toman el color del papel. La pantalla de arranque nativa no conoce el tema: muestra el fantasma marino sobre el hueso del icono Niebla. Hasta el 8/12/2026 la marca fue un gancho con destello; sus [propuestas](../assets/brand/propuestas/02-en-el-gancho.svg) se conservan.
 
 Desde el 8/12/2026 el icono de la app es un fantasma que se desvanece, pensado para Tenue, el nombre visible de la app desde ese día. [Niebla](../assets/brand/app-icon.png) (marino sobre hueso) es el icono general y el de iOS en apariencia clara; [Crepúsculo](../assets/brand/app-icon-dark.png) (hueso sobre azul grisáceo) es el de iOS en apariencia oscura. No hay variante tintada ni icono adaptable de Android. Cada PNG mide 1024 px, no lleva transparencia y sale de su SVG vecino (`app-icon.svg`, `app-icon-dark.svg`), exportado con `qlmanage -t -s 1024` y aplanado a RGB.

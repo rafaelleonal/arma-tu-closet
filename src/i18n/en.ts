@@ -244,7 +244,9 @@ export const en: Copy = {
     add: 'Add item',
     build: 'Build an outfit',
     emptyHint:
-      'An outfit needs a top, a bottom and shoes; or a one-piece and shoes.',
+      'First step: add an item. With a top, a bottom and shoes I can put your first outfit together.',
+    emptySlots: ['Top', 'Bottom', 'Shoes'],
+    emptyProgress: '0 of 3 for your first outfit',
     showDemo: 'See the example closet',
   },
   style: {
@@ -475,7 +477,7 @@ export const en: Copy = {
     fitTitle: 'Fit · optional',
   },
   capture: {
-    hint: 'Lay me on a plain background',
+    hint: 'Lay it on a plain background',
     withoutPhoto: 'No photo',
     photoFailed: "We couldn't open that photo. Try another one.",
     noCamera:
@@ -485,11 +487,12 @@ export const en: Copy = {
     allow: 'Allow camera',
     retake: 'Retake photo',
     photoLabel: 'Photo of the garment',
-    iAm: 'I am',
-    myColor: 'My color',
+    iAm: 'What is it?',
+    myColor: 'Color',
+    categoryRequired: 'Choose what it is.',
     save: 'Save to closet',
-    saved: "I'm in your closet now",
-    combineHint: 'Shall we see what I go well with?',
+    saved: 'It’s in your closet now',
+    combineHint: 'Shall we see what it goes with?',
     another: 'Add another garment',
     editDetails: 'Edit details',
   },
@@ -667,7 +670,7 @@ export const en: Copy = {
     yourColorsHint: 'The ones you choose are added to your favorites.',
   },
   colorTest: {
-    introSay: 'I’m Bufi, the scarf. Let’s compare colors next to your face.',
+    introSay: 'Let’s compare colors next to your face.',
     introTitle: 'Your color analysis',
     steps: (count: number) => `It’s ${count} quick comparisons.`,
     tips: [
@@ -853,61 +856,54 @@ export const en: Copy = {
       `Simulation: ${name} over your photo, no picture generated`,
   },
   onboarding: {
-    outfitSay:
-      'I’m Teni, the sneakers. I put this together from what you told me.',
-    outfitTitle: 'Your first outfit',
-    occasionQuestion: 'What do you usually dress for?',
-    done: 'Done!',
-    startWith: 'Which clothes do we start with?',
-    ownClothes: 'Let’s use my clothes',
-    colorsSay: 'I’m Chama, the jacket. Let’s talk colors.',
-    colorsTitle: 'Which colors do you like?',
-    crewHello: 'Hi! I’m Tere.',
-    noPreview:
-      'Nothing came up with those choices. Adjust them whenever you like.',
-    exampleOutfit: 'Example outfit with made-up items',
-    exampleTag: 'Example with made-up items',
-    helloSay: (name: string) =>
-      name ? `Nice to meet you, ${name}. I’m Tere.` : 'Hi! I’m Tere, your tee.',
-    nameTitle: 'What’s your name?',
-    nameLabel: 'Your name, optional',
-    namePlaceholder: 'Your name · optional',
-    struggleQuestion: 'What’s hard about getting dressed?',
-    struggles: {
-      decide: {
-        label: 'I take too long to decide',
-        reply: 'I’ll handle that: every day I suggest up to three outfits.',
-      },
-      colors: {
-        label: 'Matching colors is hard',
-        reply:
-          'In a moment you’ll tell me which ones you like and which to avoid.',
-      },
-      weather: {
-        label: 'I never get the weather right',
-        reply:
-          'Tell me your city and I’ll match the warmth to today’s weather.',
-      },
-      style: {
-        label: 'I want to change my style',
-        reply: 'Tell me how you want to look and we’ll build toward it.',
-      },
-    },
-    cityTitle: 'Your city · optional',
-    closeLabel: 'Close personalization',
-    stepLabel: (step: number, total: number) => `Step ${step} of ${total}`,
-    later: 'I’ll do it later',
-    next: ['Let’s continue', 'Now the colors', 'See my outfit'],
-    styleSay: (name: string) =>
-      `${name ? `${name}, I’m` : 'I’m'} Cami, the shirt. Tell me about your clothes.`,
-    styleTitle: 'How do you usually dress?',
-    goalQuestion: 'And how would you like to look?',
-    styleHint: 'Up to 3 in each group · Optional',
+    welcomeTitle: 'So glad you’re here.',
     welcome:
-      'Tere, Cami and friends help you choose what to wear with the clothes you already have.',
-    welcomeStart: 'Let’s go to your closet',
+      'I’m Tenue. I help you decide what to wear with the clothes you already have.',
+    welcomeStart: 'Get started',
     welcomePrivacy: 'No account. Your data stays on your phone.',
     welcomePrivacyTryOn:
       'Your closet needs no account. Your photos only leave if you send them from the fitting room.',
+    nameSay: 'Before we open your closet, let’s get to know each other.',
+    nameTitle: 'What should I call you?',
+    nameLabel: 'Your name, optional',
+    namePlaceholder: 'Your name · optional',
+    nameHint: 'You’ll see it on Today, next to the date.',
+    themeSay: (name: string) =>
+      name
+        ? `Nice to meet you, ${name}. Now choose how I look.`
+        : 'Nice to meet you. Now choose how I look.',
+    themeTitle: 'Choose a theme',
+    themeHint: 'You can change it anytime in Settings.',
+    occasionSay: 'This helps me pick outfits that fit your day.',
+    occasionQuestion: 'What do you usually dress for?',
+    occasionHints: {
+      casual: 'Errands, school, a relaxed office',
+      work: 'Meetings, office, clients',
+      formal: 'Weddings, graduations, ceremonies',
+      sport: 'Gym, running, walking',
+      outing: 'Dinners, parties, weekends',
+    },
+    colorsSay: 'Almost there. Which colors do you like?',
+    colorsTitle: 'Your colors',
+    startSay: (name: string) =>
+      name ? `All set, ${name}. One last step.` : 'All set. One last step.',
+    startWith: 'Which clothes do we start with?',
+    ownClothes: 'With my clothes',
+    ownClothesHint:
+      'You photograph your items. With three I can put an outfit together.',
+    demoClothes: 'With the example closet',
+    demoClothesHint:
+      'Try the app with sample clothes and remove them whenever you like.',
+    editSay: 'Everything is saved. Your clothes stay where they are.',
+    done: 'Done!',
+    closeLabel: 'Close personalization',
+    stepLabel: (step: number, total: number) => `Step ${step} of ${total}`,
+    later: 'I’ll do it later',
+    next: [
+      'Let’s continue',
+      'I like this one',
+      'Now the colors',
+      'Let’s continue',
+    ],
   },
 };

@@ -16,7 +16,7 @@ export function ColorsStep({
   return (
     <>
       <Guide
-        kind="jacket"
+        mood="happy"
         say={t.onboarding.colorsSay}
         title={t.onboarding.colorsTitle}
       />

@@ -3,12 +3,12 @@ import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MotionIn } from '../Feedback';
 import { Dots } from '../Dots';
+import { Tenue } from '../Tenue';
 import { Button, useUI } from '../ui';
-import { Crew } from './Crew';
-import { OnboardingLogo } from './OnboardingChrome';
 import { useCopy } from '../../i18n';
 import { useTryOnRoute } from '../../hooks/useAccount';
 
+/** Tenue says hello before anything is asked. */
 export function Welcome({
   onStart,
   onTryOn,
@@ -36,31 +36,40 @@ export function Welcome({
           paddingBottom: 18,
         }}
       >
-        <OnboardingLogo />
-        <View style={{ flex: 1, justifyContent: 'center' }}>
+        <View
+          style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+        >
           <MotionIn trigger="welcome">
-            <Crew />
-            <Text
-              accessibilityRole="header"
-              style={{
-                fontSize: 44,
-                lineHeight: 48,
-                fontWeight: '600',
-                letterSpacing: -2,
-                color: palette.ink,
-                marginTop: 40,
-              }}
-            >
-              {t.common.appName}
-            </Text>
-            <Text
-              style={[
-                s.subtitle,
-                { fontSize: 16, lineHeight: 24, marginTop: 14 },
-              ]}
-            >
-              {t.onboarding.welcome}
-            </Text>
+            <View style={{ alignItems: 'center' }}>
+              <Tenue mood="happy" size={180} />
+              <Text
+                accessibilityRole="header"
+                style={{
+                  fontSize: 40,
+                  lineHeight: 44,
+                  fontWeight: '600',
+                  letterSpacing: -1.5,
+                  color: palette.ink,
+                  marginTop: 28,
+                  textAlign: 'center',
+                }}
+              >
+                {t.onboarding.welcomeTitle}
+              </Text>
+              <Text
+                style={[
+                  s.subtitle,
+                  {
+                    fontSize: 17,
+                    lineHeight: 25,
+                    marginTop: 14,
+                    textAlign: 'center',
+                  },
+                ]}
+              >
+                {t.onboarding.welcome}
+              </Text>
+            </View>
           </MotionIn>
         </View>
         <Button
@@ -79,7 +88,7 @@ export function Welcome({
         <Text
           style={[
             s.subtitle,
-            { fontSize: 11, textAlign: 'center', marginTop: 14 },
+            { fontSize: 12, textAlign: 'center', marginTop: 14 },
           ]}
         >
           {/* With a route that sends photos, «your data stays on your phone» stops being true. */}
