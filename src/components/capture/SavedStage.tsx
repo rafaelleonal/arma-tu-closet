@@ -4,6 +4,7 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
 import { Dots } from '../Dots';
+import { Tenue } from '../Tenue';
 import { NameTag } from '../NameTag';
 import { Button, useUI } from '../ui';
 import { RoundClose } from './RoundClose';
@@ -66,13 +67,18 @@ export function SavedStage({
           </Text>
         ) : (
           <>
-            <Text
-              accessibilityRole="header"
-              accessibilityLiveRegion="polite"
-              style={[s.sectionTitle, styles.title]}
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
             >
-              {t.capture.saved}
-            </Text>
+              <Tenue scene="hanger" kind="shirt" mood="happy" size={54} />
+              <Text
+                accessibilityRole="header"
+                accessibilityLiveRegion="polite"
+                style={[s.sectionTitle, styles.title]}
+              >
+                {t.capture.saved}
+              </Text>
+            </View>
             {canCombine ? (
               <Text style={[s.subtitle, { textAlign: 'center' }]}>
                 {t.capture.combineHint}
@@ -108,6 +114,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: 24 },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
   photo: { width: 160, height: 200, borderRadius: 22, borderWidth: 1 },
-  title: { fontSize: 24, textAlign: 'center', marginBottom: 0, marginTop: 6 },
+  title: {
+    flexShrink: 1,
+    fontSize: 24,
+    textAlign: 'center',
+    marginBottom: 0,
+    marginTop: 6,
+  },
   edit: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });

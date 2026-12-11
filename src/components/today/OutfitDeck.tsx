@@ -12,6 +12,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Outfit, WardrobeItem } from '../../domain';
 import { reasonText, useCopy, warningText } from '../../i18n';
 import type { Palette } from '../../theme/ThemeProvider';
+import { Companion } from '../style/CompanionPicker';
+import type { CompanionLook } from '../../storage/schema';
 import { Bubble } from '../Bubble';
 import { useFeedback } from '../Feedback';
 import { useUI } from '../ui';
@@ -24,6 +26,7 @@ const BLEED = 24;
 const MAX_CONTENT = 880;
 
 interface OutfitDeckProps {
+  companionLook?: CompanionLook;
   outfits: Outfit[];
   compact: boolean;
   showReasons: boolean;
@@ -100,6 +103,7 @@ export function OutfitDeck(props: OutfitDeckProps) {
                 <OutfitNotes
                   outfit={outfit}
                   showReasons={showReasons}
+                  companionLook={props.companionLook}
                   caption={props.captions?.[outfit.id]}
                 />
                 <OutfitStage
@@ -152,7 +156,9 @@ function OutfitNotes({
   outfit,
   showReasons,
   caption,
+  companionLook,
 }: {
+  companionLook?: CompanionLook;
   outfit: Outfit;
   showReasons: boolean;
   caption?: React.ReactNode;
@@ -165,7 +171,14 @@ function OutfitNotes({
     <View style={styles.notes}>
       {caption}
       {reasons.length ? (
-        <Bubble>{reasons.map((code) => reasonText(t, code)).join(' ')}</Bubble>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {companionLook && <Companion look={companionLook} size={50} />}
+          <View style={{ flex: 1 }}>
+            <Bubble tail={companionLook ? 'left' : 'down'}>
+              {reasons.map((code) => reasonText(t, code)).join(' ')}
+            </Bubble>
+          </View>
+        </View>
       ) : null}
       {outfit.warnings.map((warning) => (
         <Text key={warning} style={styles.warning}>

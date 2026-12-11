@@ -45,7 +45,18 @@ export interface Profile {
 }
 export const LANGUAGE_IDS = ['es', 'en'] as const;
 export type LanguageId = (typeof LANGUAGE_IDS)[number];
+export const COMPANION_LOOKS = [
+  'classic',
+  'headphones',
+  'scarf',
+  'matcha',
+  'bow',
+  'sun',
+  'coffee',
+] as const;
+export type CompanionLook = (typeof COMPANION_LOOKS)[number];
 export interface Appearance {
+  companionLook?: CompanionLook;
   themeId: ThemeId;
   outfitLayout: 'editorial' | 'compact';
   showReasons: boolean;
@@ -264,6 +275,8 @@ function personalizedLocalData(
     typeof profile.name === 'string' &&
     styles(profile.styleIds) &&
     record(appearance) &&
+    (appearance.companionLook === undefined ||
+      known(appearance.companionLook, COMPANION_LOOKS)) &&
     known(appearance.themeId, THEME_IDS) &&
     known(appearance.outfitLayout, ['editorial', 'compact']) &&
     typeof appearance.showReasons === 'boolean' &&

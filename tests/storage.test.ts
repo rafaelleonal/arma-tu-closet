@@ -6,6 +6,7 @@ import {
   createDefaultContext,
 } from '../src/domain';
 import {
+  COMPANION_LOOKS,
   MAX_WEB_PAYLOAD_CHARS,
   createLocalData,
   createDefaultAppearance,
@@ -540,4 +541,26 @@ test('rechaza un tipo de otra categoría, valores desconocidos y un look inváli
       false,
       JSON.stringify(look),
     );
+});
+
+test('companion looks persist across launches and remain optional for existing closets', () => {
+  const data = fixture();
+  assert.equal(
+    parseLocalData(serializeLocalData(data)).appearance.companionLook,
+    undefined,
+  );
+  for (const look of COMPANION_LOOKS) {
+    data.appearance.companionLook = look;
+    assert.equal(
+      parseLocalData(serializeLocalData(data)).appearance.companionLook,
+      look,
+    );
+  }
+  assert.equal(
+    isLocalData({
+      ...data,
+      appearance: { ...data.appearance, companionLook: 'unknown' },
+    }),
+    false,
+  );
 });

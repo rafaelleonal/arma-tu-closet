@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Outfit } from '../../domain';
 import type { Palette } from '../../theme/ThemeProvider';
+import { Tenue } from '../Tenue';
 import { OutfitCollage } from '../OutfitCollage';
 import { useUI } from '../ui';
 import { useCopy } from '../../i18n';
@@ -65,7 +66,10 @@ export function SavedShelf({
           ))}
         </ScrollView>
       ) : (
-        <Text style={s.subtitle}>{t.saved.empty}</Text>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+          <Tenue kind="shirt" mood="happy" size={64} />
+          <Text style={[s.subtitle, { flex: 1 }]}>{t.saved.empty}</Text>
+        </View>
       )}
     </>
   );

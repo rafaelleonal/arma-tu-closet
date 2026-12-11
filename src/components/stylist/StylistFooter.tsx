@@ -1,6 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useCopy } from '../../i18n';
+import { TenuePending } from '../TenuePending';
 import { Button, useUI } from '../ui';
 
 /** The privacy line next to the only action that sends anything, and a way out while it waits. */
@@ -13,7 +14,7 @@ export function StylistFooter({
   onAsk: () => void;
   onCancel: () => void;
 }) {
-  const { palette, s } = useUI();
+  const { s } = useUI();
   const t = useCopy();
   const copy = t.stylist;
   return (
@@ -23,18 +24,7 @@ export function StylistFooter({
       </Text>
       {pending ? (
         <>
-          <View
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={copy.pending}
-            accessibilityLiveRegion="polite"
-            style={[s.row, { minHeight: 48 }]}
-          >
-            <ActivityIndicator color={palette.ink} />
-            <Text style={{ flex: 1, color: palette.ink, fontSize: 13 }}>
-              {copy.pending}
-            </Text>
-          </View>
+          <TenuePending kind="blazer" label={copy.pending} />
           <Button secondary label={copy.cancel} onPress={onCancel} />
         </>
       ) : (

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Context } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
 import type { UpdateData } from '../hooks/useLocalData';
 import { SaveErrorBanner } from '../components/AppChrome';
+import { TenuePending } from '../components/TenuePending';
 import { AppLogo } from '../components/AppLogo';
 import { Onboarding, type OnboardingEntry } from '../components/Onboarding';
 import { Button, useUI } from '../components/ui';
@@ -25,9 +26,9 @@ export function LoadingScreen({
   const t = useCopy();
   return (
     <SafeAreaView style={[styles.loading, { backgroundColor: palette.paper }]}>
-      <AppLogo />
       {error ? (
         <>
+          <AppLogo />
           <Text
             accessibilityRole="alert"
             style={[s.subtitle, { textAlign: 'center', marginVertical: 24 }]}
@@ -37,7 +38,7 @@ export function LoadingScreen({
           <Button label={t.common.retry} onPress={onRetry} />
         </>
       ) : (
-        <ActivityIndicator color={palette.green} />
+        <TenuePending scene="boxes" label={t.storage.opening} />
       )}
     </SafeAreaView>
   );

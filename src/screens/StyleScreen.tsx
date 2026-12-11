@@ -11,6 +11,7 @@ import type { UpdateData } from '../hooks/useLocalData';
 import { useStylistAvailable } from '../hooks/useStylist';
 import { ActivityGrid } from '../components/activities/ActivityGrid';
 import { ColorPicker, type ColorMode } from '../components/ColorPicker';
+import { CompanionPicker } from '../components/style/CompanionPicker';
 import { SavedShelf } from '../components/style/SavedShelf';
 import { SettingsButton } from '../components/style/SettingsButton';
 import { StyleBoard } from '../components/style/StyleBoard';
@@ -125,6 +126,15 @@ export function StyleScreen({
           onSave={saveGoal}
         />
       ) : null}
+      <CompanionPicker
+        value={data.appearance.companionLook ?? 'classic'}
+        onChange={(companionLook) =>
+          update((current) => ({
+            ...current,
+            appearance: { ...current.appearance, companionLook },
+          }))
+        }
+      />
       <SavedShelf outfits={data.savedOutfits} onOpen={onOpenOutfit} />
       <Text style={[s.sectionTitle, { marginTop: 34, marginBottom: 6 }]}>
         {t.style.routine}

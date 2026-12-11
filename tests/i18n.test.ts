@@ -90,7 +90,7 @@ test('outfits saved before the codes keep their reasons, now in the active langu
   );
   assert.equal(
     reasonText(es, 'Abrigo estimado para 22 °C'),
-    'Calculamos el abrigo para 22 °C.',
+    'Elegí el nivel de abrigo para 22 °C.',
   );
   assert.equal(
     warningText(en, 'Revisa el abrigo para 8 °C'),

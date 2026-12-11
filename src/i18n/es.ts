@@ -191,7 +191,7 @@ export const es = {
   /** In the garments' voice; they reword a reason and never add a claim. */
   reasons: {
     style: (styles: string) => `Hoy vamos en plan ${styles}.`,
-    lightlyUsed: 'Traemos prendas que casi no usas.',
+    lightlyUsed: 'Incluí una prenda con pocos usos registrados.',
     occasion: {
       casual: 'Vamos bien para tu día a día.',
       work: 'Vamos bien para el trabajo.',
@@ -199,8 +199,8 @@ export const es = {
       sport: 'Vamos bien para moverte.',
       outing: 'Vamos bien para salir.',
     } as Record<Occasion, string>,
-    warmth: (degrees: number) => `Calculamos el abrigo para ${degrees} °C.`,
-    favoriteColor: 'Llevamos un color que te gusta.',
+    warmth: (degrees: number) => `Elegí el nivel de abrigo para ${degrees} °C.`,
+    favoriteColor: 'Incluí uno de tus colores favoritos.',
     rotation: (days: number) => `Llevamos ${days} días sin uso registrado.`,
     rainReady: 'Calzado y capa van marcados para lluvia.',
     oneColor: 'Vamos en un solo color.',
@@ -216,7 +216,7 @@ export const es = {
     recommendation: (problem: RecommendationProblem): string => {
       switch (problem.kind) {
         case 'empty':
-          return 'Tu clóset está vacío. Agrega tu primera prenda.';
+          return 'Empieza con una prenda que uses mucho. Puedes tomarle una foto o agregarla por nombre.';
         case 'pinned-gone':
           return 'La prenda ya no está en tu clóset.';
         case 'pinned-unavailable':
@@ -256,6 +256,7 @@ export const es = {
     'demo2-boots-brown': 'Botines café',
   } as Record<string, string>,
   storage: {
+    opening: 'Abriendo tu clóset…',
     loadFailed:
       'No pudimos abrir tus datos locales. No los reemplazamos. Intenta de nuevo; si persiste, conserva los datos del navegador o la app para poder recuperarlos.',
     saveFailedBecause: (reason: string) =>
@@ -273,10 +274,11 @@ export const es = {
   today: {
     title: 'Hoy',
     aiChosen: 'Propuesta principal elegida con IA.',
-    aiPending: 'Consultando…',
+    aiPending: 'Estoy comparando tus outfits…',
     aiChoose: 'Elegir con IA',
-    aiFailed: 'No se pudo consultar la IA.',
-    emptyTitle: 'Todavía no hay outfits',
+    aiFailed: 'La IA no pudo elegir esta vez. Tus outfits siguen aquí.',
+    firstOutfit: 'Vamos a armar tu primer outfit',
+    emptyTitle: 'Veamos qué podemos combinar',
     noMoreIdeas: 'Ya no tengo más ideas para hoy.',
     goToCloset: 'Ir a mi clóset',
     showPrevious: 'Ver las anteriores',
@@ -295,6 +297,19 @@ export const es = {
     emptySlots: ['Arriba', 'Abajo', 'Calzado (opcional)'],
     emptyProgress: '0 de 2 para tu primer outfit',
     showDemo: 'Ver el clóset de ejemplo',
+  },
+  companion: {
+    title: 'Tu Tenue',
+    hint: 'Elige cómo aparece al explicarte un outfit en Hoy.',
+    looks: {
+      headphones: 'Audífonos',
+      scarf: 'Bufanda',
+      classic: 'Clásico',
+      matcha: 'Matcha',
+      bow: 'Moño',
+      sun: 'Lentes',
+      coffee: 'Café',
+    },
   },
   style: {
     title: 'Mi estilo',
@@ -383,7 +398,7 @@ export const es = {
     save: 'Guardar outfit',
     unsave: 'Quitar outfit de guardados',
     wore: 'Hoy me lo puse',
-    another: 'Prefiero otro',
+    another: 'Ver otra idea',
     title: 'Tu outfit',
     savedNote: 'Guardado tal como estaba; no considera el clima de hoy.',
     page: (page: number, total: number) => `Idea ${page} de ${total}`,
@@ -558,7 +573,7 @@ export const es = {
     cutting: 'Quitando fondo…',
     cut: 'Quitar fondo',
     cutLocal: 'Se hace en este teléfono; la foto no se envía.',
-    analyzing: 'Analizando…',
+    analyzing: 'Estoy revisando tu prenda…',
     retryAnalysis: 'Reintentar análisis',
     analyzeAgain: 'Analizar de nuevo',
     analyze: 'Analizar foto',
@@ -642,7 +657,8 @@ export const es = {
     byYou: 'Creado por ti',
     saved: 'Guardado',
     items: (count: number) => `${count} prendas`,
-    empty: 'Todavía no guardas ningún outfit. Toca ♡ en Hoy para guardar uno.',
+    empty:
+      '¿Un outfit que quieras repetir? Toca el corazón en Hoy y te lo guardo aquí.',
   },
   styleBoard: {
     current: 'Así me visto',

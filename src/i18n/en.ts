@@ -165,7 +165,7 @@ export const en: Copy = {
   },
   reasons: {
     style: (styles: string) => `Today we’re going ${styles}.`,
-    lightlyUsed: 'We bring items you hardly wear.',
+    lightlyUsed: 'I included an item with few recorded wears.',
     occasion: {
       casual: 'We’re made for your everyday.',
       work: 'We’re made for work.',
@@ -173,7 +173,7 @@ export const en: Copy = {
       sport: 'We’re made for moving.',
       outing: 'We’re made for going out.',
     },
-    warmth: (degrees: number) => `We worked out the warmth for ${degrees} °C.`,
+    warmth: (degrees: number) => `I chose layers for ${degrees} °C.`,
     favoriteColor: 'We’re wearing a color you like.',
     rotation: (days: number) => `No wear logged for us in ${days} days.`,
     rainReady: 'Shoes and layer are marked for rain.',
@@ -190,7 +190,7 @@ export const en: Copy = {
     recommendation: (problem) => {
       switch (problem.kind) {
         case 'empty':
-          return 'Your closet is empty. Add your first item.';
+          return 'Start with something you wear often. Take a photo or add it by name.';
         case 'pinned-gone':
           return 'That item is no longer in your closet.';
         case 'pinned-unavailable':
@@ -229,6 +229,7 @@ export const en: Copy = {
     'demo2-boots-brown': 'Brown ankle boots',
   },
   storage: {
+    opening: 'Opening your closet…',
     loadFailed:
       'We couldn’t open your local data. It wasn’t replaced. Try again; if it keeps happening, keep the browser or app data so it can be recovered.',
     saveFailedBecause: (reason: string) =>
@@ -246,10 +247,11 @@ export const en: Copy = {
   today: {
     title: 'Today',
     aiChosen: 'Top pick chosen with AI.',
-    aiPending: 'Asking…',
+    aiPending: 'I’m comparing your outfits…',
     aiChoose: 'Choose with AI',
-    aiFailed: 'Couldn’t reach the AI.',
-    emptyTitle: 'No outfits yet',
+    aiFailed: 'The AI couldn’t pick this time. Your outfits are still here.',
+    firstOutfit: 'Let’s put together your first outfit',
+    emptyTitle: 'Let’s see what we can pair',
     noMoreIdeas: 'I’m out of ideas for today.',
     goToCloset: 'Go to my closet',
     showPrevious: 'Show earlier ones',
@@ -268,6 +270,19 @@ export const en: Copy = {
     emptySlots: ['Top', 'Bottom', 'Shoes (optional)'],
     emptyProgress: '0 of 2 for your first outfit',
     showDemo: 'See the example closet',
+  },
+  companion: {
+    title: 'Your Tenue',
+    hint: 'Choose how Tenue looks when explaining an outfit in Today.',
+    looks: {
+      headphones: 'Headphones',
+      scarf: 'Scarf',
+      classic: 'Classic',
+      matcha: 'Matcha',
+      bow: 'Bow',
+      sun: 'Shades',
+      coffee: 'Coffee',
+    },
   },
   style: {
     title: 'My style',
@@ -529,7 +544,7 @@ export const en: Copy = {
     cutting: 'Removing background…',
     cut: 'Remove background',
     cutLocal: 'It happens on this phone; the photo isn’t sent.',
-    analyzing: 'Analyzing…',
+    analyzing: 'I’m checking the details of your garment…',
     retryAnalysis: 'Retry analysis',
     analyzeAgain: 'Analyze again',
     analyze: 'Analyze photo',
@@ -614,7 +629,8 @@ export const en: Copy = {
     byYou: 'Made by you',
     saved: 'Saved',
     items: (count: number) => `${count} items`,
-    empty: 'You haven’t saved any outfits yet. Tap ♡ in Today to save one.',
+    empty:
+      'Found an outfit you’d wear again? Tap the heart in Today and I’ll keep it here.',
   },
   styleBoard: {
     current: 'How I dress',

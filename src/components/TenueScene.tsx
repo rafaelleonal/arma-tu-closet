@@ -1,7 +1,11 @@
 import React from 'react';
-import { G, Image, Path } from 'react-native-svg';
+import { G, Image, Path, Rect } from 'react-native-svg';
 
 export type Scene =
+  | 'headphones'
+  | 'swatches'
+  | 'hanger'
+  | 'lens'
   | 'camera'
   | 'boxes'
   | 'coffee'
@@ -74,6 +78,57 @@ function Foreground({
   scene: Exclude<Scene, 'mirror' | 'umbrella'>;
 }) {
   switch (scene) {
+    case 'headphones':
+      return (
+        <Image
+          href={require('../../assets/tenue-scenes/headphones.png')}
+          x={218}
+          y={252}
+          width={588}
+          height={335}
+          preserveAspectRatio="none"
+        />
+      );
+    case 'swatches':
+      return (
+        <G transform="translate(610 695) rotate(8)">
+          <Rect
+            width={144}
+            height={248}
+            rx={15}
+            fill="#bfa2c4"
+            transform="rotate(-30 70 220)"
+          />
+          <Rect
+            width={144}
+            height={248}
+            rx={15}
+            fill="#dbb188"
+            transform="rotate(-8 70 220)"
+          />
+          <G transform="rotate(16 70 220)">
+            <Rect width={144} height={248} rx={15} fill="#f5e9d9" />
+            <Rect
+              x={18}
+              y={16}
+              width={108}
+              height={153}
+              rx={4}
+              fill="#779888"
+            />
+          </G>
+        </G>
+      );
+    case 'hanger':
+      return (
+        <Image
+          href={require('../../assets/garments/placeholders/hanger.png')}
+          x={518}
+          y={690}
+          width={340}
+          height={240}
+        />
+      );
     case 'matcha':
       return <Image href={matcha} x={635} y={616} width={222} height={394} />;
     case 'shaker':
@@ -122,6 +177,16 @@ function Foreground({
       );
     case 'bag':
       return <Image href={bag} x={538} y={635} width={348} height={386} />;
+    case 'lens':
+      return (
+        <Image
+          href={require('../../assets/tenue-scenes/lens.png')}
+          x={503}
+          y={382}
+          width={238}
+          height={284}
+        />
+      );
     case 'camera':
       return (
         <>

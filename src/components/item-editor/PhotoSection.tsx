@@ -2,6 +2,7 @@ import React from 'react';
 import { Linking, Platform, Text, View } from 'react-native';
 import type { GarmentSuggestion } from '../../ai/contracts';
 import { GarmentSuggestionReview } from '../GarmentSuggestionReview';
+import { TenuePending } from '../TenuePending';
 import { Button, ComingSoon, useUI } from '../ui';
 import { photoAnalysisAvailable } from './localPhoto';
 import type { GarmentPhoto } from './useGarmentPhoto';
@@ -127,7 +128,6 @@ function CutoutControls({ photo }: { photo: GarmentPhoto }) {
 }
 
 function analysisLabel(t: Copy, photo: GarmentPhoto) {
-  if (photo.analyzing) return t.photo.analyzing;
   if (photo.analysisError) return t.photo.retryAnalysis;
   return photo.suggestion ? t.photo.analyzeAgain : t.photo.analyze;
 }
@@ -146,12 +146,16 @@ function AnalysisControls({ photo }: { photo: GarmentPhoto }) {
       <Text style={[s.subtitle, { fontSize: 12, marginBottom: 12 }]}>
         {t.photo.analysisPrivacy}
       </Text>
-      <Button
-        secondary
-        label={analysisLabel(t, photo)}
-        disabled={photo.busy || photo.analyzing}
-        onPress={() => void photo.analyze()}
-      />
+      {photo.analyzing ? (
+        <TenuePending scene="swatches" kind="shirt" label={t.photo.analyzing} />
+      ) : (
+        <Button
+          secondary
+          label={analysisLabel(t, photo)}
+          disabled={photo.busy}
+          onPress={() => void photo.analyze()}
+        />
+      )}
       {photo.analyzing ? (
         <Button
           secondary

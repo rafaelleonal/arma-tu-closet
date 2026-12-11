@@ -18,6 +18,8 @@ import { OutfitDeck } from '../components/today/OutfitDeck';
 import { TRY_ON_CARD_SPACE, TryOnCard } from '../components/try-on/TryOnCard';
 import { WearMoreNudge } from '../components/today/WearMoreNudge';
 import { WeatherNotice, WeatherPill } from '../components/WeatherCard';
+import { TenuePending } from '../components/TenuePending';
+import { Tenue } from '../components/Tenue';
 import { Button, useUI } from '../components/ui';
 import { useI18n, type Copy } from '../i18n';
 import { withoutDemo, type OutfitActions } from './actions';
@@ -128,6 +130,7 @@ function Recommendations({
         // A new set of ideas starts again from its first page.
         key={ai.outfits.map((outfit) => outfit.id).join('|')}
         outfits={shown}
+        companionLook={data.appearance.companionLook ?? 'classic'}
         compact={data.appearance.outfitLayout === 'compact'}
         reserved={
           reserved + (data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0)
@@ -172,7 +175,8 @@ function AiChoiceControl({
   const { palette, s } = useUI();
   const { t } = useI18n();
   const note = [s.subtitle, { fontSize: 12 }];
-  const pending = choice.status === 'pending';
+  if (choice.status === 'pending')
+    return <TenuePending kind="blazer" label={t.today.aiPending} />;
   if (choice.status === 'ready')
     return (
       <Text accessibilityLiveRegion="polite" style={[note, { marginTop: 12 }]}>
@@ -183,8 +187,6 @@ function AiChoiceControl({
     <View style={[s.row, { marginTop: 4, gap: 12 }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: pending }}
-        disabled={pending}
         onPress={() => void choice.request()}
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
@@ -192,10 +194,10 @@ function AiChoiceControl({
           style={{
             fontSize: 13,
             fontWeight: '600',
-            color: pending ? palette.muted : palette.rust,
+            color: palette.rust,
           }}
         >
-          {pending ? t.today.aiPending : t.today.aiChoose}
+          {choice.status === 'failed' ? t.common.retry : t.today.aiChoose}
         </Text>
       </Pressable>
       {choice.status === 'failed' ? (
@@ -218,8 +220,17 @@ function NoOutfits({ data, update, recs, onTab }: TodayScreenProps) {
   return (
     <>
       <View style={[s.panel, { paddingVertical: 35 }]}>
-        <Text style={{ fontSize: 28, marginBottom: 14, color: palette.ink }}>
-          {t.today.emptyTitle}
+        <Tenue
+          scene={data.items.length ? undefined : 'boxes'}
+          kind={data.items.length ? 'sweater' : undefined}
+          mood="look"
+          size={80}
+        />
+        <Text
+          accessibilityRole="header"
+          style={{ fontSize: 28, marginBottom: 14, color: palette.ink }}
+        >
+          {data.items.length ? t.today.emptyTitle : t.today.firstOutfit}
         </Text>
         <Text style={s.subtitle}>{noOutfitsMessage(t, recs.result)}</Text>
         <View style={[s.row, { marginTop: 22, flexWrap: 'wrap' }]}>

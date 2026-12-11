@@ -89,3 +89,11 @@ La propiedad `scene` de `Tenue` combina objetos transparentes con el fantasma de
 Estas ilustraciones son iguales para todas las personas y no afectan las recomendaciones.
 
 [Ver colección](tenue-girly.png) · [Ver los siete temas](tenue-girly-temas.png)
+
+### Tu Tenue en Hoy
+
+En **Mi estilo → Tu Tenue** puedes elegir clásico, audífonos, bufanda, matcha, moño, lentes o café. La app guarda la elección en el teléfono. El fantasma aparece junto a los motivos de cada outfit cuando están activados en Hoy.
+
+En la captura de prendas, Tenue usa muestras de color durante el análisis y un gancho al confirmar que la prenda está en el clóset. Las esperas respetan la preferencia de movimiento reducido. [Ver las figuras](tenue-mi-estilo.png).
+
+Los 34 tipos de prenda disponen de una ilustración genérica para cuando falta la foto. Para registros antiguos, la app consulta el nombre dentro de su categoría. Cuando el tipo es desconocido, muestra un gancho o una etiqueta. [Ver las ilustraciones](tenue-prendas.png).

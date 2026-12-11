@@ -16,18 +16,7 @@ import {
   type IllustrationKind,
 } from './Garment';
 
-/** Face-free drawings on their own die-cut paper; made by scripts/garment-stickers.py. */
-const drawings: Record<IllustrationKind, ImageSourcePropType> = {
-  tee: require('../../assets/garments/stickers/tee.png'),
-  shirt: require('../../assets/garments/stickers/shirt.png'),
-  sweater: require('../../assets/garments/stickers/sweater.png'),
-  trousers: require('../../assets/garments/stickers/trousers.png'),
-  dress: require('../../assets/garments/stickers/dress.png'),
-  sneakers: require('../../assets/garments/stickers/sneakers.png'),
-  boots: require('../../assets/garments/stickers/boots.png'),
-  jacket: require('../../assets/garments/stickers/jacket.png'),
-  scarf: require('../../assets/garments/stickers/scarf.png'),
-};
+import { drawings } from './garmentDrawings';
 
 /** A sticker keeps its own light border on any theme, like a real one on any surface. */
 const PAPER = STICKER_PAPER;
