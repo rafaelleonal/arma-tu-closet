@@ -41,7 +41,10 @@ export function useGarmentPhoto(item?: WardrobeItem) {
   const [cutoutUri, setCutoutUri] = useState(item?.cutoutUri);
   const [cutoutSupported] = useState(isSubjectCutoutAvailable);
   const [cutting, setCutting] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [pickStage, setPickStage] = useState<'idle' | 'choosing' | 'saving'>(
+    'idle',
+  );
+  const busy = pickStage !== 'idle';
   const [error, setError] = useState('');
   const [permissionBlocked, setPermissionBlocked] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -84,7 +87,7 @@ export function useGarmentPhoto(item?: WardrobeItem) {
     const job = ++photoJob.current;
     setError('');
     setPermissionBlocked(false);
-    setBusy(true);
+    setPickStage('choosing');
     try {
       if (camera) {
         const permission = await cameraPermission(() => isPhotoJob(job));
@@ -102,6 +105,7 @@ export function useGarmentPhoto(item?: WardrobeItem) {
       const result = await launchPicker(camera);
       if (!isPhotoJob(job) || result.canceled) return;
       const asset = result.assets[0];
+      setPickStage('saving');
       const persisted = await persistPhoto(
         asset.uri,
         asset.base64,
@@ -114,14 +118,14 @@ export function useGarmentPhoto(item?: WardrobeItem) {
     } catch {
       if (isPhotoJob(job)) setError(t.photo.saveFailed);
     } finally {
-      if (isPhotoJob(job)) setBusy(false);
+      if (isPhotoJob(job)) setPickStage('idle');
     }
   }
   function remove() {
     cancelAll();
     setPhotoUri(undefined);
     setCutoutUri(undefined);
-    setBusy(false);
+    setPickStage('idle');
   }
   async function cutBackground() {
     if (!photoUri) return;
@@ -182,6 +186,7 @@ export function useGarmentPhoto(item?: WardrobeItem) {
     cutoutSupported,
     cutting,
     busy,
+    savingPhoto: pickStage === 'saving',
     error,
     setError,
     permissionBlocked,

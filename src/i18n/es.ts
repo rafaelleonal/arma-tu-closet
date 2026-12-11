@@ -564,6 +564,9 @@ export const es = {
     editDetails: 'Editar detalles',
   },
   photo: {
+    preparingPreview: 'Preparando tu foto…',
+    previewFailed:
+      'No pude mostrar la foto. Toca «Repetir foto» para elegir otra.',
     saving: 'Guardando foto…',
     choose: 'Elegir foto',
     take: 'Tomar foto',

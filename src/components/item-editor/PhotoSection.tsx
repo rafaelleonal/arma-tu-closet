@@ -24,7 +24,7 @@ export function PhotoSection({
         <Button
           secondary
           small
-          label={photo.busy ? t.photo.saving : t.photo.choose}
+          label={t.photo.choose}
           disabled={photo.busy}
           onPress={() => void photo.pick(false)}
           style={{ flex: 1 }}
@@ -38,6 +38,9 @@ export function PhotoSection({
           style={{ flex: 1 }}
         />
       </View>
+      {photo.savingPhoto && (
+        <TenuePending scene="camera" kind="tee" label={t.photo.saving} />
+      )}
       <ErrorText message={photo.error} />
       {photo.permissionBlocked && Platform.OS !== 'web' ? (
         <Button

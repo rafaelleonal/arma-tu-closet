@@ -1,12 +1,5 @@
-import React, { useState } from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { Category, WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
@@ -15,6 +8,7 @@ import { ColorChoices } from '../item-editor/Choices';
 import { capturedItem } from '../itemForm';
 import { Button, FieldLabel, useUI } from '../ui';
 import { CategoryGrid } from './CategoryGrid';
+import { PhotoPreview } from './PhotoPreview';
 import { RoundClose } from './RoundClose';
 import { persistShot, shotPreviewUri, type Shot } from './shot';
 
@@ -37,6 +31,7 @@ export function ConfirmStage({
 }) {
   const { palette } = useUI();
   const t = useCopy();
+  const previewUri = useMemo(() => shotPreviewUri(shot), [shot]);
   // Nothing starts chosen, so a default is never saved by accident.
   const [category, setCategory] = useState<Category>();
   const [colors, setColors] = useState<string[]>([]);
@@ -80,12 +75,7 @@ export function ConfirmStage({
         </Pressable>
       </View>
       <View style={styles.stage}>
-        <Image
-          accessibilityLabel={t.capture.photoLabel}
-          source={{ uri: shotPreviewUri(shot) }}
-          resizeMode="cover"
-          style={[styles.photo, { borderColor: palette.line }]}
-        />
+        <PhotoPreview key={shot.uri} uri={previewUri} />
       </View>
       <View
         style={[
@@ -156,13 +146,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingVertical: 16,
     alignItems: 'center',
-  },
-  photo: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 420,
-    borderRadius: 24,
-    borderWidth: 1,
   },
   panel: {
     maxHeight: '62%',

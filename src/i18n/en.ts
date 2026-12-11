@@ -535,6 +535,9 @@ export const en: Copy = {
     editDetails: 'Edit details',
   },
   photo: {
+    preparingPreview: 'Preparing your photo…',
+    previewFailed:
+      'I couldn’t display the photo. Go back and choose another one.',
     saving: 'Saving photo…',
     choose: 'Choose photo',
     take: 'Take photo',
