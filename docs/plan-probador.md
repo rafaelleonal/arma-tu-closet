@@ -4,12 +4,19 @@ Propuesta del 4 de diciembre de 2026 para la primera beta externa en iPhone. Aud
 
 **Decisión que queremos facilitar.** «Hoy llevo estos jeans. ¿Me pongo la chamarra verde o la de mezclilla?» La persona conserva una foto base, ve dos opciones sobre sí misma y decide qué ponerse. La comparación ilustra combinaciones de color y estilo. El ajuste físico, el largo real y la talla requieren probarse la prenda.
 
+## Visor de resultados y ejemplo local
+
+En **Mi clóset → Ver ejemplo del probador** se puede probar el visor aun con el clóset vacío. Las tres fotos de ejemplo vienen en la app y nunca entran al clóset ni al servicio de generación. «Ver animación» recorre las vistas cada 1,6 segundos. Elegir una vista manualmente pausa el recorrido.
+
+El mismo visor aparece al recibir resultados del probador. Abre en **Carrusel** y permite tocar una miniatura o deslizar la foto. **Espejo** oculta las miniaturas y permite deslizar en la zona del torso o usar las flechas. El selector conserva la foto elegida. El fundido dura 190 ms y se omite con Reducir movimiento. Los gestos recorren la foto original y las capas ya listas, sin pedir nuevas imágenes. El ejemplo está disponible independientemente de la ruta remota.
+
 ## Primera sesión y navegación
 
 | Dónde | Interacción propuesta | Destino |
 |---|---|---|
 | Bienvenida, antes del paso 1 | Una comparativa precargada con persona sintética, marcada «Ejemplo». Acciones «Probar con mi ropa» y «Personalizar mi clóset». | La primera abre el probador con el clóset propio vacío. La segunda conserva los cuatro pasos actuales. El ejemplo se visualiza sin insertar prendas. |
 | Hoy | Una tarjeta «Probador» encima de las sugerencias. Con dos chamarras elegibles muestra sus miniaturas. | Abre el mismo flujo. Quien terminó el onboarding antes encuentra la función aquí. |
+| Mi clóset, encima de las prendas | Tarjeta «Probador» con Tenue frente al espejo cuando hay prendas y el probador está disponible. | Abre el flujo de foto, selección y comparación. |
 | Mi clóset, detalle de una chamarra con foto | Acción «Ver cómo me queda» junto a «Combínala». | Abre con esa pieza seleccionada, directamente en la elección de foto personal. |
 | Salida | Cerrar vuelve al punto de entrada. Al salir de la bienvenida se puede continuar la personalización o entrar al clóset propio por elección explícita. | Reanudar y volver a personalizar conservan progreso, fotos y prendas. |
 
@@ -22,7 +29,7 @@ Mantener las tres pestañas Hoy, Mi clóset y Mi estilo. La beta cubre chamarras
 | Preparar | Foto vertical grande con cuerpo completo visible. Debajo, miniatura de chamarra seleccionada y carrusel de alternativas con nombre. «Elegir foto» permite cámara o fototeca. | Permiso denegado, foto faltante y prenda con solo ilustración. Dar alternativa para elegir otra foto. |
 | Confirmar | Mostrar ambas miniaturas. Explicar que las dos fotos se enviarán a OpenRouter y al proveedor concreto, para qué y cuánto tiempo se conservan según la ruta verificada. «Enviar fotos y generar» o «Volver». | Cambiar proveedor exige actualizar la información antes del envío. Al preparar o cambiar una foto, el envío sigue pendiente. |
 | Generar | Mantener visible la selección, indicar actividad y ofrecer «Cancelar». | Sin red, tiempo agotado, cuota agotada y resultado inválido tienen salida. Cancelar descarta una respuesta tardía; el proveedor podría haber cobrado una petición iniciada. |
-| Comparar | Misma escala y encuadre. Botones «Original», «Verde» y «Mezclilla» según las opciones generadas. Indicar «Vista aproximada» y ofrecer «Probar otra». | Alternar vistas ya generadas es instantáneo. Cada variante nueva parte de la foto original para evitar cambios acumulados. |
+| Comparar | Misma escala y encuadre. Botones «Original», «Verde» y «Mezclilla» según las opciones generadas. Indicar «Vista aproximada» y ofrecer «Probar otra». | En la vista individual, deslizar sobre la foto alterna las prendas listas. Mantener pulsado «Mantén para ver la original» muestra la foto base hasta soltar. Las miniaturas permiten elegir cada vista con un toque. «Combinar esta prenda» abre el compositor para la pieza del clóset elegida. Cada variante nueva parte de la foto original para evitar cambios acumulados. |
 
 La imagen ocupa la mayor parte de la pantalla y los controles quedan al alcance del pulgar. Reutilizar los stickers para identificar las prendas, roles de tema, botones y hojas de la [guía visual](diseno-personalizacion.md). Preparar un prototipo navegable con fotos sintéticas. Revisar a 320 y 390 puntos, seis temas (en especial Medianoche), texto grande, VoiceOver, foco, selección anunciada y comparación sin gestos obligatorios. Al cerrar, descartar fotos temporales y resultados de la sesión. Un conjunto válido ya identificado puede usar las acciones existentes de guardar o registrar uso por separado. Una imagen de prueba por sí sola no crea un conjunto ni un uso.
 

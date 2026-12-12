@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Ellipse, Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Palette } from '../theme/ThemeProvider';
 import { useFeedback } from './Feedback';
@@ -8,17 +9,67 @@ import { useCopy } from '../i18n';
 
 export type Tab = 'today' | 'closet' | 'style';
 
-const TABS = [
-  { id: 'today', icon: '☼' },
-  { id: 'closet', icon: '▥' },
-  { id: 'style', icon: '◌' },
-] as const;
+const TABS: readonly Tab[] = ['today', 'closet', 'style'];
+
+function TabIcon({
+  tab,
+  day,
+  color,
+  eye,
+}: {
+  tab: Tab;
+  day: number;
+  color: string;
+  eye: string;
+}) {
+  if (tab === 'today') {
+    return (
+      <Text
+        allowFontScaling={false}
+        style={{
+          color,
+          fontSize: 18,
+          lineHeight: 22,
+          fontWeight: '700',
+          fontVariant: ['tabular-nums'],
+        }}
+      >
+        {day}
+      </Text>
+    );
+  }
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" accessible={false}>
+      {tab === 'closet' ? (
+        <Path
+          d="M9.5 6a2.5 2.5 0 1 1 4.2 1.8L12 9.2v1.9l9 5.2c1.1.6.7 2.4-.6 2.4H3.6c-1.3 0-1.7-1.8-.6-2.4l9-5.2"
+          fill="none"
+          stroke={color}
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <>
+          <Path
+            d="M3 20.5V11a9 9 0 0 1 18 0v9.5q0 .7-.7.7H3.7q-.7 0-.7-.7Z"
+            fill={color}
+          />
+          <Ellipse cx={9.4} cy={10.6} rx={1.15} ry={2.15} fill={eye} />
+          <Ellipse cx={14.6} cy={10.6} rx={1.15} ry={2.15} fill={eye} />
+        </>
+      )}
+    </Svg>
+  );
+}
 
 export function TabBar({
   tab,
+  today,
   onChange,
 }: {
   tab: Tab;
+  today: string;
   onChange: (tab: Tab) => void;
 }) {
   const { palette } = useUI();
@@ -34,28 +85,29 @@ export function TabBar({
     <SafeAreaView edges={['bottom']} style={styles.tabBar}>
       <View style={styles.tabInner}>
         {TABS.map((value) => {
-          const selected = tab === value.id;
+          const selected = tab === value;
           return (
             <Pressable
               accessibilityRole="tab"
+              accessibilityLabel={labels[value]}
               accessibilityState={{ selected }}
               aria-selected={selected}
-              key={value.id}
+              key={value}
               onPress={() => {
                 if (selected) return;
                 feedback.selection();
-                onChange(value.id);
+                onChange(value);
               }}
-              style={styles.tab}
+              style={[styles.tab, selected && styles.tabSelected]}
             >
-              <Text
-                style={{
-                  fontSize: 23,
-                  color: selected ? palette.rust : palette.muted,
-                }}
-              >
-                {value.icon}
-              </Text>
+              <TabIcon
+                tab={value}
+                day={Number(today.slice(-2))}
+                color={
+                  selected || value === 'style' ? palette.rust : palette.muted
+                }
+                eye={palette.white}
+              />
               <Text
                 style={{
                   fontSize: 11,
@@ -63,9 +115,8 @@ export function TabBar({
                   fontWeight: selected ? '700' : '400',
                 }}
               >
-                {labels[value.id]}
+                {labels[value]}
               </Text>
-              {selected ? <View style={styles.tabDot} /> : null}
             </Pressable>
           );
         })}
@@ -153,32 +204,34 @@ export function DemoBanner({ onStart }: { onStart: () => void }) {
 const createStyles = (palette: Palette) =>
   StyleSheet.create({
     tabBar: {
-      borderTopWidth: 1,
-      borderColor: palette.line,
-      backgroundColor: palette.paper,
+      paddingHorizontal: 16,
+      paddingVertical: 6,
     },
     tabInner: {
       flexDirection: 'row',
-      maxWidth: 560,
+      maxWidth: 520,
       alignSelf: 'center',
       width: '100%',
+      padding: 5,
+      borderRadius: 36,
+      backgroundColor: palette.white,
+      shadowColor: '#000',
+      shadowOpacity: 0.09,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 3,
     },
     tab: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingTop: 10,
-      paddingBottom: 12,
-      gap: 4,
-      minHeight: 68,
+      paddingVertical: 5,
+      gap: 2,
+      minHeight: 50,
+      borderRadius: 28,
     },
-    tabDot: {
-      width: 4,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: palette.rust,
-      position: 'absolute',
-      bottom: 4,
+    tabSelected: {
+      backgroundColor: palette.wash,
     },
     notice: {
       position: 'absolute',

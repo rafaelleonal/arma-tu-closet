@@ -4,6 +4,9 @@ import type { WardrobeItem } from '../domain';
 import type { UpdateData } from '../hooks/useLocalData';
 import { DemoBanner } from '../components/AppChrome';
 import { ClosetGrid } from '../components/ClosetGrid';
+import { useTryOnAvailable } from '../hooks/useTryOn';
+import { MirrorDemo } from '../components/try-on/MirrorDemo';
+import { TryOnCard } from '../components/try-on/TryOnCard';
 import { GlowButton } from '../components/GlowButton';
 import { TenueSays } from '../components/onboarding/Guide';
 import { DrawingSticker } from '../components/Sticker';
@@ -17,6 +20,8 @@ export function ClosetScreen({
   onAdd,
   onEdit,
   onManual,
+  onTryOn,
+  previewCloset,
   onDemoReady,
 }: {
   items: WardrobeItem[];
@@ -24,9 +29,12 @@ export function ClosetScreen({
   onAdd: () => void;
   onEdit: (item: WardrobeItem) => void;
   onManual: () => void;
+  onTryOn: () => void;
+  previewCloset: boolean;
   onDemoReady: () => void;
 }) {
   const { s } = useUI();
+  const tryOnAvailable = useTryOnAvailable();
   const t = useCopy();
   return (
     <>
@@ -49,6 +57,7 @@ export function ClosetScreen({
           <DemoBanner onStart={() => update(withoutDemo)} />
         </View>
       ) : null}
+      <MirrorDemo />
       {!items.length ? (
         <EmptyCloset
           onAdd={onAdd}
@@ -61,8 +70,14 @@ export function ClosetScreen({
           }}
         />
       ) : (
-        // The example closet and a person's own garments look the same: a sticker album.
-        <ClosetGrid items={items} onEdit={onEdit} />
+        <>
+          {tryOnAvailable && !previewCloset ? (
+            <View style={{ marginBottom: 16 }}>
+              <TryOnCard suggested={[]} onPress={onTryOn} />
+            </View>
+          ) : null}
+          <ClosetGrid items={items} onEdit={onEdit} />
+        </>
       )}
       {items.length ? (
         <Button

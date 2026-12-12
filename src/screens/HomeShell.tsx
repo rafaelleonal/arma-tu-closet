@@ -117,6 +117,8 @@ export function HomeShell(props: HomeShellProps) {
                 onAdd={() => setEditor('capture')}
                 onEdit={qa.items ? () => {} : setEditor}
                 onManual={() => setManualOpen(true)}
+                previewCloset={!!qa.items}
+                onTryOn={() => setTryOn({})}
                 onDemoReady={() =>
                   autosave.noticeAfterSave(t.notices.demoReady)
                 }
@@ -145,6 +147,7 @@ export function HomeShell(props: HomeShellProps) {
         ) : null}
       </View>
       <TabBar
+        today={recs.today}
         tab={tab}
         onChange={(value) => {
           onTab(value);

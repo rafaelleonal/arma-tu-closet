@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { AccessibilityInfo, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
-import { useCopy, type Copy } from '../../i18n';
-import { useFeedback } from '../Feedback';
+import { useCopy } from '../../i18n';
+import { LookViewer, type Look } from './LookViewer';
 import { NameTag } from '../NameTag';
 import { Button, useUI } from '../ui';
-import { Mirror, PhotoBadge, QuietLink, TrayTitle } from './Mirror';
+
+import { QuietLink } from './Mirror';
 import {
   ORIGINAL,
   pendingGarments,
@@ -14,9 +15,7 @@ import {
   type TryOnGarment,
   type TryOnSession,
 } from './session';
-import { GarmentArt, Tile, TileRail } from './Tile';
-
-const SMALL = { width: 76, height: 88 } as const;
+import { GarmentArt } from './Tile';
 
 /** Where a jacket would sit on a full-length photo. Only the simulation draws it. */
 function SimulatedGarment({ garment }: { garment: TryOnGarment }) {
@@ -54,123 +53,28 @@ function SideBySide({ session }: { session: TryOnSession }) {
   );
 }
 
-/** What can be looked at: the person's photo, each picture made, those on their way, and one more. */
-function CompareRail({
-  session,
-  current,
-  onPick,
-  onAnother,
-}: {
-  session: TryOnSession;
-  /** The view in the frame; none while two are shown side by side. */
-  current?: string;
-  onPick: (key: string, name: string) => void;
-  onAnother: () => void;
-}) {
+function useLooks(session: TryOnSession) {
   const copy = useCopy().tryOn;
-  const person = session.personUri;
-  return (
-    <TileRail>
-      <Tile
-        {...SMALL}
-        art={
-          person ? (
-            <Image
-              accessible={false}
-              source={{ uri: person }}
-              resizeMode="cover"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : undefined
-        }
-        label={copy.myPhoto}
-        selected={current === ORIGINAL}
-        onPress={() => onPick(ORIGINAL, copy.myPhoto)}
-      />
-      {readyGarments(session).map((item) => (
-        <Tile
-          key={item.key}
-          {...SMALL}
-          art={<GarmentArt garment={item} />}
-          label={item.name}
-          selected={current === item.key}
-          onPress={() => onPick(item.key, item.name)}
-        />
-      ))}
-      {pendingGarments(session).map((item) => (
-        <Tile
-          key={item.key}
-          {...SMALL}
-          art={<GarmentArt garment={item} />}
-          label={item.name}
-          status="pending"
-          disabled
-          onPress={() => {}}
-        />
-      ))}
-      <Tile {...SMALL} mark="+" label={copy.another} onPress={onAnother} />
-    </TileRail>
-  );
+  const looks: Look[] = [
+    { key: ORIGINAL, name: copy.myPhoto, source: { uri: session.personUri } },
+  ];
+  for (const item of readyGarments(session)) {
+    const result = session.variants[item.key];
+    if (result.status !== 'ready') continue;
+    looks.push({
+      key: item.key,
+      name: item.name,
+      source: { uri: result.imageUri },
+      badge: result.simulated ? copy.simulated : copy.approximate,
+      overlay: result.simulated ? (
+        <SimulatedGarment garment={item} />
+      ) : undefined,
+      thumbnail: result.simulated ? <GarmentArt garment={item} /> : undefined,
+    });
+  }
+  return looks;
 }
 
-/** The decision's last step, for a garment that is in the closet. */
-function WearButton({
-  garment,
-  onWear,
-}: {
-  garment?: TryOnGarment;
-  onWear?: (itemId: string) => void;
-}) {
-  const copy = useCopy().tryOn;
-  const itemId = garment?.itemId;
-  if (!itemId || !onWear) return null;
-  return (
-    <Button
-      label={copy.wearThis}
-      onPress={() => onWear(itemId)}
-      style={styles.main}
-    />
-  );
-}
-
-/** What the frame holds now and how to say it: a result is approximate, a simulation is one. */
-function inView(
-  session: TryOnSession,
-  copy: Copy['tryOn'],
-  sideBySide: boolean,
-) {
-  const shown = shownView(session);
-  const results = readyGarments(session).flatMap((item) => {
-    const variant = session.variants[item.key];
-    return variant?.status === 'ready' ? [variant] : [];
-  });
-  const garment = shown.garment;
-  const simulated = sideBySide
-    ? results.some((variant) => variant.simulated)
-    : shown.simulated;
-  const named = (name: string) =>
-    shown.simulated ? copy.simulatedLabel(name) : copy.resultLabel(name);
-  return {
-    shown,
-    pictures: [
-      ...(session.personUri ? [session.personUri] : []),
-      ...results.map((variant) => variant.imageUri),
-    ],
-    label: garment ? named(garment.name) : copy.personLabel,
-    badge:
-      sideBySide || garment
-        ? simulated
-          ? copy.simulated
-          : copy.approximate
-        : undefined,
-  };
-}
-
-/**
- * The person's photo and every picture already made, in the same frame. A tap switches among
- * them and asks for nothing new; each picture says it is approximate, a simulation says it is
- * one, and the decision ends by wearing one of them.
- */
 export function CompareStage({
   session,
   insets,
@@ -187,62 +91,64 @@ export function CompareStage({
   onWear?: (itemId: string) => void;
   onClose: () => void;
 }) {
-  const { s } = useUI();
+  const { palette } = useUI();
   const copy = useCopy().tryOn;
-  const feedback = useFeedback();
   const [split, setSplit] = useState(false);
-  const canSplit = readyGarments(session).length >= 2;
-  const sideBySide = split && canSplit;
-  const { shown, pictures, label, badge } = inView(session, copy, sideBySide);
-  const garment = shown.garment;
-  const title = sideBySide ? copy.sideBySide : (garment?.name ?? copy.myPhoto);
-  function view(key: string, name: string) {
-    setSplit(false);
-    if (key === session.view) return;
-    feedback.selection();
-    onView(key);
-    AccessibilityInfo.announceForAccessibility(copy.viewing(name));
-  }
+  const { garment } = shownView(session);
+  const looks = useLooks(session);
+  const itemId = garment?.itemId;
+  const hasAction =
+    onWear &&
+    looks.some((look) =>
+      session.garments.some((item) => item.key === look.key && item.itemId),
+    );
   return (
-    <Mirror
+    <LookViewer
+      looks={looks}
+      current={session.view}
       insets={insets}
-      pictures={pictures}
-      shown={shown.uri}
-      label={label}
       onClose={onClose}
-      action={badge ? <PhotoBadge label={badge} /> : null}
-      overlay={
-        sideBySide ? (
-          <SideBySide session={session} />
-        ) : garment && shown.simulated ? (
-          <SimulatedGarment garment={garment} />
-        ) : null
-      }
+      onPick={(key) => {
+        setSplit(false);
+        onView(key);
+      }}
+      split={split ? <SideBySide session={session} /> : undefined}
+      splitBadge={looks[1]?.badge}
     >
-      <TrayTitle
-        trailing={
-          canSplit ? (
-            <QuietLink
-              label={sideBySide ? copy.oneByOne : copy.sideBySide}
-              onPress={() => setSplit((value) => !value)}
-            />
-          ) : null
-        }
-      >
-        {title}
-      </TrayTitle>
-      <CompareRail
-        session={session}
-        current={sideBySide ? undefined : session.view}
-        onPick={view}
-        onAnother={onAnother}
-      />
-      {garment ? (
-        <Text style={[s.subtitle, styles.note]}>{copy.fitNote}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text
+          style={{ flex: 1, color: palette.ink, fontWeight: '600' }}
+          numberOfLines={2}
+        >
+          {split ? copy.sideBySide : (garment?.name ?? copy.myPhoto)}
+        </Text>
+        {looks.length > 2 ? (
+          <QuietLink
+            label={split ? copy.oneByOne : copy.sideBySide}
+            onPress={() => setSplit((value) => !value)}
+          />
+        ) : null}
+        <QuietLink label={copy.another} onPress={onAnother} />
+      </View>
+      {pendingGarments(session).length ? (
+        <Text accessibilityLiveRegion="polite" style={{ color: palette.muted }}>
+          {copy.generating}
+        </Text>
       ) : null}
-      {/* Side by side there is no single garment in view to decide on. */}
-      <WearButton garment={sideBySide ? undefined : garment} onWear={onWear} />
-    </Mirror>
+      <Text style={[styles.note, { color: palette.muted }]}>
+        {copy.fitNote}
+      </Text>
+      {hasAction && !split ? (
+        <Button
+          label={copy.wearThis}
+          disabled={!itemId}
+          onPress={() => {
+            if (itemId) onWear?.(itemId);
+          }}
+          style={styles.main}
+        />
+      ) : null}
+    </LookViewer>
   );
 }
 

@@ -115,7 +115,7 @@ export function Tile({
       onPress={onPress}
       style={({ pressed }) => [{ width }, pressed && { opacity: 0.72 }]}
     >
-      <View style={[styles.ring, selected && { borderColor: palette.ink }]}>
+      <View style={[styles.ring, selected && { borderColor: palette.rust }]}>
         <View
           style={[
             styles.frame,

@@ -28,3 +28,7 @@ Las 10 fotos vienen de [Unsplash](https://unsplash.com) con la [Licencia de Unsp
 Se descartaron dos pares de tenis por llevar logo de marca, otro por quedar pegado a una bolsa y otro por tener la marca impresa en la plantilla.
 
 Al reemplazar o agregar una foto, actualiza esta tabla con autor, enlace y licencia.
+
+## Ejemplo del probador
+
+Las imágenes `mirror-original.jpg`, `mirror-denim.jpg` y `mirror-blazer.jpg` son tres vistas sintéticas generadas para Tenue con ImageGen y exportadas desde un tríptico de 1536 × 1024. Se pidió una misma foto vertical frente al espejo, con encuadre y pose constantes, con playera blanca, chamarra de mezclilla y blazer negro. Se usan exclusivamente en el ejemplo local de comparación.
