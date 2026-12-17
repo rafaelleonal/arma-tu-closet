@@ -14,7 +14,8 @@
     "server": "node --env-file-if-exists=.env.server --import tsx server/index.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "build:site": "node --import tsx website/build.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.101",

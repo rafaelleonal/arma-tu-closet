@@ -143,6 +143,10 @@ Límites actuales que afectan el uso:
 - No hay deshacer uso ni edición del historial. Los guardados conservan una instantánea; registrar uso revalida las prendas actuales. El compositor elige categorías, no es un lienzo para arrastrar prendas.
 - Sin tendencias, compras, pagos ni aprendizaje de gustos. La IA asiste en nombre, categoría, colores, tipo, estampado y corte de una prenda. En desarrollo también puede elegir entre conjuntos válidos y, como estilista, proponer looks con tu ropa; no conoce tendencias actuales y lo que falta es solo una descripción. Las restricciones de colores aplican a sugerencias e intercambios; el armado manual permite elegir entre las prendas disponibles.
 
+## Web informativa de Tenue
+
+`pnpm build:site` genera la portada y los términos en español e inglés en `website/dist/`. Abre `index.html` para revisarlos. Son páginas estáticas, separadas de Expo y del documento del clóset. [Fuentes, imágenes y publicación](website/README.md).
+
 ## Documentación y próximos pasos
 
 - [Prueba en iPhone](docs/prueba-iphone.md): conexión, cámara, permisos, vibración y cierre/reapertura.
