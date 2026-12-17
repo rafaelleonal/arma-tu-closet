@@ -3,11 +3,13 @@ import {
   type TryOnErrorCode,
   type TryOnResult,
 } from '../../ai/tryOn';
+import { changeBase } from './changeBase';
 import { garmentStatus, garmentsToSend, selectedGarments } from './queries';
 import {
   suggestTryOn,
   tryOnCandidates,
   type Context,
+  type Category,
   type Outfit,
   type WardrobeItem,
 } from '../../domain';
@@ -17,6 +19,7 @@ export interface TryOnGarment {
   key: string;
   name: string;
   colors: string[];
+  category?: Category;
   photoUri: string;
   cutoutUri?: string;
   /** Absent when the garment was photographed for this session and is not in the closet. */
@@ -54,10 +57,12 @@ export const MAX_SELECTED = 2;
 export interface TryOnSession {
   stage: TryOnStage;
   personUri?: string;
+  /** Kept to allow returning to the original after explicitly continuing from a result. */
+  originalUri?: string;
   garments: TryOnGarment[];
   /** In the order they were chosen. */
   selectedKeys: string[];
-  /** By garment key. Every variant was made from the current `personUri`, never from another variant. */
+  /** By garment key. Every variant belongs to the current base photo. Changing that base clears all operations. */
   variants: Record<string, TryOnVariant>;
   view: string;
 }
@@ -81,7 +86,9 @@ export type TryOnAction =
       keep?: boolean;
     }
   | { type: 'view'; view: string }
-  | { type: 'another' };
+  | { type: 'another' }
+  | { type: 'use-result' }
+  | { type: 'reset-base' };
 
 export const itemKey = (itemId: string) => `item:${itemId}`;
 
@@ -103,6 +110,7 @@ export function garmentFromItem(item: WardrobeItem): TryOnGarment {
     key: itemKey(item.id),
     name: item.name,
     colors: item.colors,
+    category: item.category,
     photoUri: item.photoUri ?? '',
     cutoutUri: item.cutoutUri,
     itemId: item.id,
@@ -153,6 +161,7 @@ function photo(session: TryOnSession, action: TryOnAction): TryOnSession {
         ...session,
         stage: 'pick',
         personUri: action.uri,
+        originalUri: action.uri,
         variants: {},
         view: ORIGINAL,
       };
@@ -273,6 +282,8 @@ export function reduceTryOn(
   if (action.type === 'done' || action.type === 'failed')
     return settle(session, action);
   if (action.type === 'view') return view(session, action.view);
+  if (action.type === 'use-result' || action.type === 'reset-base')
+    return changeBase(session, action.type);
   switch (session.stage) {
     case 'photo':
       return photo(session, action);

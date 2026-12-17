@@ -141,7 +141,12 @@ export function useTryOn(
 
   async function pickPerson(camera: boolean) {
     const uri = await pick(camera);
-    if (uri) apply({ type: 'person', uri });
+    if (uri) replacePerson(uri);
+  }
+
+  function replacePerson(uri: string) {
+    apply({ type: 'person', uri });
+    apply({ type: 'retake' });
   }
 
   /** A garment photographed here serves this session only; it is not added to the closet. */
@@ -219,6 +224,7 @@ export function useTryOn(
     problem,
     picking,
     pickPerson,
+    replacePerson,
     pickGarment,
     send,
     cancel,

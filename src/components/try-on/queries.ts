@@ -96,6 +96,7 @@ export function shownView(session: TryOnSession): {
 export function sessionFiles(session: TryOnSession): string[] {
   const files = new Set<string>();
   if (session.personUri) files.add(session.personUri);
+  if (session.originalUri) files.add(session.originalUri);
   for (const garment of session.garments)
     if (!garment.itemId) files.add(garment.photoUri);
   for (const variant of Object.values(session.variants))

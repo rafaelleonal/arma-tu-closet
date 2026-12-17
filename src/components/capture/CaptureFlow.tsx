@@ -10,12 +10,12 @@ import type { Shot } from './shot';
 
 type Stage =
   | { name: 'frame' }
-  | { name: 'confirm'; shot: Shot }
+  | { name: 'confirm'; shots: Shot[] }
   | { name: 'saved'; item: WardrobeItem };
 
 /**
  * Adding a garment from its photo, on one screen that changes: frame it, say what it is, and
- * see it in the closet. The photo stays on the device; nothing here sends it anywhere.
+ * review a batch and save it. Analysis only runs after the explicit analysis action.
  */
 export function CaptureFlow({
   canCombine,
@@ -28,7 +28,7 @@ export function CaptureFlow({
 }: {
   canCombine: boolean;
   saveError: string;
-  onSave: (item: WardrobeItem) => void;
+  onSave: (items: WardrobeItem[]) => Promise<void>;
   onCombine: (item: WardrobeItem) => void;
   onEdit: (item: WardrobeItem) => void;
   onWithoutPhoto: () => void;
@@ -47,19 +47,20 @@ export function CaptureFlow({
       {stage.name === 'frame' ? (
         <FrameStage
           insets={insets}
-          onShot={(shot) => setStage({ name: 'confirm', shot })}
+          onShots={(shots) => setStage({ name: 'confirm', shots })}
           onClose={onClose}
           onWithoutPhoto={onWithoutPhoto}
         />
       ) : stage.name === 'confirm' ? (
         <ConfirmStage
-          shot={stage.shot}
+          shots={stage.shots}
           insets={insets}
           onRetake={toFrame}
           onClose={onClose}
-          onSave={(item) => {
-            onSave(item);
-            setStage({ name: 'saved', item });
+          onSave={async (items) => {
+            await onSave(items);
+            if (items.length === 1) setStage({ name: 'saved', item: items[0] });
+            else onClose();
           }}
         />
       ) : (

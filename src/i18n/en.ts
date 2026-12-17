@@ -538,6 +538,27 @@ export const en: Copy = {
     fitTitle: 'Fit · optional',
   },
   capture: {
+    choosePhotos: 'Choose photos',
+    batchLimit: 'Choose up to 12 photos at a time, one garment in each photo.',
+    batchPosition: (current: number, total: number) =>
+      `Photo ${current} of ${total}`,
+    pending: 'Needs review',
+    reviewed: 'Reviewed',
+    reviewPhoto: 'Confirm this garment',
+    removeFromBatch: 'Remove',
+    name: 'Name · optional',
+    suggested: 'Suggested details. Correct anything before saving.',
+    reviewRemaining: (count: number) =>
+      `${count} ${count === 1 ? 'photo needs' : 'photos need'} review.`,
+    analyzePhotos: (count: number) =>
+      count === 1 ? 'Analyze photo' : `Analyze ${count} photos`,
+    analysisPrivacy: (count: number) =>
+      count === 1
+        ? 'Analyzing sends this photo to OpenAI to suggest the garment and its colors.'
+        : `Analyzing sends the ${count} pending photos to OpenAI to suggest each garment and its colors.`,
+    saveBatch: (count: number) =>
+      count === 1 ? 'Save to closet' : `Save ${count} garments`,
+    batchSaved: (count: number) => `${count} garments saved to your closet.`,
     hint: 'Lay it on a plain background',
     withoutPhoto: 'No photo',
     photoFailed: "We couldn't open that photo. Try another one.",
@@ -841,6 +862,27 @@ export const en: Copy = {
     pine: 'Pine',
   },
   tryOn: {
+    continueLook: 'Change another garment on this look',
+    currentBase: 'Current base',
+    usingResult: 'Continuing from the result you chose.',
+    resetBase: 'Return to my original photo',
+    compareHint:
+      'Each option is tried separately. You can then change more garments on a result.',
+    allCategories: 'All',
+    cropPhoto: 'Adjust framing',
+    cropHint:
+      'Zoom and move the photo to leave out the frame. Keep your whole body visible.',
+    cropApply: 'Use this framing',
+    cropCancel: 'Keep photo',
+    cropReset: 'Reset',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    moveLeft: 'Move framing left',
+    moveRight: 'Move framing right',
+    moveUp: 'Move framing up',
+    moveDown: 'Move framing down',
+    cropFailed:
+      'We could not crop the photo. Your previous photo is still here.',
     carousel: 'Carousel',
     mirror: 'Mirror',
     previousLayer: 'Previous view',
@@ -867,29 +909,30 @@ export const en: Copy = {
     photoSay: 'Find good light and make sure your whole body is in view.',
     photoFrame: 'Head to toe',
     choosePhoto: 'Choose from my photos',
-    photoPrivacy: 'Your photo stays on this phone until you send it.',
+    photoPrivacy:
+      'Your photo stays on this phone until you send it. Use one where you are the only person.',
     usePhoto: 'Use this photo',
     changePhoto: 'Change photo',
     personLabel: 'Your photo',
     pickTitle: 'Pick up to two',
     pickCount: (count: number, max: number) => `${count} of ${max}`,
     noGarments:
-      'Photograph a jacket to try it. It’s only used for this try-on; it isn’t added to your closet.',
+      'Photograph a garment to try it. It’s only used for this try-on; it isn’t added to your closet.',
     addGarment: 'Another',
-    photographGarment: 'Photograph another jacket',
+    photographGarment: 'Photograph another garment',
     sessionGarment: (count: number) =>
-      count > 1 ? `Try-on jacket ${count}` : 'Try-on jacket',
+      count > 1 ? `Try-on garment ${count}` : 'Try-on garment',
     selectGarment: (name: string) => `Try ${name}`,
-    pickFirst: 'Pick a jacket',
+    pickFirst: 'Pick a garment',
     tryOne: 'Try this one',
     tryBoth: 'Try both',
     confirmTitle: (count: number) => `Send these ${count} photos?`,
     confirmBody: (processors: readonly string[], days: number) =>
-      `They go to ${processors.join(' and ')} to make the picture. ${
+      `To make the picture, they go to ${processors.join(' and ')}, artificial intelligence services. ${
         days
           ? `They may keep them for up to ${days} days.`
           : 'They don’t keep them after answering.'
-      } Here they’re deleted when you close the fitting room.`,
+      } Your closet stays only on this phone, and these photos are deleted from it when you close the fitting room.`,
     send: 'Send and try on',
     notNow: 'Not now',
     simulatedTitle: 'Test mode',

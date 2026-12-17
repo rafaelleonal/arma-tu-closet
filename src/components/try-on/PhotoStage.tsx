@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { PhotoFraming } from './PhotoFraming';
 import { StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { TryOnPhotoProblem } from '../../hooks/useTryOn';
@@ -59,6 +60,7 @@ export function PhotoStage({
   picking,
   onPick,
   onKeep,
+  onCrop,
   onClose,
 }: {
   personUri?: string;
@@ -68,12 +70,34 @@ export function PhotoStage({
   onPick: (camera: boolean) => void;
   /** Goes on with the photo already chosen. */
   onKeep: () => void;
+  onCrop: (uri: string) => void;
   onClose: () => void;
 }) {
   const { palette, s } = useUI();
   const t = useCopy();
   const copy = t.tryOn;
   const error = photoProblemText(t, problem);
+  const [cropping, setCropping] = useState(false);
+  if (cropping && personUri)
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: palette.paper,
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom,
+        }}
+      >
+        <PhotoFraming
+          uri={personUri}
+          onCancel={() => setCropping(false)}
+          onApply={(uri) => {
+            setCropping(false);
+            onCrop(uri);
+          }}
+        />
+      </View>
+    );
   return (
     <Mirror
       insets={insets}
@@ -87,6 +111,13 @@ export function PhotoStage({
       <TrayTitle>{copy.photoTitle}</TrayTitle>
       {personUri ? (
         <Button label={copy.usePhoto} onPress={onKeep} style={styles.main} />
+      ) : null}
+      {personUri ? (
+        <Button
+          secondary
+          label={copy.cropPhoto}
+          onPress={() => setCropping(true)}
+        />
       ) : null}
       <Button
         secondary={!!personUri}

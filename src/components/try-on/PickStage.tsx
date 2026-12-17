@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { TryOnPhotoProblem } from '../../hooks/useTryOn';
 import { useCopy } from '../../i18n';
-import { Button, useUI } from '../ui';
+import { CATEGORIES, type Category } from '../../domain';
+import { Button, Chip, useUI } from '../ui';
 import { FloatingButton, Mirror, TrayTitle } from './Mirror';
 import { photoProblemText } from './PhotoStage';
 import { MAX_SELECTED, type TryOnSession } from './session';
@@ -27,6 +28,7 @@ export function PickStage({
   onToggle,
   onPickGarment,
   onRetake,
+  onResetBase,
   onContinue,
   onClose,
 }: {
@@ -37,6 +39,7 @@ export function PickStage({
   onToggle: (key: string) => void;
   onPickGarment: (camera: boolean) => void;
   onRetake: () => void;
+  onResetBase: () => void;
   onContinue: () => void;
   onClose: () => void;
 }) {
@@ -44,6 +47,10 @@ export function PickStage({
   const t = useCopy();
   const copy = t.tryOn;
   const [adding, setAdding] = useState(false);
+  const [category, setCategory] = useState<Category | 'all'>('all');
+  const visible = session.garments.filter(
+    (item) => category === 'all' || item.category === category,
+  );
   const person = session.personUri;
   const chosen = session.selectedKeys;
   const empty = !session.garments.length;
@@ -87,11 +94,44 @@ export function PickStage({
       >
         {copy.pickTitle}
       </TrayTitle>
+      {session.originalUri && session.originalUri !== person ? (
+        <View>
+          <Text style={{ color: palette.muted }}>{copy.usingResult}</Text>
+          <Button
+            secondary
+            small
+            label={copy.resetBase}
+            onPress={onResetBase}
+          />
+        </View>
+      ) : null}
+      <Text style={{ color: palette.muted, fontSize: 12 }}>
+        {copy.compareHint}
+      </Text>
+      {!empty ? (
+        <ScrollView horizontal contentContainerStyle={{ gap: 8 }}>
+          <Chip
+            label={copy.allCategories}
+            selected={category === 'all'}
+            onPress={() => setCategory('all')}
+          />
+          {CATEGORIES.filter((value) =>
+            session.garments.some((item) => item.category === value),
+          ).map((value) => (
+            <Chip
+              key={value}
+              label={t.categories[value]}
+              selected={category === value}
+              onPress={() => setCategory(value)}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
       {empty ? (
         <Text style={[s.subtitle, { fontSize: 13 }]}>{copy.noGarments}</Text>
       ) : (
         <TileRail>
-          {session.garments.map((garment) => {
+          {visible.map((garment) => {
             const order = chosen.indexOf(garment.key);
             return (
               <Tile

@@ -64,7 +64,7 @@ const jacket = (id: string, extra: Partial<WardrobeItem> = {}) =>
   item(id, 'layer', { photoUri: photo(id), ...extra });
 
 const closet = [
-  item('top', 'top', { photoUri: photo('top') }),
+  item('top', 'top'),
   item('bottom', 'bottom'),
   item('shoes', 'shoes'),
   jacket('green', { colors: ['verde'] }),
@@ -109,14 +109,35 @@ const waiting = () =>
     operations: { [GREEN]: 'op-green', [DENIM]: 'op-denim' },
   });
 
-test('only an available layer with its own photo can be tried on', () => {
+test('only available garments with their own photo can be tried on, in every category', () => {
   assert.deepEqual(
     tryOnCandidates(closet).map((garment) => garment.id),
     ['green', 'denim', 'rust'],
   );
   assert.equal(canTryOn(item('drawing', 'layer')), false);
   assert.equal(canTryOn(jacket('laundry', { available: false })), false);
-  assert.equal(canTryOn(item('top', 'top', { photoUri: photo('top') })), false);
+  for (const category of [
+    'top',
+    'bottom',
+    'one-piece',
+    'shoes',
+    'layer',
+    'accessory',
+  ] as const) {
+    assert.equal(
+      canTryOn(item(category, category, { photoUri: photo(category) })),
+      true,
+    );
+    assert.equal(
+      canTryOn(
+        item(category, category, {
+          photoUri: photo(category),
+          available: false,
+        }),
+      ),
+      false,
+    );
+  }
   // The same garment listed twice is offered once.
   assert.equal(tryOnCandidates([...closet, closet[3]]).length, 3);
 });
@@ -292,7 +313,7 @@ test('when every answer is in, the comparison opens on a picture that exists', (
   assert.equal(sessionError(none), 'quota');
 });
 
-test('each picture is made from the original and switching views asks nothing', () => {
+test('each picture is made from the current base and switching views asks nothing', () => {
   const both = run(
     waiting(),
     done('op-green', 'green'),
@@ -507,4 +528,55 @@ test('both languages word every error and name who receives the photos', () => {
     // The person photo plus two garments are three photos, and the question says so.
     assert.match(t.tryOn.confirmTitle(3), /3/);
   }
+});
+
+test('continuing a result changes the base, requires confirmation and never reuses old operation keys', () => {
+  const compared = run(
+    waiting(),
+    done('op-green', 'green'),
+    done('op-denim', 'denim'),
+  );
+  const next = run(compared, { type: 'use-result' });
+  assert.equal(next.stage, 'pick');
+  assert.equal(next.personUri, result('green').imageUri);
+  assert.equal(next.originalUri, PERSON);
+  assert.deepEqual(next.variants, {});
+  assert.deepEqual(next.selectedKeys, []);
+  assert.deepEqual(
+    sessionFiles(next).sort(),
+    [result('green').imageUri, PERSON].sort(),
+  );
+  const confirmingAgain = run(
+    next,
+    { type: 'toggle', key: DENIM },
+    { type: 'continue' },
+  );
+  assert.equal(confirmingAgain.stage, 'confirm');
+  assert.deepEqual(
+    operationsFor(confirmingAgain, () => 'fresh'),
+    { [DENIM]: 'fresh' },
+  );
+  // An answer from the previous base cannot appear in this round.
+  assert.equal(run(next, done('op-denim', 'late')), next);
+  const reset = run(next, { type: 'reset-base' });
+  assert.equal(reset.personUri, PERSON);
+  assert.deepEqual(sessionFiles(reset), [PERSON]);
+});
+
+test('a simulated overlay is never used as if it were an actual dressed image', () => {
+  const compared = run(
+    waiting(),
+    {
+      type: 'done',
+      operationId: 'op-green',
+      result: { imageUri: PERSON, simulated: true },
+    },
+    failed('op-denim', 'rejected'),
+  );
+  assert.equal(run(compared, { type: 'use-result' }), compared);
+  assert.equal(
+    run(compared, { type: 'view', view: ORIGINAL }, { type: 'use-result' })
+      .personUri,
+    PERSON,
+  );
 });

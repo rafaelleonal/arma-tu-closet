@@ -2,16 +2,14 @@ import { isItemEligible } from './recommendations';
 import type { Outfit, RecommendationContext, WardrobeItem } from './types';
 
 /**
- * The fitting room dresses one layer over the person's photo. Only a garment that is ready to
+ * The fitting room replaces one garment in the person's photo. Only a garment that is ready to
  * wear and has its own photo can be shown: a generic drawing is never tried on.
  */
 export function canTryOn(item: WardrobeItem): boolean {
-  return (
-    item.category === 'layer' && item.available === true && !!item.photoUri
-  );
+  return item.available === true && !!item.photoUri;
 }
 
-/** Every layer the person may pick by hand, once each, in closet order. */
+/** Every garment the person may pick by hand, once each, in closet order. */
 export function tryOnCandidates(items: WardrobeItem[]): WardrobeItem[] {
   const seen = new Set<string>();
   return items.filter((item) => {
@@ -22,7 +20,7 @@ export function tryOnCandidates(items: WardrobeItem[]): WardrobeItem[] {
 }
 
 /**
- * Layers to propose when the person asks for ideas: never one with an excluded color. Those in
+ * Garments to propose when the person asks for ideas: never one with an excluded color. Those in
  * today's outfits come first, in that order; the rest keep the closet's order.
  */
 export function suggestTryOn(

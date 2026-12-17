@@ -28,12 +28,12 @@ const QUALITY = 0.65;
  */
 export function FrameStage({
   insets,
-  onShot,
+  onShots,
   onClose,
   onWithoutPhoto,
 }: {
   insets: EdgeInsets;
-  onShot: (shot: Shot) => void;
+  onShots: (shots: Shot[]) => void;
   onClose: () => void;
   onWithoutPhoto: () => void;
 }) {
@@ -45,13 +45,14 @@ export function FrameStage({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function run(job: () => Promise<Shot | null | undefined>) {
+  async function run(job: () => Promise<Shot[] | null | undefined>) {
     if (busy) return;
     setBusy(true);
     setError('');
     try {
-      const shot = await job();
-      if (shot) onShot(shot);
+      const shots = await job();
+      if (shots && shots.length > 12) setError(t.capture.batchLimit);
+      else if (shots?.length) onShots(shots);
     } catch {
       setError(t.capture.photoFailed);
     } finally {
@@ -60,10 +61,9 @@ export function FrameStage({
   }
   const choose = () =>
     run(async () => {
-      const result = await launchPicker(false);
+      const result = await launchPicker(false, false, true);
       if (result.canceled) return null;
-      const { uri, base64 } = result.assets[0];
-      return { uri, base64 };
+      return result.assets.map(({ uri, base64 }) => ({ uri, base64 }));
     });
   const shoot = () =>
     run(async () => {
@@ -71,7 +71,7 @@ export function FrameStage({
         quality: QUALITY,
         base64: Platform.OS === 'web',
       });
-      return picture && { uri: picture.uri, base64: picture.base64 };
+      return picture && [{ uri: picture.uri, base64: picture.base64 }];
     });
 
   if (!permission?.granted || broken)
@@ -109,7 +109,10 @@ export function FrameStage({
           {error || t.capture.hint}
         </Text>
         <View style={styles.controls}>
-          <CameraLink label={t.photo.choose} onPress={() => void choose()} />
+          <CameraLink
+            label={t.capture.choosePhotos}
+            onPress={() => void choose()}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.photo.take}
@@ -203,7 +206,7 @@ function NoCamera({
             }
           />
         ) : null}
-        <Button secondary label={t.photo.choose} onPress={onChoose} />
+        <Button secondary label={t.capture.choosePhotos} onPress={onChoose} />
         <Button
           secondary
           label={t.capture.withoutPhoto}

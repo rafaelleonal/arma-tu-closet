@@ -567,6 +567,27 @@ export const es = {
     fitTitle: 'Corte · opcional',
   },
   capture: {
+    choosePhotos: 'Elegir fotos',
+    batchLimit: 'Elige hasta 12 fotos por tanda, una prenda en cada foto.',
+    batchPosition: (current: number, total: number) =>
+      `Foto ${current} de ${total}`,
+    pending: 'Por revisar',
+    reviewed: 'Revisada',
+    reviewPhoto: 'Confirmar esta prenda',
+    removeFromBatch: 'Quitar',
+    name: 'Nombre · opcional',
+    suggested: 'Datos sugeridos. Corrige lo que haga falta antes de guardar.',
+    reviewRemaining: (count: number) =>
+      `Falta revisar ${count} ${count === 1 ? 'foto' : 'fotos'}.`,
+    analyzePhotos: (count: number) =>
+      count === 1 ? 'Analizar foto' : `Analizar ${count} fotos`,
+    analysisPrivacy: (count: number) =>
+      count === 1
+        ? 'Al analizar, esta foto se envía a OpenAI para sugerir la prenda y sus colores.'
+        : `Al analizar, las ${count} fotos pendientes se envían a OpenAI para sugerir cada prenda y sus colores.`,
+    saveBatch: (count: number) =>
+      count === 1 ? 'Guardar en el clóset' : `Guardar ${count} prendas`,
+    batchSaved: (count: number) => `${count} prendas guardadas en tu clóset.`,
     hint: 'Ponla sobre un fondo liso',
     withoutPhoto: 'Sin foto',
     photoFailed: 'No pudimos abrir esa foto. Prueba con otra.',
@@ -870,6 +891,26 @@ export const es = {
     pine: 'Pino',
   },
   tryOn: {
+    continueLook: 'Cambiar otra prenda sobre esta',
+    currentBase: 'Base actual',
+    usingResult: 'Seguimos desde el resultado que elegiste.',
+    resetBase: 'Volver a mi foto original',
+    compareHint:
+      'Cada opción se prueba por separado. Después puedes seguir cambiando prendas sobre un resultado.',
+    allCategories: 'Todas',
+    cropPhoto: 'Ajustar encuadre',
+    cropHint:
+      'Acerca y mueve la foto para dejar fuera el marco. Conserva el cuerpo completo.',
+    cropApply: 'Usar este encuadre',
+    cropCancel: 'Conservar foto',
+    cropReset: 'Restablecer',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    moveLeft: 'Mover encuadre a la izquierda',
+    moveRight: 'Mover encuadre a la derecha',
+    moveUp: 'Mover encuadre hacia arriba',
+    moveDown: 'Mover encuadre hacia abajo',
+    cropFailed: 'No pudimos recortar la foto. Conservamos la anterior.',
     carousel: 'Carrusel',
     mirror: 'Espejo',
     previousLayer: 'Vista anterior',
@@ -896,29 +937,30 @@ export const es = {
     photoSay: 'Busca buena luz y procura que se vea todo tu cuerpo.',
     photoFrame: 'De pies a cabeza',
     choosePhoto: 'Elegir de mis fotos',
-    photoPrivacy: 'Tu foto se queda en este teléfono hasta que tú la envíes.',
+    photoPrivacy:
+      'Tu foto se queda en este teléfono hasta que tú la envíes. Usa una en la que solo aparezcas tú.',
     usePhoto: 'Usar esta foto',
     changePhoto: 'Cambiar foto',
     personLabel: 'Tu foto',
     pickTitle: 'Elige hasta dos',
     pickCount: (count: number, max: number) => `${count} de ${max}`,
     noGarments:
-      'Fotografía una chamarra para probarla. Solo se usa en esta prueba; no se agrega a tu clóset.',
+      'Fotografía una prenda para probarla. Solo se usa en esta prueba; no se agrega a tu clóset.',
     addGarment: 'Otra',
-    photographGarment: 'Fotografiar otra chamarra',
+    photographGarment: 'Fotografiar otra prenda',
     sessionGarment: (count: number) =>
-      count > 1 ? `Chamarra de prueba ${count}` : 'Chamarra de prueba',
+      count > 1 ? `Prenda de prueba ${count}` : 'Prenda de prueba',
     selectGarment: (name: string) => `Probar ${name}`,
-    pickFirst: 'Elige una chamarra',
+    pickFirst: 'Elige una prenda',
     tryOne: 'Probar esta',
     tryBoth: 'Probar las dos',
     confirmTitle: (count: number) => `¿Enviamos estas ${count} fotos?`,
     confirmBody: (processors: readonly string[], days: number) =>
-      `Van a ${processors.join(' y ')} para crear la imagen. ${
+      `Para crear la imagen, van a ${processors.join(' y ')}, servicios de inteligencia artificial. ${
         days
           ? `Pueden conservarlas hasta ${days} días.`
           : 'No las conservan después de responder.'
-      } Aquí se borran al cerrar el probador.`,
+      } Tu clóset sigue solo en este teléfono, y estas fotos se borran de aquí al cerrar el probador.`,
     send: 'Enviar y probar',
     notNow: 'Ahora no',
     simulatedTitle: 'Modo de prueba',

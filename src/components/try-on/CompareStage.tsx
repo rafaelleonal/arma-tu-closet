@@ -56,7 +56,14 @@ function SideBySide({ session }: { session: TryOnSession }) {
 function useLooks(session: TryOnSession) {
   const copy = useCopy().tryOn;
   const looks: Look[] = [
-    { key: ORIGINAL, name: copy.myPhoto, source: { uri: session.personUri } },
+    {
+      key: ORIGINAL,
+      name:
+        session.personUri === session.originalUri
+          ? copy.myPhoto
+          : copy.currentBase,
+      source: { uri: session.personUri },
+    },
   ];
   for (const item of readyGarments(session)) {
     const result = session.variants[item.key];
@@ -80,6 +87,7 @@ export function CompareStage({
   insets,
   onView,
   onAnother,
+  onContinueLook,
   onWear,
   onClose,
 }: {
@@ -87,6 +95,7 @@ export function CompareStage({
   insets: EdgeInsets;
   onView: (view: string) => void;
   onAnother: () => void;
+  onContinueLook: () => void;
   /** Offered for a closet garment: builds an outfit around the one in view. */
   onWear?: (itemId: string) => void;
   onClose: () => void;
@@ -94,14 +103,11 @@ export function CompareStage({
   const { palette } = useUI();
   const copy = useCopy().tryOn;
   const [split, setSplit] = useState(false);
-  const { garment } = shownView(session);
+  const { garment, simulated } = shownView(session);
   const looks = useLooks(session);
-  const itemId = garment?.itemId;
+  const canContinue = !!garment && !simulated && !split;
   const hasAction =
-    onWear &&
-    looks.some((look) =>
-      session.garments.some((item) => item.key === look.key && item.itemId),
-    );
+    !!onWear && !split && readyGarments(session).some((item) => item.itemId);
   return (
     <LookViewer
       looks={looks}
@@ -138,17 +144,45 @@ export function CompareStage({
       <Text style={[styles.note, { color: palette.muted }]}>
         {copy.fitNote}
       </Text>
-      {hasAction && !split ? (
+      <CompareActions
+        itemId={garment?.itemId}
+        canContinue={canContinue}
+        onContinueLook={onContinueLook}
+        onWear={hasAction ? onWear : undefined}
+      />
+    </LookViewer>
+  );
+}
+
+function CompareActions({
+  itemId,
+  canContinue,
+  onContinueLook,
+  onWear,
+}: {
+  itemId?: string;
+  canContinue: boolean;
+  onContinueLook: () => void;
+  onWear?: (itemId: string) => void;
+}) {
+  const copy = useCopy().tryOn;
+  return (
+    <>
+      {canContinue ? (
+        <Button label={copy.continueLook} onPress={onContinueLook} />
+      ) : null}
+      {onWear ? (
         <Button
+          secondary
           label={copy.wearThis}
           disabled={!itemId}
           onPress={() => {
-            if (itemId) onWear?.(itemId);
+            if (itemId) onWear(itemId);
           }}
           style={styles.main}
         />
       ) : null}
-    </LookViewer>
+    </>
   );
 }
 

@@ -95,6 +95,7 @@ export function TryOnFlow({
           problem={tryOn.problem}
           picking={tryOn.picking}
           onPick={(camera) => void tryOn.pickPerson(camera)}
+          onCrop={tryOn.replacePerson}
           onKeep={() => dispatch({ type: 'keep-photo' })}
         />
       ) : stage === 'pick' ? (
@@ -113,6 +114,7 @@ export function TryOnFlow({
             )
           }
           onRetake={() => dispatch({ type: 'retake' })}
+          onResetBase={() => dispatch({ type: 'reset-base' })}
           onContinue={() => dispatch({ type: 'continue' })}
         />
       ) : stage === 'confirm' ? (
@@ -142,6 +144,7 @@ export function TryOnFlow({
           session={session}
           onView={(view) => dispatch({ type: 'view', view })}
           onAnother={() => dispatch({ type: 'another' })}
+          onContinueLook={() => dispatch({ type: 'use-result' })}
           onWear={onCombine}
         />
       )}

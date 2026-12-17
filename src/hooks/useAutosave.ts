@@ -21,12 +21,17 @@ export function useAutosave(
   const [notice, setNotice] = useState('');
   const noticeOnSave = useRef('');
   const writeRevision = useRef(0);
+  const waiters = useRef<
+    { resolve: () => void; reject: (error: unknown) => void }[]
+  >([]);
   useEffect(() => {
     if (!hydrated || !data) return;
     const revision = ++writeRevision.current;
     const message = noticeOnSave.current;
+    const awaiting = waiters.current.splice(0);
     void writeLocalData(data)
       .then(() => {
+        awaiting.forEach(({ resolve }) => resolve());
         if (revision !== writeRevision.current) return;
         setSaveError('');
         if (message && noticeOnSave.current === message) {
@@ -36,6 +41,7 @@ export function useAutosave(
         }
       })
       .catch((error: unknown) => {
+        awaiting.forEach(({ reject }) => reject(error));
         if (revision === writeRevision.current)
           setSaveError(
             error instanceof StorageError
@@ -53,6 +59,12 @@ export function useAutosave(
     saveError,
     notice,
     setNotice,
+    /** Register immediately before updating data; resolves only when that document is written. */
+    waitForSave() {
+      return new Promise<void>((resolve, reject) =>
+        waiters.current.push({ resolve, reject }),
+      );
+    },
     /** Shows `message` once the change made in the same event is written. */
     noticeAfterSave(message: string) {
       noticeOnSave.current = message;

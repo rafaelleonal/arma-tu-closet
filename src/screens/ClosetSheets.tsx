@@ -1,4 +1,6 @@
 import React from 'react';
+import { Platform } from 'react-native';
+import { serializeLocalData } from '../storage/schema';
 import type { Context, WardrobeItem } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
@@ -51,7 +53,34 @@ export function ClosetSheets({
         // An outfit needs at least two more garments ready to wear.
         canCombine={data.items.filter((item) => item.available).length >= 3}
         saveError={autosave.saveError}
-        onSave={saveItem}
+        onSave={async (items) => {
+          // Validate the complete document before touching in-memory data (including web's limit).
+          serializeLocalData(
+            {
+              ...data,
+              items: [
+                ...items,
+                ...data.items.filter(
+                  (item) => !items.some((added) => added.id === item.id),
+                ),
+              ],
+            },
+            Platform.OS === 'web',
+          );
+          const saved = autosave.waitForSave();
+          if (items.length > 1)
+            autosave.noticeAfterSave(t.capture.batchSaved(items.length));
+          update((current) => ({
+            ...current,
+            items: [
+              ...items,
+              ...current.items.filter(
+                (item) => !items.some((added) => added.id === item.id),
+              ),
+            ],
+          }));
+          return saved;
+        }}
         onClose={() => setEditor(null)}
         onWithoutPhoto={() => setEditor('new')}
         onEdit={setEditor}
