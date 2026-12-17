@@ -83,6 +83,8 @@ export function ConfirmStage({
           <PhotoPreview key={draft.id} uri={shotPreviewUri(draft.shot)} />
         </View>
         <AnalysisControl
+          available={batch.analysisAvailable}
+          cloud={batch.analysisCloud}
           count={batch.drafts.filter((item) => !item.reviewed).length}
           analyzing={batch.analyzing}
           disabled={batch.saving}

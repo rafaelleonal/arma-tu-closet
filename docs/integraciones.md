@@ -20,6 +20,12 @@ El análisis propone **nombre, categoría y colores**, y de forma opcional **tip
 
 Seleccionar una imagen solo la conserva localmente. Pulsar Analizar foto la envía al proxy local y a OpenAI, después del aviso visible. El resultado aparece en Revisar análisis; se puede corregir o descartar. Aplicar estos datos reemplaza esos tres campos del formulario, sin guardar la prenda. Agregar prenda/Guardar cambios confirma el guardado local. Cerrar, cancelar o cambiar foto invalida una respuesta pendiente.
 
+### Con la API de la app (17/12/2026)
+
+En builds con cuenta, si `GET /api/status` anuncia `garmentAnalysis.enabled`, la captura de prendas ofrece Analizar foto a través del [backend](backend-publico.md) en lugar del servidor local ([`useGarmentAnalysis`](../src/hooks/useGarmentAnalysis.ts), [`garmentRemote`](../src/ai/garmentRemote.ts)). Al tocar la acción se pide iniciar sesión con Apple, se registra una vez el permiso `openrouter:anthropic` y cada foto, reducida a 1536 px y sin metadatos, va con la sesión y su propia `Idempotency-Key`. El aviso nombra a OpenRouter y un modelo Claude de Anthropic; staging pide solo endpoints sin retención (`AI_GARMENT_ZDR`). El formulario de editar prenda sigue usando solo el servidor local.
+
+Verificado con pruebas (`tests/garment-remote.test.ts`, con `fetch` simulado) y una llamada real desde la API con una foto de ejemplo sin personas. Sin verificar: el recorrido en iPhone.
+
 ### Preparar el servidor
 
 ```bash

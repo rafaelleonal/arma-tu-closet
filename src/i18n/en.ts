@@ -331,6 +331,8 @@ export const en: Copy = {
       'Your clothes and photos are stored only on this device, with no cloud copy. If you delete the app, they are lost.',
     dataPrivacyAnalysis:
       'Only Analyze photo sends a photo of an item to OpenAI.',
+    dataPrivacyAnalysisCloud:
+      'Only Analyze photo sends a photo of an item, to OpenRouter and an Anthropic Claude model, which don’t keep it.',
     dataPrivacyStylist:
       'The stylist sends item names and details to the AI, never photos.',
     dataCounts: (own: number, worn: number) =>
@@ -556,6 +558,8 @@ export const en: Copy = {
       count === 1
         ? 'Analyzing sends this photo to OpenAI to suggest the garment and its colors.'
         : `Analyzing sends the ${count} pending photos to OpenAI to suggest each garment and its colors.`,
+    analysisPrivacyCloud: (count: number) =>
+      `Analyzing sends ${count === 1 ? 'this photo' : `the ${count} pending photos`} to OpenRouter, which uses an Anthropic Claude model to suggest the garment and its colors. Nothing is kept after the answer. Use photos of the garment alone, without people. You’ll be asked to sign in with Apple.`,
     saveBatch: (count: number) =>
       count === 1 ? 'Save to closet' : `Save ${count} garments`,
     batchSaved: (count: number) => `${count} garments saved to your closet.`,

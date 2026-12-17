@@ -4,11 +4,11 @@ import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
 import { AccountSettings } from '../components/AccountSettings';
 import { AppearanceSettings } from '../components/AppearanceSettings';
-import { photoAnalysisAvailable } from '../components/item-editor/localPhoto';
 import { Sheet, SHEET_BLEED } from '../components/Sheet';
 import { Button, Chip, FieldLabel, useUI } from '../components/ui';
 import { LanguageSetting } from '../components/LanguageSetting';
 import { useTryOnRoute } from '../hooks/useAccount';
+import { useGarmentAnalysis } from '../hooks/useGarmentAnalysis';
 import { useStylistAvailable } from '../hooks/useStylist';
 import { useCopy } from '../i18n';
 
@@ -31,6 +31,7 @@ export function SettingsSheet({
   const t = useCopy();
   const route = useTryOnRoute();
   const stylist = useStylistAvailable();
+  const analysis = useGarmentAnalysis();
   const note = [s.subtitle, { fontSize: 12, lineHeight: 19 }];
   return (
     <Sheet title={t.settings.title} onClose={onClose}>
@@ -87,8 +88,12 @@ export function SettingsSheet({
         </Text>
         <Text style={note}>{t.settings.dataPrivacy}</Text>
         {/* A build names only the services it can reach: a store build has neither of these. */}
-        {photoAnalysisAvailable() ? (
-          <Text style={note}>{t.settings.dataPrivacyAnalysis}</Text>
+        {analysis.available ? (
+          <Text style={note}>
+            {analysis.cloud
+              ? t.settings.dataPrivacyAnalysisCloud
+              : t.settings.dataPrivacyAnalysis}
+          </Text>
         ) : null}
         {stylist ? (
           <Text style={note}>{t.settings.dataPrivacyStylist}</Text>

@@ -160,6 +160,8 @@ export interface AnalyzePhotoOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** The app's API adds the session and the request's key. */
+  headers?: Record<string, string>;
 }
 
 export function analyzeGarmentPhoto(
@@ -177,6 +179,7 @@ async function postPhoto<T>(
     signal,
     timeoutMs = 30_000,
     fetchImpl = fetch,
+    headers,
   }: AnalyzePhotoOptions,
   parse: (suggestion: unknown) => T,
 ): Promise<T> {
@@ -216,6 +219,7 @@ async function postPhoto<T>(
         headers: {
           'Content-Type': 'application/json',
           ...(language ? { 'Accept-Language': language } : {}),
+          ...headers,
         },
         body: JSON.stringify({ imageDataUrl }),
         signal: controller.signal,
@@ -237,17 +241,8 @@ async function postPhoto<T>(
       );
     }
     if (!response.ok) {
-      const message =
-        body &&
-        typeof body === 'object' &&
-        'error' in body &&
-        typeof body.error === 'string'
-          ? body.error.trim().slice(0, 240)
-          : '';
-      const reason =
-        body && typeof body === 'object' && 'reason' in body
-          ? ANALYSIS_REJECTIONS.find((value) => value === body.reason)
-          : undefined;
+      const message = serverMessage(body);
+      const reason = serverReason(body);
       throw new AiClientError(
         'server',
         message ||
@@ -272,4 +267,31 @@ async function postPhoto<T>(
     if (timeout) clearTimeout(timeout);
     if (abortListener) signal?.removeEventListener('abort', abortListener);
   }
+}
+
+/** The local server says `error` and `reason`; the app's API says `message` and `code`. */
+const REJECTION_CODES: Record<string, AnalysisRejection> = {
+  GARMENT_MULTIPLE: 'multiple_garments',
+  GARMENT_UNCLEAR: 'unclear',
+  GARMENT_NOT_FOUND: 'not_garment',
+};
+
+function serverMessage(body: unknown): string {
+  if (!body || typeof body !== 'object') return '';
+  const text =
+    'error' in body && typeof body.error === 'string'
+      ? body.error
+      : 'message' in body && typeof body.message === 'string'
+        ? body.message
+        : '';
+  return text.trim().slice(0, 240);
+}
+
+function serverReason(body: unknown): AnalysisRejection | undefined {
+  if (!body || typeof body !== 'object') return undefined;
+  if ('reason' in body)
+    return ANALYSIS_REJECTIONS.find((value) => value === body.reason);
+  return 'code' in body && typeof body.code === 'string'
+    ? REJECTION_CODES[body.code]
+    : undefined;
 }

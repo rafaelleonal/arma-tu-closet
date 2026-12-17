@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
-import {
-  AiClientError,
-  analyzeGarmentPhoto,
-  resolveAiApiUrl,
-} from '../../ai/client';
+import { AccountError } from '../../account/api';
+import { AiClientError } from '../../ai/client';
+import { useGarmentAnalysis } from '../../hooks/useGarmentAnalysis';
 import type { WardrobeItem } from '../../domain';
 import { useI18n, type Copy } from '../../i18n';
 import { StorageError } from '../../storage/local';
-import { localPhotoDataUrl } from '../item-editor/localPhoto';
 import { capturedItem, kindForCategory } from '../itemForm';
 import {
   draftComplete,
@@ -30,6 +26,7 @@ export function useCaptureBatch(
   onSave: (items: WardrobeItem[]) => Promise<void>,
 ) {
   const { t, language } = useI18n();
+  const analysis = useGarmentAnalysis();
   const [drafts, setDrafts] = useState<CaptureDraft[]>(() =>
     shots.map((shot, index) => ({
       id: `item-${Date.now()}-${index}`,
@@ -82,14 +79,7 @@ export function useCaptureBatch(
       setAnalyzingId(draft.id);
       change(draft.id, (value) => ({ ...value, error: undefined }));
       try {
-        const data = await localPhotoDataUrl(shotPreviewUri(draft.shot));
-        if (abort.signal.aborted) break;
-        const suggestion = await analyzeGarmentPhoto(data, {
-          apiUrl: resolveAiApiUrl(
-            Platform.OS,
-            process.env.EXPO_PUBLIC_AI_API_URL,
-            Platform.OS === 'web' ? window.location.hostname : undefined,
-          ),
+        const suggestion = await analysis.analyze(shotPreviewUri(draft.shot), {
           language,
           signal: abort.signal,
         });
@@ -97,6 +87,9 @@ export function useCaptureBatch(
           change(draft.id, (value) => suggestDraft(value, suggestion));
       } catch (failure) {
         if (!active.current || abort.signal.aborted) break;
+        // Closing Apple's sheet stops the analysis without an error.
+        if (failure instanceof AccountError && failure.code === 'cancelled')
+          break;
         const message = analysisMessage(t, failure);
         change(draft.id, (value) => ({ ...value, error: message }));
       }
@@ -144,6 +137,8 @@ export function useCaptureBatch(
     }
   }
   return {
+    analysisAvailable: analysis.available,
+    analysisCloud: analysis.cloud,
     drafts,
     current,
     index,

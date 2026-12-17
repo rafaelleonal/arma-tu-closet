@@ -358,6 +358,8 @@ export const es = {
       'Tu ropa y tus fotos se guardan solo en este dispositivo, sin copia en la nube. Si borras la app, se pierden.',
     dataPrivacyAnalysis:
       'Solo Analizar foto envía la foto de una prenda a OpenAI.',
+    dataPrivacyAnalysisCloud:
+      'Solo Analizar foto envía la foto de una prenda, a OpenRouter y a un modelo Claude de Anthropic, que no la conservan.',
     dataPrivacyStylist:
       'El estilista envía a la IA nombres y detalles de prendas, sin fotos.',
     dataCounts: (own: number, worn: number) =>
@@ -585,6 +587,8 @@ export const es = {
       count === 1
         ? 'Al analizar, esta foto se envía a OpenAI para sugerir la prenda y sus colores.'
         : `Al analizar, las ${count} fotos pendientes se envían a OpenAI para sugerir cada prenda y sus colores.`,
+    analysisPrivacyCloud: (count: number) =>
+      `Al analizar, ${count === 1 ? 'esta foto va' : `las ${count} fotos pendientes van`} a OpenRouter, que usa un modelo Claude de Anthropic para sugerir la prenda y sus colores. No se conservan después de responder. Usa fotos de la prenda sola, sin personas. Te pedimos iniciar sesión con Apple.`,
     saveBatch: (count: number) =>
       count === 1 ? 'Guardar en el clóset' : `Guardar ${count} prendas`,
     batchSaved: (count: number) => `${count} prendas guardadas en tu clóset.`,
