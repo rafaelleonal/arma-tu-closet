@@ -56,7 +56,7 @@ function Frame({ look, active }: { look: Look; active: boolean }) {
         accessible={false}
         resizeMode="contain"
         fadeDuration={0}
-        style={StyleSheet.absoluteFill}
+        style={styles.photo}
       />
       {look.overlay}
     </Animated.View>
@@ -171,7 +171,7 @@ export function LookViewer({
           source={looks[0].source}
           resizeMode="cover"
           blurRadius={32}
-          style={StyleSheet.absoluteFill}
+          style={styles.photo}
         />
         <View
           style={StyleSheet.absoluteFill}
@@ -253,6 +253,8 @@ export function LookViewer({
   );
 }
 const styles = StyleSheet.create({
+  // Web otherwise sizes bundled photos by their intrinsic pixel dimensions.
+  photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -20,6 +20,16 @@ const PICTURE = 'data:image/jpeg;base64,/9j/AAAA';
 const TOKEN = 'test-access-token';
 const API = 'https://api.example.test';
 
+const confirmedRoute = {
+  sends: true,
+  simulated: false,
+  processors: ['OpenRouter', 'Google'],
+  retentionDays: 0,
+};
+function statusResponse(route: unknown = confirmedRoute) {
+  return json(200, { features: { tryOn: { enabled: true, route } } });
+}
+
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -105,16 +115,18 @@ test('a send carries the session, the operation key and both photos, each prepar
   const kept: string[] = [];
   const generate = createRemoteTryOn({
     apiUrl: API,
+    confirmedRoute,
     accessToken: async () => TOKEN,
     prepare: async (uri) => {
       prepared.push(uri);
-      return `${PICTURE}${prepared.length}`;
+      return `${PICTURE}${prepared.length}AAA`;
     },
     keep: async (dataUrl) => {
       kept.push(dataUrl);
       return 'file:///cache/try-on/result.jpg';
     },
     fetchImpl: async (url, init) => {
+      if (url === `${API}/api/status`) return statusResponse();
       calls.push({ url: String(url), init: init ?? {} });
       return json(200, { imageDataUrl: PICTURE, simulated: false });
     },
@@ -139,8 +151,8 @@ test('a send carries the session, the operation key and both photos, each prepar
   assert.equal(headers.Authorization, `Bearer ${TOKEN}`);
   assert.equal(headers['Idempotency-Key'], 'tryon-AAAAAAAAAAAAAAAA');
   assert.deepEqual(JSON.parse(String(calls[0].init.body)), {
-    personImageDataUrl: `${PICTURE}1`,
-    garmentImageDataUrl: `${PICTURE}2`,
+    personImageDataUrl: `${PICTURE}1AAA`,
+    garmentImageDataUrl: `${PICTURE}2AAA`,
   });
 });
 
@@ -153,6 +165,7 @@ test('without a session, or with a photo that cannot be prepared, nothing is sen
   const signal = new AbortController().signal;
   const signedOut = createRemoteTryOn({
     apiUrl: API,
+    confirmedRoute,
     accessToken: async () => undefined,
     prepare: async () => PICTURE,
     keep: async (value) => value,
@@ -161,6 +174,7 @@ test('without a session, or with a photo that cannot be prepared, nothing is sen
   assert.equal((await failure(signedOut(input('k1'), signal))).code, 'auth');
   const unreadable = createRemoteTryOn({
     apiUrl: API,
+    confirmedRoute,
     accessToken: async () => TOKEN,
     prepare: async () => {
       throw new Error('decode');
@@ -204,6 +218,7 @@ test('a lost connection keeps the key; a timeout or cancel stops waiting', async
     );
   const base = {
     apiUrl: API,
+    confirmedRoute,
     accessToken: async () => TOKEN,
     prepare: async () => PICTURE,
     keep: async (value: string) => value,
@@ -232,7 +247,10 @@ test('a lost connection keeps the key; a timeout or cancel stops waiting', async
 
   const garbled = createRemoteTryOn({
     ...base,
-    fetchImpl: async () => json(200, { imageDataUrl: 'https://x.test/a.png' }),
+    fetchImpl: async (url) =>
+      url === `${API}/api/status`
+        ? statusResponse()
+        : json(200, { imageDataUrl: 'https://x.test/a.png' }),
   });
   assert.equal(
     (await failure(garbled(input('k4'), new AbortController().signal))).code,
@@ -331,4 +349,91 @@ test('deleting the account asks for a fresh sign-in only when the API says so', 
       deleteAccount(API, TOKEN, answer(response)),
       (error) => error instanceof AccountError && error.code === code,
     );
+});
+
+test('each garment needs the same active route as the confirmation, even on retry', async () => {
+  for (const route of [
+    null,
+    { ...confirmedRoute, processors: ['OpenRouter'] },
+    { ...confirmedRoute, processors: ['OpenRouter', 'Other'] },
+    { ...confirmedRoute, retentionDays: 14 },
+    { ...confirmedRoute, simulated: true },
+    { simulated: true, processors: [], retentionDays: 0 },
+  ]) {
+    let checks = 0;
+    let posts = 0;
+    const generate = createRemoteTryOn({
+      confirmedRoute,
+      apiUrl: API,
+      accessToken: async () => TOKEN,
+      prepare: async () => PICTURE,
+      keep: async () => 'cache',
+      fetchImpl: async (url, init) => {
+        if (url === `${API}/api/status`) {
+          assert.equal(init?.body, undefined);
+          assert.equal(init?.headers, undefined);
+          return statusResponse(++checks === 1 ? confirmedRoute : route);
+        }
+        posts++;
+        return json(200, { imageDataUrl: PICTURE, simulated: false });
+      },
+    });
+    const signal = new AbortController().signal;
+    await generate(input('first'), signal);
+    for (let i = 0; i < 2; i++) {
+      const error = await failure(generate(input('second', 'other'), signal));
+      assert.deepEqual([error.code, error.keep], ['not-configured', true]);
+    }
+    assert.equal(posts, 1);
+  }
+});
+
+test('invalid or oversized input never leaves the device', async () => {
+  for (const data of [
+    'data:image/jpeg;base64,AAAA',
+    PICTURE + 'A'.repeat(4 * 1024 * 1024),
+  ]) {
+    let calls = 0;
+    const generate = createRemoteTryOn({
+      confirmedRoute,
+      apiUrl: API,
+      accessToken: async () => TOKEN,
+      prepare: async () => data,
+      keep: async () => 'cache',
+      fetchImpl: async () => {
+        calls++;
+        return statusResponse();
+      },
+    });
+    assert.equal(
+      (await failure(generate(input('first'), new AbortController().signal)))
+        .code,
+      'image',
+    );
+    assert.equal(calls, 0);
+  }
+});
+
+test('a simulated answer cannot be presented as a generated outfit', async () => {
+  let saved = false;
+  const generate = createRemoteTryOn({
+    confirmedRoute,
+    apiUrl: API,
+    accessToken: async () => TOKEN,
+    prepare: async () => PICTURE,
+    keep: async () => {
+      saved = true;
+      return 'cache';
+    },
+    fetchImpl: async (url) =>
+      url === `${API}/api/status`
+        ? statusResponse()
+        : json(200, { imageDataUrl: PICTURE, simulated: true }),
+  });
+  assert.equal(
+    (await failure(generate(input('first'), new AbortController().signal)))
+      .code,
+    'response',
+  );
+  assert.equal(saved, false);
 });

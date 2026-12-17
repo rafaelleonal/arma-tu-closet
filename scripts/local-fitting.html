@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tenue · {{title}}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f5fa;
+      color: #1d2d55;
+      font: 16px/1.45 system-ui;
+    }
+    main {
+      max-width: 710px;
+      margin: auto;
+      padding: 24px 18px;
+    }
+    header {
+      font: bold 26px Georgia;
+    }
+    h1 {
+      font: normal clamp(32px, 6vw, 46px) Georgia;
+      margin: 16px 0 6px;
+    }
+    p {
+      margin: 8px 0 16px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    article {
+      background: white;
+      border-radius: 22px;
+      padding: 12px;
+      text-align: center;
+      min-width: 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: clamp(150px, 32vh, 360px);
+      object-fit: contain;
+      background: #efedf8;
+      border-radius: 13px;
+      margin: 10px 0;
+    }
+    img:not([src]) {
+      visibility: hidden;
+    }
+    article > div {
+      background: #efedf8;
+      border-radius: 13px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      background: #1d2d55;
+      color: white;
+      border: 0;
+      border-radius: 24px;
+      min-height: 44px;
+      padding: 8px 17px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .soft {
+      color: inherit;
+      background: transparent;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+    label {
+      display: flex;
+      gap: 10px;
+      font-size: 15px;
+      margin: 14px 0;
+    }
+    input {
+      width: 21px;
+      height: 21px;
+      flex: none;
+      accent-color: #1d2d55;
+    }
+    small {
+      display: block;
+      margin: 10px 0;
+    }
+    #status {
+      font-weight: 600;
+    }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    article:has(img[src]) div {
+      background: white;
+    }
+    article:has(img[src]) img {
+      background: white;
+    }
+    main.done img {
+      height: 55vh;
+    }
+  </style>
+  <main>
+    <header>Tenue</header>
+    <h1>{{title}}</h1>
+    <p id="guide">{{guide}}</p>
+    <section>
+      <article>
+        <strong>{{person}}</strong>
+        <div><img id="person" alt="{{person}}" /></div>
+        <button id="first">{{choose}}</button>
+      </article>
+      <article>
+        <strong id="caption">{{jacket}}</strong>
+        <div><img id="garment" alt="{{jacket}}" /></div>
+        <button id="second">{{choose}}</button>
+        <button class="soft" id="demo">{{demo}}</button>
+      </article>
+    </section>
+    <p id="status" role="status">{{local}}</p>
+    <label
+      ><input
+        id="confirm"
+        type="checkbox"
+        autocomplete="off"
+        disabled
+      />{{consent}}</label
+    >
+    <footer>
+      <button id="send" disabled>{{send}}</button
+      ><button class="soft" id="reset">{{reset}}</button>
+    </footer>
+    <small>{{note}}</small>
+  </main>
+  <script nonce="{{nonce}}">
+    const $ = (s) => document.querySelector(s);
+    const consent = $('#confirm'),
+      send = $('#send'),
+      statusText = $('#status');
+    let busy = false;
+    function lock(value) {
+      busy = value;
+      for (const button of document.querySelectorAll('article button'))
+        button.disabled = value;
+      consent.checked = false;
+      consent.disabled = value || !$('#person').src || !$('#garment').src;
+      send.disabled = true;
+    }
+    async function prepare(target, file) {
+      if (busy) return;
+      lock(true);
+      target.removeAttribute('src');
+      statusText.textContent = '{{local}}';
+      try {
+        if (
+          file &&
+          (file.size > 24000000 ||
+            !/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type))
+        )
+          throw Error();
+        const photo = new Image();
+        const url = file ? URL.createObjectURL(file) : '/demo';
+        photo.src = url;
+        try {
+          await photo.decode();
+        } finally {
+          if (file) URL.revokeObjectURL(url);
+        }
+        const canvas = document.createElement('canvas');
+        const ratio = Math.min(1, 1536 / Math.max(photo.width, photo.height));
+        canvas.width = Math.round(photo.width * ratio);
+        canvas.height = Math.round(photo.height * ratio);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/jpeg', 0.9);
+        if (
+          !data.startsWith('data:image/jpeg;base64,') ||
+          data.length > 4194327
+        )
+          throw Error();
+        target.src = data;
+        await target.decode();
+      } catch {
+        target.removeAttribute('src');
+        statusText.textContent = '{{invalid}}';
+      } finally {
+        lock(false);
+      }
+    }
+    function pick(target) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+      input.onchange = () => {
+        if (input.files.length) prepare(target, input.files[0]);
+      };
+      input.click();
+    }
+    $('#first').onclick = () => pick($('#person'));
+    $('#second').onclick = () => pick($('#garment'));
+    $('#demo').onclick = () => prepare($('#garment'));
+    $('#reset').onclick = () => location.reload();
+    consent.onchange = () => (send.disabled = !consent.checked);
+    send.onclick = async () => {
+      if (busy || !consent.checked || consent.disabled) return;
+      lock(true);
+      statusText.textContent = '{{wait}}';
+      try {
+        const response = await fetch('/generate', {
+          method: 'POST',
+          redirect: 'error',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Confirm': '{{token}}',
+          },
+          body: JSON.stringify({
+            confirmed: true,
+            person: $('#person').src,
+            garment: $('#garment').src,
+          }),
+        });
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        $('#garment').src = data.image;
+        $('#garment').alt = $('#caption').textContent = '{{result}}';
+        $('main').className = 'done';
+        for (const el of document.querySelectorAll(
+          'article button,label,#send,#guide,small',
+        ))
+          el.remove();
+        statusText.textContent = Number.isFinite(data.costMicroUsd)
+          ? 'USD ' + (data.costMicroUsd / 1e6).toFixed(4)
+          : '';
+      } catch {
+        statusText.textContent = '{{failed}}';
+      }
+    };
+    window.onpagehide = () => {
+      for (const img of document.images) img.removeAttribute('src');
+      lock(true);
+    };
+    window.onpageshow = (e) => {
+      if (e.persisted) location.reload();
+    };
+  </script>
+</html>

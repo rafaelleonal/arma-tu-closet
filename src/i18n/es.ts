@@ -30,6 +30,27 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
  * guide in docs/diseno-personalizacion.md; functions receive what changes in a sentence.
  */
 export const es = {
+  localFitting: {
+    title: 'Probador personal',
+    person: 'Tu foto',
+    jacket: 'Chamarra',
+    demo: 'Usar la de mezclilla',
+    guide:
+      'Elige una foto de frente y de cuerpo completo. Usa una foto de la chamarra sola, con buena luz.',
+    local: 'Las fotos se preparan en tu Mac. Solo se envían cuando confirmas.',
+    consent: (processors: string, days: number) =>
+      `Confirmo que soy mayor de edad y solo aparezco yo. Autorizo enviar estas dos fotos a ${processors} para esta prueba. Google puede guardar solicitudes marcadas por seguridad hasta ${days} días.`,
+    send: 'Enviar y probar',
+    note: 'La prueba anterior costó USD 0.046. El precio puede variar.',
+    reset: 'Borrar y empezar de nuevo',
+    wait: 'Generando tu prueba…',
+    result: 'Vista aproximada',
+    invalid: 'Prueba con una foto JPG o PNG más pequeña.',
+    failed:
+      'No se pudo generar. Borra la prueba para volver a elegir las fotos. La sesión admite tres intentos.',
+    choose: 'Elegir foto',
+    join: ' y ',
+  },
   common: {
     appName: 'Tenue',
     retry: 'Intentar de nuevo',
@@ -277,7 +298,9 @@ export const es = {
     aiPending: 'Estoy comparando tus outfits…',
     aiChoose: 'Elegir con IA',
     aiFailed: 'La IA no pudo elegir esta vez. Tus outfits siguen aquí.',
-    firstOutfit: 'Vamos a armar tu primer outfit',
+    firstOutfit: 'Abrimos tu clóset',
+    firstHint: 'Empieza con esa prenda que siempre eliges.',
+    addFirst: 'Agregar mi primera prenda',
     emptyTitle: 'Veamos qué podemos combinar',
     noMoreIdeas: 'Ya no tengo más ideas para hoy.',
     goToCloset: 'Ir a mi clóset',
@@ -851,6 +874,8 @@ export const es = {
     mirror: 'Espejo',
     previousLayer: 'Vista anterior',
     nextLayer: 'Vista siguiente',
+    seeGenerated: 'Ver ejemplo con IA',
+    generatedExample: 'Ejemplo con IA',
     seeExample: 'Ver ejemplo del probador',
     example: 'Ejemplo',
     original: 'Foto original',

@@ -19,8 +19,8 @@ import { TRY_ON_CARD_SPACE, TryOnCard } from '../components/try-on/TryOnCard';
 import { WearMoreNudge } from '../components/today/WearMoreNudge';
 import { WeatherNotice, WeatherPill } from '../components/WeatherCard';
 import { TenuePending } from '../components/TenuePending';
-import { Tenue } from '../components/Tenue';
-import { Button, useUI } from '../components/ui';
+import { ClosetStart } from '../components/today/ClosetStart';
+import { useUI } from '../components/ui';
 import { useI18n, type Copy } from '../i18n';
 import { withoutDemo, type OutfitActions } from './actions';
 
@@ -33,6 +33,7 @@ interface TodayScreenProps {
   /** Swaps made on this screen, by the id of the idea each one replaces. */
   swaps: Record<string, Outfit>;
   onTab: (tab: Tab) => void;
+  onAdd: () => void;
   onEditContext: () => void;
   onSwap: (swap: SwapTarget) => void;
   onCombine: (itemId: string) => void;
@@ -130,7 +131,7 @@ function Recommendations({
         // A new set of ideas starts again from its first page.
         key={ai.outfits.map((outfit) => outfit.id).join('|')}
         outfits={shown}
-        companionLook={data.appearance.companionLook ?? 'classic'}
+        todayLook={data.appearance.companionLook ?? 'classic'}
         compact={data.appearance.outfitLayout === 'compact'}
         reserved={
           reserved + (data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0)
@@ -214,44 +215,23 @@ function noOutfitsMessage(t: Copy, result: TodayScreenProps['recs']['result']) {
   return result.problem ? t.problems.recommendation(result.problem) : '';
 }
 
-function NoOutfits({ data, update, recs, onTab }: TodayScreenProps) {
-  const { palette, s } = useUI();
+function NoOutfits({ data, update, recs, onTab, onAdd }: TodayScreenProps) {
   const { t } = useI18n();
+  const showPrevious = data.dislikedOutfitIds.length > 0;
   return (
     <>
-      <View style={[s.panel, { paddingVertical: 35 }]}>
-        <Tenue
-          scene={data.items.length ? undefined : 'boxes'}
-          kind={data.items.length ? 'sweater' : undefined}
-          mood="look"
-          size={80}
-        />
-        <Text
-          accessibilityRole="header"
-          style={{ fontSize: 28, marginBottom: 14, color: palette.ink }}
-        >
-          {data.items.length ? t.today.emptyTitle : t.today.firstOutfit}
-        </Text>
-        <Text style={s.subtitle}>{noOutfitsMessage(t, recs.result)}</Text>
-        <View style={[s.row, { marginTop: 22, flexWrap: 'wrap' }]}>
-          <Button label={t.today.goToCloset} onPress={() => onTab('closet')} />
-          {data.dislikedOutfitIds.length ? (
-            <Button
-              secondary
-              label={t.today.showPrevious}
-              onPress={() =>
-                update((current) => ({ ...current, dislikedOutfitIds: [] }))
-              }
-            />
-          ) : (
-            <Button
-              secondary
-              label={t.today.reviewStyle}
-              onPress={() => onTab('style')}
-            />
-          )}
-        </View>
-      </View>
+      <ClosetStart
+        first={!data.items.length}
+        message={noOutfitsMessage(t, recs.result)}
+        showPrevious={showPrevious}
+        onAdd={onAdd}
+        onCloset={() => onTab('closet')}
+        onSecondary={
+          showPrevious
+            ? () => update((current) => ({ ...current, dislikedOutfitIds: [] }))
+            : () => onTab('style')
+        }
+      />
       {/* Without ideas the toggle still has to be reachable to turn exploring off. */}
       <View style={{ alignItems: 'flex-end', marginTop: 8 }}>
         <ExploreToggle data={data} update={update} />

@@ -1,8 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Tenue",
-    "NSPhotoLibraryUsageDescription": "Elige una foto para guardar tu prenda en este dispositivo.",
-    "NSCameraUsageDescription": "Toma una foto para agregar una prenda a tu clóset.",
+    "NSPhotoLibraryUsageDescription": "Elige fotos para tu clóset o para probarte una chamarra. El probador solo las envía con tu confirmación.",
+    "NSCameraUsageDescription": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
     "NSLocationWhenInUseUsageDescription": "Usa tu ubicación aproximada para encontrar tu ciudad y mostrar su clima."
   },
   "android": {

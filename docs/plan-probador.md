@@ -106,6 +106,22 @@ El primer flujo construido seguía las tablas de arriba y se rediseñó el mismo
 
 Queda fuera, por ahora, el ejemplo de la bienvenida con una persona elegible: necesita personas sintéticas o fotos con cesión de imagen. Las fotos de Unsplash usadas en el lienzo sirven para la maqueta, no para la app.
 
+## Primera generación real · 16/12/2026
+
+En desarrollo y en el perfil de TestFlight, abre **Mi clóset → Ver ejemplo con IA**. Para entrar directamente en web, ejecuta `pnpm exec expo start --localhost --port 8098` y abre [el visor local](http://localhost:8098/?probador). Compara la [foto sintética](../assets/demo/tenue-try-on-original.jpg) con el [resultado](../assets/demo/tenue-try-on-result.jpg). El visor usa las imágenes ya generadas, sin leer el clóset ni hacer otra petición al proveedor.
+
+Se envió un recorte de una maqueta sintética de Tenue y la [chamarra de mezclilla de ejemplo](../assets/demo/README.md). OpenRouter respondió con HTTP 200 en 19,394 s. El recorrido completo tomó 19,590 s y costó 0,0464175 USD por una generación de `google/gemini-nano-banana-3` a 1K. La solicitud fijó `google-vertex/global`, sin alternativas, con `data_collection: deny` y `zdr: true`. Se conservaron la pose, el fondo y el cuello café. Cambiaron los puños. Las líneas blancas laterales ya estaban en la maqueta original.
+
+La prueba usó el cliente, el servicio y el adaptador reales. Se simularon el transporte entre app y API, la identidad, la cuota y la base de datos. Esta muestra no valida el uso de fotos personales. Siguen pendientes la revisión de retención del proveedor final y las pruebas de acceso, envío y cancelación en iPhone con Apple, Supabase y la API de staging.
+
+## Integración del 12/12/2026
+
+El servicio ya está en `main` de `arma-tu-outfit-api` (commit `7d06387`). La app [revalida la ruta](integraciones.md#probador-con-cuenta) por prenda, limita cada entrada a 3 MiB y rechaza resultados que contradigan el modo confirmado. EAS ya está vinculado. El estado del 6 de diciembre queda como antecedente.
+
+Con ambos repositorios en carpetas hermanas, ejecuta `pnpm build` en el backend y luego `pnpm exec node --import tsx --test scripts/check-try-on.mjs` desde la app. La [prueba local](../scripts/check-try-on.mjs) usa el cliente móvil, el contrato, el servicio, el saneado y el adaptador compilados del backend. Comprueba el orden de las referencias, la eliminación de EXIF, la política del proveedor, el registro del costo simulado y la respuesta JPEG. Sustituye HTTP, identidad, base de datos y respuesta externa. Solo usa imágenes sintéticas en memoria.
+
+Por verificar antes de habilitar la beta con fotos propias quedan el proveedor y su retención, costo y fidelidad con referencias sintéticas, el acceso a staging con Apple y Supabase y la prueba de envío y cancelación en iPhone.
+
 ## Estado al 6/12/2026
 
 El titular aceptó [ADR-014](adr/0014-probador-con-foto-de-la-persona.md) el 6/12/2026. Eso quita el bloqueo de reglas; no enciende nada: sigue sin haber ruta verificada, clave de OpenRouter ni endpoint.
@@ -117,3 +133,9 @@ El titular aceptó [ADR-014](adr/0014-probador-con-foto-de-la-persona.md) el 6/1
 | 3. Servicio de beta | `POST /api/try-ons` construido en la rama local `claude/probador-try-ons-087882` del backend (commit `b682d9f`), sin fusionar ni subir, con las reglas 1 y 8 cambiadas. Probado solo con proveedor simulado: lint, build, 364 pruebas unitarias, 49 de integración y 75 e2e. Falta decidir cómo se autentican las testers, una llamada real y el despliegue. |
 | 4. Integración y privacidad | ADR-014 aceptada y regla 3 de AGENTS actualizada. El titular eligió el inicio con Apple para las testers (6/12/2026). En la app: cuenta opcional con Apple y Supabase, cliente de `POST /api/try-ons`, reducción a 1536 px y recodificación en el teléfono, cuenta en Ajustes y avisos de bienvenida y Ajustes que cambian cuando la ruta envía fotos ([detalle](integraciones.md#probador-con-cuenta)). Falta: proyecto de Supabase con Apple, la capacidad de Sign in with Apple en Apple Developer, la revocación del token al eliminar la cuenta y los textos de permisos de `app.json`. |
 | 5. TestFlight y publicación | Sin empezar. Las rutas de fotos ya están corregidas; depende de la cuenta de Apple y del proyecto de EAS. |
+
+### Prueba personal en Mac (16/12/2026)
+
+Con la API hermana compilada y su clave en el entorno local del backend, ejecutar `pnpm exec node --import tsx scripts/local-fitting.mjs` y abrir http://127.0.0.1:8097/ en la misma Mac. Para elegir otro puerto, agregar su número al final del comando. En el navegador integrado, verificar visualmente que se ven los dos selectores de fotos. Sesión de una hora, tres intentos como máximo. Es una herramienta de desarrollo separada de TestFlight. No exponer mediante túnel. La prueba sin red está en `scripts/check-try-on.mjs`.
+
+Revisar las dos vistas previas y confirmar cada envío. Solo una persona adulta con su propia foto y una chamarra. El navegador prepara JPEG en memoria, el adaptador de la API elimina metadatos y solicita una imagen 1K a OpenRouter con Google Vertex global fijado, sin fallback. El aviso contempla hasta 90 días para solicitudes marcadas por seguridad según [OpenRouter](https://openrouter.ai/docs/guides/features/zdr) y [Google](https://docs.cloud.google.com/gemini/platform/models/safety/abuse-monitoring). Cerrar o reiniciar descarta la vista local, sin cancelar envíos ya realizados. No guardar fotos en el repositorio.

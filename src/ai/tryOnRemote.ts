@@ -1,3 +1,4 @@
+import { validateImageDataUrl } from './client';
 import {
   TryOnError,
   type TryOnErrorCode,
@@ -37,7 +38,9 @@ export function parseTryOnStatus(body: unknown): TryOnRoute | undefined {
   if (
     typeof simulated !== 'boolean' ||
     !Array.isArray(processors) ||
-    (!simulated && !processors.length) ||
+    (simulated
+      ? processors.length !== 0 || retentionDays !== 0
+      : processors.length < 2 || processors[0] !== 'OpenRouter') ||
     !processors.every((name) => typeof name === 'string' && name.trim()) ||
     typeof retentionDays !== 'number' ||
     !Number.isInteger(retentionDays) ||
@@ -59,9 +62,7 @@ export async function fetchTryOnRoute(
   signal?: AbortSignal,
 ): Promise<TryOnRoute | undefined> {
   try {
-    const response = await fetchImpl(`${apiUrl}/api/status`, { signal });
-    if (!response.ok) return undefined;
-    return parseTryOnStatus(await response.json());
+    return await requestRoute(apiUrl, fetchImpl, signal);
   } catch {
     return undefined;
   }
@@ -98,9 +99,45 @@ export function tryOnApiError(code: string | undefined): TryOnError {
   return new TryOnError(mapped, code ?? mapped, keep);
 }
 
-const DATA_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const DATA_URL = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/;
+
+async function requestRoute(
+  apiUrl: string,
+  fetchImpl: typeof fetch,
+  signal?: AbortSignal,
+) {
+  const response = await fetchImpl(`${apiUrl}/api/status`, {
+    signal,
+    cache: 'no-store',
+    redirect: 'error',
+  });
+  return response.ok ? parseTryOnStatus(await response.json()) : undefined;
+}
+
+async function checkRoute(
+  apiUrl: string,
+  confirmed: TryOnRoute,
+  onRouteChanged: RemoteTryOnOptions['onRouteChanged'],
+  fetchImpl: typeof fetch,
+  signal: AbortSignal,
+) {
+  const current = await requestRoute(apiUrl, fetchImpl, signal);
+  if (
+    !confirmed.sends ||
+    !current ||
+    current.simulated !== confirmed.simulated ||
+    current.retentionDays !== confirmed.retentionDays ||
+    current.processors.length !== confirmed.processors.length ||
+    current.processors.some((name, i) => name !== confirmed.processors[i])
+  ) {
+    if (!signal.aborted && current) onRouteChanged?.(current);
+    throw new TryOnError('not-configured', 'route-changed', true);
+  }
+}
 
 export interface RemoteTryOnOptions {
+  confirmedRoute: TryOnRoute;
+  onRouteChanged?: (route: TryOnRoute) => void;
   apiUrl: string;
   /** The session's access token, or undefined when signed out. */
   accessToken: () => Promise<string | undefined>;
@@ -148,6 +185,8 @@ async function readPicture(response: Response) {
  * garments are tried on it. A failure while preparing sends nothing.
  */
 export function createRemoteTryOn({
+  confirmedRoute,
+  onRouteChanged,
   apiUrl,
   accessToken,
   prepare,
@@ -159,7 +198,13 @@ export function createRemoteTryOn({
   const photo = (uri: string) => {
     let pending = prepared.get(uri);
     if (!pending) {
-      pending = prepare(uri);
+      pending = prepare(uri).then((data) => {
+        // The API accepts 3 MiB per input, i.e. 4 MiB of base64.
+        if (data.length - data.indexOf(',') - 1 > 4 * 1024 * 1024)
+          throw new TryOnError('image');
+        validateImageDataUrl(data);
+        return data;
+      });
       prepared.set(uri, pending);
       pending.catch(() => prepared.delete(uri));
     }
@@ -196,8 +241,17 @@ export function createRemoteTryOn({
     try {
       let response: Response;
       try {
+        await checkRoute(
+          apiUrl,
+          confirmedRoute,
+          onRouteChanged,
+          fetchImpl,
+          controller.signal,
+        );
+        if (controller.signal.aborted) throw new TryOnError('aborted');
         response = await fetchImpl(`${apiUrl}/api/try-ons`, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
@@ -206,13 +260,17 @@ export function createRemoteTryOn({
           body,
           signal: controller.signal,
         });
-      } catch {
+      } catch (error) {
         if (timedOut) throw new TryOnError('timeout');
         if (signal.aborted) throw new TryOnError('aborted');
+        if (error instanceof TryOnError) throw error;
         throw new TryOnError('network');
       }
       if (!response.ok) throw tryOnApiError(await errorCode(response));
       const { imageDataUrl, simulated } = await readPicture(response);
+      if (simulated !== confirmedRoute.simulated)
+        throw new TryOnError('response', 'mode', false);
+      if (signal.aborted) throw new TryOnError('aborted');
       return { imageUri: await keep(imageDataUrl), simulated };
     } finally {
       clearTimeout(timer);

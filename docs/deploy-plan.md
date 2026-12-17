@@ -32,6 +32,7 @@ Configuración preparada el 30/10/2026:
 | `development` | Build con dev client, distribución interna | `….dev`, «Tenue (dev)» |
 | `development-simulator` | Igual, para el simulador de iOS | `….dev` |
 | `preview` | Build de release instalable sin Metro; APK en Android | `….preview`, «Tenue (prueba)» |
+| `testflight` | Hereda de producción. `EXPO_PUBLIC_TRY_ON_EXAMPLE=1` añade la [comparación local con IA](plan-probador.md#primera-generación-real--16122026) sin habilitar envíos de fotos personales. | Identificador de `app.json` |
 | `production` | Binario para tiendas; número de build incrementado por EAS (`appVersionSource: remote`) | Identificador de `app.json` |
 
 [app.config.js](../app.config.js) aplica el sufijo según `APP_VARIANT`, que solo fijan los perfiles de EAS; `expo run` local conserva el identificador de `app.json`. `eas submit --profile production` envía Android a la pista interna como `draft`. `ios.config.usesNonExemptEncryption: false` declara que la app solo usa el cifrado estándar del sistema (HTTPS); revisarlo si se añade cifrado propio.
@@ -100,3 +101,7 @@ Para dimensionar fotos: 50 personas × 100 prendas × 0.5 MB ≈ 2.5 GB de origi
 - Antes de publicar: titular y soporte definidos, licencia de distribución, dominio, políticas que describan los datos reales, eliminación comprobada, secretos aislados, alertas de gasto y evidencias de ambos sistemas operativos.
 
 Las condiciones de tiendas y proveedores cambian. Revalidar los enlaces oficiales al iniciar la fase correspondiente, especialmente compatibilidad de Expo Go, pruebas de Play, target API y requisitos de Xcode/iOS.
+
+### TestFlight con fotos propias
+
+El perfil `testflight-photos` fija la URL y la clave publicable de Supabase de `tenue staging` en `eas.json`. Requiere `EXPO_PUBLIC_API_URL` en EAS production. Con esa misma variable en la terminal, ejecutar `pnpm exec node --import tsx scripts/check-testflight.mjs` para validar Apple, las claves de firma y el estado remoto sin enviar imágenes. No sustituye una prueba autenticada en iPhone. El control de configuración detecta valores ausentes. Antes de compilar, comprobar también el acceso a Apple, la conexión a Supabase y que `GET /api/status` anuncia el probador habilitado, sin simulación, con procesadores y retención verificados. La clave de OpenRouter queda exclusivamente en el backend. Usar el perfil de envío `testflight` con el ID explícito de la build verificada.

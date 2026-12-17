@@ -42,6 +42,10 @@ for (const { id } of THEME_OPTIONS) {
       }
     }
     assert.ok(
+      contrast(palette.onInk, palette.rust) >= 4.5,
+      `${id} accent button text`,
+    );
+    assert.ok(
       contrast(palette.onInk, palette.ink) >= 4.5,
       `${id} button and selection text`,
     );

@@ -16,6 +16,27 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
 
 /** English. TypeScript keeps it in step with the Spanish catalog. */
 export const en: Copy = {
+  localFitting: {
+    title: 'Personal fitting room',
+    person: 'Your photo',
+    jacket: 'Jacket',
+    demo: 'Use the denim jacket',
+    guide:
+      'Choose a full-length photo facing the camera. Use a well-lit photo of the jacket by itself.',
+    local: 'Photos are prepared on your Mac and sent only when you confirm.',
+    consent: (processors: string, days: number) =>
+      `I am an adult and the only person pictured. I agree to send both photos to ${processors} for this fitting. Google may retain requests flagged for safety for up to ${days} days.`,
+    send: 'Send and try on',
+    note: 'The previous test cost USD 0.046. Prices may vary.',
+    reset: 'Clear and start over',
+    wait: 'Generating your preview…',
+    result: 'Approximate preview',
+    invalid: 'Try a smaller JPG or PNG photo.',
+    failed:
+      'Could not generate. Clear this test to select your photos again. Three attempts per session.',
+    choose: 'Choose photo',
+    join: ' and ',
+  },
   common: {
     appName: 'Tenue',
     retry: 'Try again',
@@ -250,7 +271,9 @@ export const en: Copy = {
     aiPending: 'I’m comparing your outfits…',
     aiChoose: 'Choose with AI',
     aiFailed: 'The AI couldn’t pick this time. Your outfits are still here.',
-    firstOutfit: 'Let’s put together your first outfit',
+    firstOutfit: 'Let’s open your closet',
+    firstHint: 'Start with the piece you always reach for.',
+    addFirst: 'Add my first item',
     emptyTitle: 'Let’s see what we can pair',
     noMoreIdeas: 'I’m out of ideas for today.',
     goToCloset: 'Go to my closet',
@@ -822,6 +845,8 @@ export const en: Copy = {
     mirror: 'Mirror',
     previousLayer: 'Previous view',
     nextLayer: 'Next view',
+    seeGenerated: 'View AI example',
+    generatedExample: 'AI example',
     seeExample: 'See fitting room demo',
     example: 'Demo',
     original: 'Original photo',

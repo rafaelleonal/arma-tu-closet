@@ -103,6 +103,7 @@ export function HomeShell(props: HomeShellProps) {
                 actions={actions}
                 swaps={deckSwaps.byIdea}
                 onTab={onTab}
+                onAdd={() => setEditor('capture')}
                 onEditContext={() => setContextOpen(true)}
                 onSwap={setSwap}
                 onCombine={setCombineItemId}

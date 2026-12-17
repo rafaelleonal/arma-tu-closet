@@ -35,15 +35,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Elige una foto para guardar tu prenda en este dispositivo.",
-          "cameraPermission": "Toma una foto para agregar una prenda a tu clóset.",
+          "photosPermission": "Elige fotos para tu clóset o para probarte una chamarra. El probador solo las envía con tu confirmación.",
+          "cameraPermission": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Toma una foto para agregar una prenda a tu clóset.",
+          "cameraPermission": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false

@@ -21,12 +21,27 @@
     "production": {
       "autoIncrement": true
     },
+    "testflight-photos": {
+      "extends": "production",
+      "environment": "production",
+      "env": {
+        "TENUE_REQUIRE_TRY_ON": "1",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gtkkbbwvxppxkteektmr.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_O9qWp9tLJx2S2GW018wn-g_P4KIIQyk"
+      }
+    },
     "testflight": {
       "extends": "production",
-      "env": { "EXPO_PUBLIC_SHOW_COMING_SOON": "1" }
+      "env": {
+        "EXPO_PUBLIC_SHOW_COMING_SOON": "1",
+        "EXPO_PUBLIC_TRY_ON_EXAMPLE": "1"
+      }
     }
   },
   "submit": {
+    "testflight": {
+      "ios": { "ascAppId": "6843105228" }
+    },
     "production": {
       "android": {
         "track": "internal",

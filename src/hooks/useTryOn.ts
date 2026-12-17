@@ -31,7 +31,7 @@ import {
   keepSessionPicture,
   preparePhotoForUpload,
 } from '../storage/sessionPhotos';
-import { useTryOnRoute } from './useAccount';
+import { updateTryOnRoute, useTryOnRoute } from './useAccount';
 
 export type TryOnPhotoProblem = 'camera-denied' | 'camera-blocked' | 'failed';
 
@@ -54,6 +54,8 @@ export function generatorFor(route: TryOnRoute): TryOnGenerator {
   const config = cloudConfig();
   if (!route.sends || !config) return developmentGenerator();
   return createRemoteTryOn({
+    confirmedRoute: route,
+    onRouteChanged: updateTryOnRoute,
     apiUrl: config.apiUrl,
     accessToken,
     prepare: preparePhotoForUpload,
@@ -162,11 +164,18 @@ export function useTryOn(
         { operationId, personUri, garmentUri },
         abort.signal,
       );
+      if (!active.current || controllers.current.get(operationId) !== abort) {
+        if (result.imageUri !== personUri)
+          void discardSessionPhotos([result.imageUri]);
+        return;
+      }
       const after = apply({ type: 'done', operationId, result });
       // Dropped because it was cancelled or its photo changed: its picture is not kept either.
       if (!sessionFiles(after).includes(result.imageUri))
         void discardSessionPhotos([result.imageUri]);
     } catch (error) {
+      if (!active.current || controllers.current.get(operationId) !== abort)
+        return;
       if (error instanceof TryOnError)
         apply({
           type: 'failed',

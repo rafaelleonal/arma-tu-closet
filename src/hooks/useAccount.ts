@@ -24,14 +24,17 @@ let remote: TryOnRoute | undefined;
 let asked = false;
 const routeListeners = new Set<() => void>();
 
+// Only future sessions see the new notice. An open session keeps its confirmed route.
+export function updateTryOnRoute(route: TryOnRoute | undefined) {
+  remote = route;
+  routeListeners.forEach((listener) => listener());
+}
+
 function askRoute() {
   const config = cloudConfig();
   if (asked || !config) return;
   asked = true;
-  void fetchTryOnRoute(config.apiUrl).then((route) => {
-    remote = route;
-    routeListeners.forEach((listener) => listener());
-  });
+  void fetchTryOnRoute(config.apiUrl).then(updateTryOnRoute);
 }
 
 function subscribeRoute(listener: () => void) {

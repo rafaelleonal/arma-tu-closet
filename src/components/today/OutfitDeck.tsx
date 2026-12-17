@@ -26,7 +26,8 @@ const BLEED = 24;
 const MAX_CONTENT = 880;
 
 interface OutfitDeckProps {
-  companionLook?: CompanionLook;
+  /** Hoy places notes below the active outfit. Sheets keep them above each page. */
+  todayLook?: CompanionLook;
   outfits: Outfit[];
   compact: boolean;
   showReasons: boolean;
@@ -100,12 +101,13 @@ export function OutfitDeck(props: OutfitDeckProps) {
         {width
           ? outfits.map((outfit) => (
               <View key={outfit.id} style={{ width }}>
-                <OutfitNotes
-                  outfit={outfit}
-                  showReasons={showReasons}
-                  companionLook={props.companionLook}
-                  caption={props.captions?.[outfit.id]}
-                />
+                {!props.todayLook && (
+                  <OutfitNotes
+                    outfit={outfit}
+                    showReasons={showReasons}
+                    caption={props.captions?.[outfit.id]}
+                  />
+                )}
                 <OutfitStage
                   outfit={outfit}
                   width={width}
@@ -117,7 +119,16 @@ export function OutfitDeck(props: OutfitDeckProps) {
             ))
           : null}
       </ScrollView>
-      <View style={outfits.length > 1 || trailing ? styles.pages : styles.gap}>
+      <View
+        style={[
+          outfits.length > 1 || trailing ? styles.pages : styles.gap,
+          props.todayLook && {
+            justifyContent: 'center',
+            flexWrap: 'wrap',
+            columnGap: 12,
+          },
+        ]}
+      >
         <View style={styles.dots}>
           {outfits.length > 1
             ? outfits.map((outfit, page) => (
@@ -141,6 +152,14 @@ export function OutfitDeck(props: OutfitDeckProps) {
         </View>
         {trailing}
       </View>
+      {props.todayLook && (
+        <OutfitNotes
+          outfit={current}
+          showReasons={showReasons}
+          companionLook={props.todayLook}
+          caption={props.captions?.[current.id]}
+        />
+      )}
       <TodayActions
         saved={props.isSaved(current)}
         onFavorite={() => props.onFavorite(current)}
@@ -167,12 +186,13 @@ function OutfitNotes({
   const styles = useMemo(() => createStyles(palette), [palette]);
   const t = useCopy();
   const reasons = showReasons ? outfit.reasons.slice(0, 2) : [];
+  if (!caption && !reasons.length && !outfit.warnings.length) return null;
   return (
-    <View style={styles.notes}>
+    <View style={[styles.notes, companionLook && { paddingHorizontal: 0 }]}>
       {caption}
       {reasons.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          {companionLook && <Companion look={companionLook} size={50} />}
+          {companionLook && <Companion look={companionLook} size={64} />}
           <View style={{ flex: 1 }}>
             <Bubble tail={companionLook ? 'left' : 'down'}>
               {reasons.map((code) => reasonText(t, code)).join(' ')}

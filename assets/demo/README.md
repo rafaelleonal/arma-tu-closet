@@ -32,3 +32,7 @@ Al reemplazar o agregar una foto, actualiza esta tabla con autor, enlace y licen
 ## Ejemplo del probador
 
 Las imágenes `mirror-original.jpg`, `mirror-denim.jpg` y `mirror-blazer.jpg` son tres vistas sintéticas generadas para Tenue con ImageGen y exportadas desde un tríptico de 1536 × 1024. Se pidió una misma foto vertical frente al espejo, con encuadre y pose constantes, con playera blanca, chamarra de mezclilla y blazer negro. Se usan exclusivamente en el ejemplo local de comparación.
+
+## Comparación de TestFlight
+
+`tenue-try-on-original.jpg` es un recorte de una maqueta sintética de Tenue generada con ImageGen. `tenue-try-on-result.jpg` es la edición de Nano Banana 3 con la chamarra de Caio Coelho acreditada arriba. La instrucción pide conservar la persona, postura, encuadre, fondo y demás ropa de la primera referencia y vestirla con la prenda de la segunda. [Prueba y costo](../../docs/plan-probador.md#primera-generación-real--16122026). Las dos vistas se muestran localmente en desarrollo y en el perfil de TestFlight.
