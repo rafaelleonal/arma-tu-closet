@@ -131,7 +131,9 @@ Un cambio en la hoja se guarda al tocarlo, como antes en la pantalla; no hay bot
 
 ## Mi clóset como álbum
 
-Toda la ropa, de ejemplo o propia, se ve como un álbum de stickers de 3 columnas con filtros por categoría, sobre el fondo de puntos: el recorte con borde claro, la foto con cualquier fondo en un marco, o el dibujo sin carita si la prenda no tiene foto. Los stickers van un poco girados, el nombre ocupa hasta dos líneas y una prenda en lavandería se ve atenuada con su etiqueta. Tocar un sticker abre la prenda. Para que un clóset largo no pese, el borde de los recortes pequeños se dibuja con cuatro copias de la imagen en lugar de ocho. Recortar una foto propia en el teléfono requiere un módulo nativo y una build de desarrollo.
+Desde el 17/12/2026, Mi clóset es una **vitrina** de dos columnas sobre el color del tema, sin fondo de puntos ([ShowcaseGrid.tsx](../src/components/closet/ShowcaseGrid.tsx)). Cada prenda va como sticker, un poco girada, sobre su propia luz: un brillo suave arriba con el color de tarjeta del tema (`white`) y una sombra en el piso con su tinta. Los filtros son pestañas de texto con una línea bajo la elegida ([CategoryTabs.tsx](../src/components/closet/CategoryTabs.tsx)). El nombre ocupa hasta dos líneas y una prenda en lavandería se ve atenuada con su etiqueta. Las hojas siguen usando el álbum de tres columnas.
+
+Al agregar prendas, cada foto se recorta en el teléfono con el módulo nativo (iOS 17 o posterior); si falla, la prenda conserva su fondo. Para las prendas que ya tenían foto, Mi clóset ofrece **Quitar el fondo a N prendas**, que las recorta una por una sin enviar nada y conserva la foto original.
 
 El clóset de ejemplo usó hasta el 10/11/2026 un perchero con prendas colgadas de canto que giraban de frente al elegirlas. Se retiró a petición de la persona después de probarlo en su teléfono: la animación no convencía y era la única pantalla que no seguía la base de stickers. Con él se fueron el panel de la prenda elegida y su interruptor de disponibilidad en esa vista; la disponibilidad se cambia en el editor.
 

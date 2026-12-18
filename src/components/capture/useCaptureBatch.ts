@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AccountError } from '../../account/api';
 import { AiClientError } from '../../ai/client';
 import { useGarmentAnalysis } from '../../hooks/useGarmentAnalysis';
+import {
+  isSubjectCutoutAvailable,
+  removeBackground,
+} from '../../../modules/subject-cutout';
 import type { WardrobeItem } from '../../domain';
 import { useI18n, type Copy } from '../../i18n';
 import { StorageError } from '../../storage/local';
@@ -46,6 +50,7 @@ export function useCaptureBatch(
   const savingRef = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const persisted = useRef(new Map<string, string>());
+  const cutouts = useRef(new Map<string, string>());
   useEffect(() => {
     active.current = true;
     return () => {
@@ -96,6 +101,46 @@ export function useCaptureBatch(
     }
     if (active.current && controller.current === abort) cancelAnalysis();
   }
+  /** On the phone, like Quitar fondo in the editor. A photo it cannot cut keeps its background. */
+  async function cutOut(id: string, photoUri: string) {
+    if (!isSubjectCutoutAvailable()) return undefined;
+    const done = cutouts.current.get(id);
+    if (done) return done;
+    try {
+      const { uri } = await removeBackground(photoUri);
+      cutouts.current.set(id, uri);
+      return uri;
+    } catch {
+      return undefined;
+    }
+  }
+  /** Copied once into the app's photos, even if saving is retried. */
+  async function keptPhoto(draft: CaptureDraft) {
+    let photoUri = persisted.current.get(draft.id);
+    if (!photoUri) {
+      photoUri = await persistShot(draft.shot);
+      persisted.current.set(draft.id, photoUri);
+    }
+    return photoUri;
+  }
+  function itemFrom(
+    draft: CaptureDraft,
+    photoUri: string,
+    cutoutUri: string | undefined,
+  ): WardrobeItem {
+    const category = draft.category!;
+    return {
+      ...capturedItem(t, {
+        id: draft.id,
+        category,
+        colors: draft.colors,
+        photoUri,
+      }),
+      ...(cutoutUri ? { cutoutUri } : {}),
+      ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
+      kind: kindForCategory(draft.suggestion?.kind, category),
+    };
+  }
   async function save() {
     if (savingRef.current || analyzing || !drafts.every(draftComplete)) return;
     if (drafts.length > 1 && drafts.some((draft) => !draft.reviewed)) return;
@@ -105,23 +150,10 @@ export function useCaptureBatch(
     try {
       const items: WardrobeItem[] = [];
       for (const draft of drafts) {
-        let photoUri = persisted.current.get(draft.id);
-        if (!photoUri) {
-          photoUri = await persistShot(draft.shot);
-          persisted.current.set(draft.id, photoUri);
-        }
+        const photoUri = await keptPhoto(draft);
+        const cutoutUri = await cutOut(draft.id, photoUri);
         if (!active.current) return;
-        const category = draft.category!;
-        items.push({
-          ...capturedItem(t, {
-            id: draft.id,
-            category,
-            colors: draft.colors,
-            photoUri,
-          }),
-          ...(draft.name.trim() ? { name: draft.name.trim() } : {}),
-          kind: kindForCategory(draft.suggestion?.kind, category),
-        });
+        items.push(itemFrom(draft, photoUri, cutoutUri));
       }
       await onSave(items);
     } catch (failure) {

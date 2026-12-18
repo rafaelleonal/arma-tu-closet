@@ -5,6 +5,7 @@ import type { UpdateData } from '../hooks/useLocalData';
 import { DemoBanner } from '../components/AppChrome';
 import { ClosetGrid } from '../components/ClosetGrid';
 import { useTryOnAvailable } from '../hooks/useTryOn';
+import { useBulkCutout } from '../hooks/useBulkCutout';
 import { MirrorDemo } from '../components/try-on/MirrorDemo';
 import { TryOnCard } from '../components/try-on/TryOnCard';
 import { GlowButton } from '../components/GlowButton';
@@ -35,6 +36,7 @@ export function ClosetScreen({
 }) {
   const { s } = useUI();
   const tryOnAvailable = useTryOnAvailable();
+  const cutout = useBulkCutout(items, update);
   const t = useCopy();
   return (
     <>
@@ -76,6 +78,13 @@ export function ClosetScreen({
               <TryOnCard suggested={[]} onPress={onTryOn} />
             </View>
           ) : null}
+          {cutout.pending || cutout.progress ? (
+            <CutoutAction
+              pending={cutout.pending}
+              progress={cutout.progress}
+              onPress={() => void cutout.run()}
+            />
+          ) : null}
           <ClosetGrid items={items} onEdit={onEdit} />
         </>
       )}
@@ -88,6 +97,37 @@ export function ClosetScreen({
         />
       ) : null}
     </>
+  );
+}
+
+/** Offers to cut out the person's photos on the phone; shows how far it got while it runs. */
+function CutoutAction({
+  pending,
+  progress,
+  onPress,
+}: {
+  pending: number;
+  progress?: { done: number; total: number };
+  onPress: () => void;
+}) {
+  const { palette } = useUI();
+  const t = useCopy();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={!!progress}
+      onPress={onPress}
+      style={styles.cutout}
+    >
+      <Text style={{ color: palette.rust, fontSize: 15, fontWeight: '600' }}>
+        {progress
+          ? t.closet.cutoutProgress(progress.done, progress.total)
+          : t.closet.cutoutAll(pending)}
+      </Text>
+      <Text style={{ color: palette.muted, fontSize: 13 }}>
+        {t.closet.cutoutLocal}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -159,6 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   link: { minHeight: 48, justifyContent: 'center', marginTop: 6 },
+  cutout: { minHeight: 48, justifyContent: 'center', marginBottom: 6 },
   linkText: {
     fontSize: 15,
     textAlign: 'center',
