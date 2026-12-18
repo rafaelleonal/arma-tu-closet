@@ -4,6 +4,7 @@
 - Estado: **aceptada** por el titular el 6/12/2026. Abre una excepción a la regla de [ADR-010](0010-colorimetria-en-el-dispositivo.md) y de [AGENTS](../../AGENTS.md), solo para el probador. Todavía no se envía nada: la ruta verificada que pide la decisión no existe.
 - Alcance: el probador de chamarras de la beta en iPhone ([plan](../plan-probador.md)). No cambia la colorimetría, el análisis de prendas ni el estilista.
 - Ampliación del 17/12/2026, decidida por el titular: cualquier prenda disponible con foto, y una nueva prueba puede partir de un resultado anterior que la persona elige. La confirmación de cada envío, los destinatarios, la retención y los límites no cambian.
+- Segunda ampliación del 17/12/2026, también del titular: un **look** de hasta cuatro prendas, una por parte, se genera en una sola imagen, y una ronda prueba hasta tres looks. La confirmación muestra todas las fotos que salen. La persona puede **conservar su foto** para el probador: queda en los documentos privados de la app, fuera del documento y de las fotos del clóset, nunca sale sin confirmar un envío y se borra en Ajustes → Tus datos. Las demás fotos de la sesión se siguen borrando al cerrar.
 
 ## Contexto
 

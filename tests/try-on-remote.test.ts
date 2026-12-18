@@ -437,3 +437,43 @@ test('a simulated answer cannot be presented as a generated outfit', async () =>
   );
   assert.equal(saved, false);
 });
+
+test('a look goes as one request with every garment, in order; one garment keeps the old shape', async () => {
+  const bodies: Record<string, unknown>[] = [];
+  const generate = createRemoteTryOn({
+    apiUrl: API,
+    confirmedRoute,
+    accessToken: async () => TOKEN,
+    // One letter per photo, so the order can be read back: a, b, c.
+    prepare: async (uri) =>
+      `${PICTURE}${uri.charAt(8).toUpperCase().repeat(4)}`,
+    keep: async () => 'file:///cache/try-on/result.jpg',
+    fetchImpl: async (url, init) => {
+      if (url === `${API}/api/status`) return statusResponse();
+      bodies.push(JSON.parse(String(init?.body)));
+      return json(200, { imageDataUrl: PICTURE, simulated: false });
+    },
+  });
+  const signal = new AbortController().signal;
+  await generate(
+    {
+      ...input('look-1'),
+      garmentUris: ['file:///a.jpg', 'file:///bb.jpg', 'file:///ccc.jpg'],
+    },
+    signal,
+  );
+  await generate(input('single-1'), signal);
+  assert.deepEqual(Object.keys(bodies[0]).sort(), [
+    'garmentImageDataUrls',
+    'personImageDataUrl',
+  ]);
+  assert.deepEqual(bodies[0].garmentImageDataUrls, [
+    `${PICTURE}AAAA`,
+    `${PICTURE}BBBB`,
+    `${PICTURE}CCCC`,
+  ]);
+  assert.deepEqual(Object.keys(bodies[1]).sort(), [
+    'garmentImageDataUrl',
+    'personImageDataUrl',
+  ]);
+});

@@ -98,7 +98,9 @@ export function sessionFiles(session: TryOnSession): string[] {
   if (session.personUri) files.add(session.personUri);
   if (session.originalUri) files.add(session.originalUri);
   for (const garment of session.garments)
-    if (!garment.itemId) files.add(garment.photoUri);
+    // A look borrows its first garment's photo, which may be the closet's: only its parts count.
+    for (const part of garment.parts ?? [garment])
+      if (!part.itemId && !part.parts) files.add(part.photoUri);
   for (const variant of Object.values(session.variants))
     if (variant.status === 'ready') files.add(variant.imageUri);
   return [...files];

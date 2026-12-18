@@ -14,7 +14,10 @@ import {
   MAX_SELECTED,
   ORIGINAL,
   createTryOnSession,
+  garmentFromItem,
   garmentsToSend,
+  lookFrom,
+  photosOf,
   itemKey,
   operationsFor,
   pendingGarments,
@@ -198,16 +201,25 @@ test('the photo comes first, and it can be changed without losing the choice', (
   assert.deepEqual(retaking.selectedKeys, [GREEN, DENIM]);
 });
 
-test('at most two garments are chosen; a third replaces the first chosen', () => {
+test('at most three are chosen; a fourth replaces the first chosen', () => {
   const picking = run(createTryOnSession(closet, context), {
     type: 'person',
     uri: PERSON,
   });
   const third = run(picking, { type: 'toggle', key: RUST });
-  assert.deepEqual(third.selectedKeys, [DENIM, RUST]);
+  assert.deepEqual(third.selectedKeys, [GREEN, DENIM, RUST]);
   assert.equal(third.selectedKeys.length, MAX_SELECTED);
-  assert.deepEqual(run(third, { type: 'toggle', key: DENIM }).selectedKeys, [
+  const extra = {
+    key: 'shot:4',
+    name: 'Prenda de prueba',
+    colors: [],
+    photoUri: 'file:///4.jpg',
+  };
+  const fourth = run(third, { type: 'garment-added', garment: extra });
+  assert.deepEqual(fourth.selectedKeys, [DENIM, RUST, extra.key]);
+  assert.deepEqual(run(fourth, { type: 'toggle', key: DENIM }).selectedKeys, [
     RUST,
+    extra.key,
   ]);
   assert.equal(run(picking, { type: 'toggle', key: 'item:missing' }), picking);
   // With nothing chosen there is nothing to confirm.
@@ -225,7 +237,7 @@ test('at most two garments are chosen; a third replaces the first chosen', () =>
     photoUri: 'file:///cache/try-on/shot.jpg',
   };
   const added = run(picking, { type: 'garment-added', garment: shot });
-  assert.deepEqual(added.selectedKeys, [DENIM, 'shot:1']);
+  assert.deepEqual(added.selectedKeys, [GREEN, DENIM, 'shot:1']);
   assert.equal(added.garments[0].key, 'shot:1');
 });
 
@@ -427,7 +439,7 @@ test('a lost answer keeps its key; a definitive failure takes a new one', () => 
   );
   assert.deepEqual(
     operationsFor(other, () => 'new'),
-    { [DENIM]: 'op-denim', [RUST]: 'new' },
+    { [GREEN]: 'op-green', [DENIM]: 'op-denim', [RUST]: 'new' },
   );
 });
 
@@ -579,4 +591,63 @@ test('a simulated overlay is never used as if it were an actual dressed image', 
       .personUri,
     PERSON,
   );
+});
+
+test('a look is one picture of its garments, and changing what it holds makes a new one', () => {
+  const [top, bottom, shoes] = closet
+    .slice(0, 3)
+    .map((garment) =>
+      garmentFromItem({ ...garment, photoUri: photo(garment.id) }),
+    );
+  const look = lookFrom([top, bottom, shoes], 'Look 1');
+  assert.deepEqual(photosOf(look), [
+    photo('top'),
+    photo('bottom'),
+    photo('shoes'),
+  ]);
+  assert.notEqual(lookFrom([top, bottom], 'Look 1').key, look.key);
+  assert.equal(lookFrom([top, bottom, shoes], 'Otro nombre').key, look.key);
+
+  const picking = run(createTryOnSession(closet, context), {
+    type: 'person',
+    uri: PERSON,
+  });
+  const chosen = run(picking, { type: 'looks', looks: [look] });
+  assert.deepEqual(chosen.selectedKeys, [look.key]);
+  const confirming = run(chosen, { type: 'continue' });
+  assert.equal(confirming.stage, 'confirm');
+  assert.deepEqual(garmentsToSend(confirming).map(photosOf), [photosOf(look)]);
+  // An empty look, or more than a round holds, is not offered.
+  assert.equal(run(picking, { type: 'looks', looks: [] }), picking);
+  const many = Array.from({ length: MAX_SELECTED + 1 }, (_, index) =>
+    lookFrom(
+      [index % 2 ? top : bottom, shoes].slice(0, 1 + (index % 2)),
+      `Look ${index}`,
+    ),
+  );
+  assert.ok(
+    run(picking, { type: 'looks', looks: many }).selectedKeys.length <=
+      MAX_SELECTED,
+  );
+});
+
+test('a look never lends a closet photo to the session files that are deleted on close', () => {
+  const top = garmentFromItem({ ...closet[0], photoUri: photo('top') });
+  const shot = {
+    key: 'shot:look',
+    name: 'Prenda de prueba',
+    colors: [],
+    photoUri: 'file:///cache/try-on/shot.jpg',
+  };
+  const picking = run(createTryOnSession(closet, context), {
+    type: 'person',
+    uri: PERSON,
+  });
+  const chosen = run(picking, {
+    type: 'looks',
+    looks: [lookFrom([top, shot], 'Look 1')],
+  });
+  const files = sessionFiles(chosen);
+  assert.ok(files.includes(shot.photoUri));
+  assert.ok(!files.includes(photo('top')));
 });

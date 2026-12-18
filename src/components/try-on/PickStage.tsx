@@ -1,63 +1,81 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
+import type { Category } from '../../domain';
 import type { TryOnPhotoProblem } from '../../hooks/useTryOn';
 import { useCopy } from '../../i18n';
-import { CATEGORIES, type Category } from '../../domain';
-import { Button, Chip, useUI } from '../ui';
+import { Button, useUI } from '../ui';
+import { LookTabs, SlotGrid } from './LookBuilder';
+import {
+  garmentsFor,
+  initialDrafts,
+  looksFrom,
+  toggleInDraft,
+  type LookDraft,
+  type Slot,
+} from './looks';
 import { FloatingButton, Mirror, TrayTitle } from './Mirror';
 import { photoProblemText } from './PhotoStage';
-import { MAX_SELECTED, type TryOnSession } from './session';
+import { MAX_SELECTED, type TryOnGarment, type TryOnSession } from './session';
 import { GarmentArt, Tile, TileRail } from './Tile';
 
-function mainLabel(copy: ReturnType<typeof useCopy>['tryOn'], count: number) {
-  if (!count) return copy.pickFirst;
-  return count === 1 ? copy.tryOne : copy.tryBoth;
-}
+/** What a photographed garment counts as, by the part it was taken for. */
+const SLOT_CATEGORY: Record<Slot, Category> = {
+  top: 'top',
+  bottom: 'bottom',
+  shoes: 'shoes',
+  layer: 'layer',
+};
 
 /**
- * The photo takes the screen and the jackets wait in the tray. Up to two are chosen at once,
- * because the question is which of them to wear; nothing is sent from here.
+ * «Yo elijo mis prendas»: the person builds up to three looks, part by part, as in Armar outfit.
+ * Each look becomes one picture. Nothing is sent from here.
  */
 export function PickStage({
   session,
   insets,
   problem,
   picking,
-  onToggle,
+  onLooks,
   onPickGarment,
   onRetake,
   onResetBase,
-  onContinue,
   onClose,
 }: {
   session: TryOnSession;
   insets: EdgeInsets;
   problem?: TryOnPhotoProblem;
   picking: boolean;
-  onToggle: (key: string) => void;
-  onPickGarment: (camera: boolean) => void;
+  /** The looks to try; the flow then goes on to the confirmation. */
+  onLooks: (looks: TryOnGarment[]) => void;
+  onPickGarment: (camera: boolean, category: Category) => void;
   onRetake: () => void;
   onResetBase: () => void;
-  onContinue: () => void;
   onClose: () => void;
 }) {
-  const { palette, s } = useUI();
+  const { palette } = useUI();
   const t = useCopy();
   const copy = t.tryOn;
-  const [adding, setAdding] = useState(false);
-  const [category, setCategory] = useState<Category | 'all'>('all');
-  const visible = session.garments.filter(
-    (item) => category === 'all' || item.category === category,
+  const garments = session.garments;
+  const [drafts, setDrafts] = useState<LookDraft[]>(() =>
+    initialDrafts(garments, session.selectedKeys),
   );
+  const [active, setActive] = useState(0);
+  const [slot, setSlot] = useState<Slot>('top');
+  const [adding, setAdding] = useState(false);
+  const draft = drafts[active] ?? {};
+  const options = garmentsFor(garments, slot);
+  const looks = looksFrom(drafts, garments, copy.lookName);
   const person = session.personUri;
-  const chosen = session.selectedKeys;
-  const empty = !session.garments.length;
   const error = photoProblemText(t, problem);
+  const edit = (next: LookDraft) =>
+    setDrafts((values) =>
+      values.map((value, index) => (index === active ? next : value)),
+    );
   const pick = (camera: boolean) => {
     setAdding(false);
-    onPickGarment(camera);
+    onPickGarment(camera, SLOT_CATEGORY[slot]);
   };
   return (
     <Mirror
@@ -83,20 +101,12 @@ export function PickStage({
         </FloatingButton>
       }
     >
-      <TrayTitle
-        trailing={
-          empty ? null : (
-            <Text style={{ fontSize: 13, color: palette.muted }}>
-              {copy.pickCount(chosen.length, MAX_SELECTED)}
-            </Text>
-          )
-        }
-      >
-        {copy.pickTitle}
-      </TrayTitle>
+      <TrayTitle>{copy.pickMine}</TrayTitle>
       {session.originalUri && session.originalUri !== person ? (
-        <View>
-          <Text style={{ color: palette.muted }}>{copy.usingResult}</Text>
+        <View style={styles.base}>
+          <Text style={{ color: palette.muted, flex: 1 }}>
+            {copy.usingResult}
+          </Text>
           <Button
             secondary
             small
@@ -105,55 +115,47 @@ export function PickStage({
           />
         </View>
       ) : null}
-      <Text style={{ color: palette.muted, fontSize: 12 }}>
-        {copy.compareHint}
-      </Text>
-      {!empty ? (
-        <ScrollView horizontal contentContainerStyle={{ gap: 8 }}>
-          <Chip
-            label={copy.allCategories}
-            selected={category === 'all'}
-            onPress={() => setCategory('all')}
-          />
-          {CATEGORIES.filter((value) =>
-            session.garments.some((item) => item.category === value),
-          ).map((value) => (
-            <Chip
-              key={value}
-              label={t.categories[value]}
-              selected={category === value}
-              onPress={() => setCategory(value)}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
-      {empty ? (
-        <Text style={[s.subtitle, { fontSize: 13 }]}>{copy.noGarments}</Text>
-      ) : (
-        <TileRail>
-          {visible.map((garment) => {
-            const order = chosen.indexOf(garment.key);
-            return (
-              <Tile
-                key={garment.key}
-                art={<GarmentArt garment={garment} />}
-                label={garment.name}
-                accessibilityLabel={copy.selectGarment(garment.name)}
-                selected={order >= 0}
-                badge={order >= 0 ? String(order + 1) : undefined}
-                onPress={() => onToggle(garment.key)}
-              />
-            );
-          })}
+      <LookTabs
+        count={drafts.length}
+        active={active}
+        onSelect={setActive}
+        onAdd={() => {
+          if (drafts.length >= MAX_SELECTED) return;
+          setDrafts((values) => [...values, {}]);
+          setActive(drafts.length);
+          setSlot('top');
+        }}
+      />
+      <SlotGrid
+        draft={draft}
+        garments={garments}
+        active={slot}
+        onSelect={setSlot}
+      />
+      <TileRail>
+        {options.map((garment) => (
           <Tile
-            mark="+"
-            label={copy.addGarment}
-            accessibilityLabel={copy.photographGarment}
-            onPress={() => setAdding((value) => !value)}
+            key={garment.key}
+            art={<GarmentArt garment={garment} />}
+            label={garment.name}
+            accessibilityLabel={copy.selectGarment(garment.name)}
+            selected={draft[slot] === garment.key}
+            onPress={() => edit(toggleInDraft(draft, garment))}
           />
-        </TileRail>
-      )}
-      {adding || empty ? (
+        ))}
+        <Tile
+          mark="+"
+          label={copy.addGarment}
+          accessibilityLabel={copy.photographGarment}
+          onPress={() => setAdding((value) => !value)}
+        />
+      </TileRail>
+      {!options.length ? (
+        <Text style={{ color: palette.muted, fontSize: 13 }}>
+          {copy.noneForSlot}
+        </Text>
+      ) : null}
+      {adding ? (
         <View style={styles.sources}>
           <Button
             secondary
@@ -180,9 +182,9 @@ export function PickStage({
         </Text>
       ) : null}
       <Button
-        label={mainLabel(copy, chosen.length)}
-        disabled={!person || !chosen.length}
-        onPress={onContinue}
+        label={looks.length ? copy.tryLooks(looks.length) : copy.pickFirst}
+        disabled={!person || !looks.length}
+        onPress={() => onLooks(looks)}
         style={styles.main}
       />
     </Mirror>
@@ -190,6 +192,7 @@ export function PickStage({
 }
 
 const styles = StyleSheet.create({
+  base: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   sources: { flexDirection: 'row', gap: 10 },
   main: { minHeight: 56, borderRadius: 28 },
 });

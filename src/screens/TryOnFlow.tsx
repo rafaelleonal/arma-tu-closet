@@ -11,6 +11,7 @@ import { ConfirmStage } from '../components/try-on/ConfirmStage';
 import { PhotoStage } from '../components/try-on/PhotoStage';
 import { PickStage } from '../components/try-on/PickStage';
 import { WaitingStage } from '../components/try-on/WaitingStage';
+import { looksFromOutfits } from '../components/try-on/looks';
 import {
   createTryOnSession,
   garmentsToSend,
@@ -58,6 +59,7 @@ export function TryOnFlow({
   const { signedIn } = useAccount();
   const [signing, setSigning] = useState(false);
   const [signInFailed, setSignInFailed] = useState(false);
+  const [autoNone, setAutoNone] = useState(false);
   const tryOn = useTryOn(
     () => createTryOnSession(items, context, outfits, itemId),
     generator,
@@ -96,7 +98,20 @@ export function TryOnFlow({
           picking={tryOn.picking}
           onPick={(camera) => void tryOn.pickPerson(camera)}
           onCrop={tryOn.replacePerson}
-          onKeep={() => dispatch({ type: 'keep-photo' })}
+          onKeep={tryOn.keepPhoto}
+          notice={autoNone ? t.tryOn.autoNone : undefined}
+          onAuto={() => {
+            const looks = looksFromOutfits(
+              outfits ?? [],
+              session.garments,
+              t.tryOn.lookName,
+            );
+            setAutoNone(!looks.length);
+            if (!looks.length) return;
+            tryOn.keepPhoto();
+            dispatch({ type: 'looks', looks });
+            dispatch({ type: 'continue' });
+          }}
         />
       ) : stage === 'pick' ? (
         <PickStage
@@ -104,18 +119,22 @@ export function TryOnFlow({
           session={session}
           problem={tryOn.problem}
           picking={tryOn.picking}
-          onToggle={(key) => dispatch({ type: 'toggle', key })}
-          onPickGarment={(camera) =>
+          onLooks={(looks) => {
+            dispatch({ type: 'looks', looks });
+            dispatch({ type: 'continue' });
+          }}
+          onPickGarment={(camera, category) =>
             void tryOn.pickGarment(
               camera,
               t.tryOn.sessionGarment(
-                session.garments.filter((item) => !item.itemId).length + 1,
+                session.garments.filter((item) => !item.itemId && !item.parts)
+                  .length + 1,
               ),
+              category,
             )
           }
           onRetake={() => dispatch({ type: 'retake' })}
           onResetBase={() => dispatch({ type: 'reset-base' })}
-          onContinue={() => dispatch({ type: 'continue' })}
         />
       ) : stage === 'confirm' ? (
         <ConfirmStage

@@ -19,6 +19,7 @@ import {
 import {
   operationsFor,
   pendingGarments,
+  photosOf,
   reduceTryOn,
   selectedGarments,
   sessionFiles,
@@ -31,6 +32,8 @@ import {
   keepSessionPicture,
   preparePhotoForUpload,
 } from '../storage/sessionPhotos';
+import { saveTryOnPhoto, sessionCopyOfSavedPhoto } from '../storage/tryOnPhoto';
+import type { Category } from '../domain';
 import { updateTryOnRoute, useTryOnRoute } from './useAccount';
 
 export type TryOnPhotoProblem = 'camera-denied' | 'camera-blocked' | 'failed';
@@ -106,6 +109,31 @@ export function useTryOn(
     };
   }, []);
 
+  // The photo the person kept last time opens the session, so they need not take it again.
+  useEffect(() => {
+    if (current.current.personUri) return;
+    void sessionCopyOfSavedPhoto()
+      .then((uri) => {
+        if (!uri) return;
+        if (!active.current || current.current.personUri) {
+          void discardSessionPhotos([uri]);
+          return;
+        }
+        apply({ type: 'person', uri });
+        apply({ type: 'retake' });
+      })
+      .catch(() => {});
+    // Once, when the session opens.
+  }, []);
+
+  /** Goes on with the photo on screen and keeps it, on this phone only, for next time. */
+  function keepPhoto() {
+    const { personUri, originalUri } = current.current;
+    if (personUri && personUri === originalUri)
+      void saveTryOnPhoto(personUri).catch(() => {});
+    apply({ type: 'keep-photo' });
+  }
+
   async function pick(camera: boolean): Promise<string | undefined> {
     if (picking) return undefined;
     setProblem(undefined);
@@ -150,23 +178,38 @@ export function useTryOn(
   }
 
   /** A garment photographed here serves this session only; it is not added to the closet. */
-  async function pickGarment(camera: boolean, name: string) {
+  async function pickGarment(
+    camera: boolean,
+    name: string,
+    category?: Category,
+  ) {
     const uri = await pick(camera);
     if (!uri) return;
     apply({
       type: 'garment-added',
-      garment: { key: `shot:${uri}`, name, colors: [], photoUri: uri },
+      garment: {
+        key: `shot:${uri}`,
+        name,
+        colors: [],
+        photoUri: uri,
+        category,
+      },
     });
   }
 
-  async function request(operationId: string, garmentUri: string) {
+  async function request(operationId: string, garmentUris: string[]) {
     const personUri = current.current.personUri;
     if (!personUri) return;
     const abort = new AbortController();
     controllers.current.set(operationId, abort);
     try {
       const result = await generator(
-        { operationId, personUri, garmentUri },
+        {
+          operationId,
+          personUri,
+          garmentUri: garmentUris[0],
+          ...(garmentUris.length > 1 ? { garmentUris } : {}),
+        },
         abort.signal,
       );
       if (!active.current || controllers.current.get(operationId) !== abort) {
@@ -203,7 +246,7 @@ export function useTryOn(
     apply({ type: 'send', operations });
     for (const garment of selectedGarments(before)) {
       const operationId = operations[garment.key];
-      if (operationId) void request(operationId, garment.photoUri);
+      if (operationId) void request(operationId, photosOf(garment));
     }
   }
 
@@ -225,6 +268,7 @@ export function useTryOn(
     picking,
     pickPerson,
     replacePerson,
+    keepPhoto,
     pickGarment,
     send,
     cancel,

@@ -14,7 +14,10 @@ import {
   type WardrobeItem,
 } from '../../domain';
 
-/** A layer the session can dress: from the closet, or photographed only for this session. */
+/**
+ * What the session can dress: a garment from the closet, one photographed only for this session,
+ * or a look made of several of them that becomes a single picture.
+ */
 export interface TryOnGarment {
   key: string;
   name: string;
@@ -24,6 +27,8 @@ export interface TryOnGarment {
   cutoutUri?: string;
   /** Absent when the garment was photographed for this session and is not in the closet. */
   itemId?: string;
+  /** A look: its garments, one per part. Its own photo is only the first one's, to show it. */
+  parts?: TryOnGarment[];
 }
 
 export type TryOnVariant =
@@ -47,8 +52,10 @@ export type TryOnStage =
 
 /** The view that shows the person's own photo; garment keys always carry a prefix. */
 export const ORIGINAL = 'original';
-/** The question is «this one or that one?», so a session compares two garments at most. */
-export const MAX_SELECTED = 2;
+/** A round compares three looks at most: each one is a picture, and pictures are counted. */
+export const MAX_SELECTED = 3;
+/** A session opens comparing two suggestions: «this one or that one?». */
+const SUGGESTED = 2;
 
 /**
  * Everything a fitting-room session holds. It lives in memory only and never reaches the saved
@@ -73,6 +80,8 @@ export type TryOnAction =
   | { type: 'keep-photo' }
   | { type: 'garment-added'; garment: TryOnGarment }
   | { type: 'toggle'; key: string }
+  /** The looks built by hand or by Tenue; they become the choice for this round. */
+  | { type: 'looks'; looks: TryOnGarment[] }
   | { type: 'continue' }
   | { type: 'back' }
   /** One operation key per garment to send; a garment without one is not sent. */
@@ -104,6 +113,28 @@ export {
   shownView,
   type GarmentStatus,
 } from './queries';
+
+/**
+ * A look from its garments. The key comes from what it holds, so a look that changes is a new
+ * one and never shows a picture made for another.
+ */
+export function lookFrom(parts: TryOnGarment[], name: string): TryOnGarment {
+  return {
+    key: `look:${parts.map((part) => part.key).join('+')}`,
+    name,
+    colors: [...new Set(parts.flatMap((part) => part.colors))],
+    photoUri: parts[0].photoUri,
+    cutoutUri: parts[0].cutoutUri,
+    parts,
+  };
+}
+
+/** The photos a garment or look sends, in the order the instruction reads them. */
+export function photosOf(garment: TryOnGarment): string[] {
+  return garment.parts
+    ? garment.parts.map((part) => part.photoUri)
+    : [garment.photoUri];
+}
 
 export function garmentFromItem(item: WardrobeItem): TryOnGarment {
   return {
@@ -137,7 +168,7 @@ export function createTryOnSession(
     garments,
     selectedKeys: asked
       ? [asked.key]
-      : suggested.slice(0, MAX_SELECTED).map((item) => itemKey(item.id)),
+      : suggested.slice(0, SUGGESTED).map((item) => itemKey(item.id)),
     variants: {},
     view: ORIGINAL,
   };
@@ -186,6 +217,22 @@ function pick(session: TryOnSession, action: TryOnAction): TryOnSession {
             garments: [action.garment, ...session.garments],
             selectedKeys: select(session.selectedKeys, action.garment.key),
           };
+    case 'looks': {
+      const looks = action.looks
+        .filter((look) => look.parts?.length)
+        .slice(0, MAX_SELECTED);
+      if (!looks.length) return session;
+      const keys = new Set(looks.map((look) => look.key));
+      return {
+        ...session,
+        // A look made before keeps its picture, so it can still be compared.
+        garments: [
+          ...looks,
+          ...session.garments.filter((garment) => !keys.has(garment.key)),
+        ],
+        selectedKeys: looks.map((look) => look.key),
+      };
+    }
     case 'toggle':
       if (!known(action.key)) return session;
       return {

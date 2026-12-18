@@ -217,14 +217,16 @@ export function createRemoteTryOn({
     if (!token) throw new TryOnError('auth', 'signed-out', true);
     let body: string;
     try {
-      const [person, garment] = await Promise.all([
-        photo(input.personUri),
-        photo(input.garmentUri),
-      ]);
-      body = JSON.stringify({
-        personImageDataUrl: person,
-        garmentImageDataUrl: garment,
-      });
+      const [person, ...garments] = await Promise.all(
+        [input.personUri, ...(input.garmentUris ?? [input.garmentUri])].map(
+          photo,
+        ),
+      );
+      body = JSON.stringify(
+        garments.length > 1
+          ? { personImageDataUrl: person, garmentImageDataUrls: garments }
+          : { personImageDataUrl: person, garmentImageDataUrl: garments[0] },
+      );
     } catch {
       throw new TryOnError('image', 'prepare', true);
     }

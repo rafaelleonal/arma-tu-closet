@@ -114,6 +114,16 @@ Se envió un recorte de una maqueta sintética de Tenue y la [chamarra de mezcli
 
 La prueba usó el cliente, el servicio y el adaptador reales. Se simularon el transporte entre app y API, la identidad, la cuota y la base de datos. Esta muestra no valida el uso de fotos personales. Siguen pendientes la revisión de retención del proveedor final y las pruebas de acceso, envío y cancelación en iPhone con Apple, Supabase y la API de staging.
 
+## Looks, foto guardada y espera · 17/12/2026
+
+- **Inicio.** Si la persona ya conservó su foto, el probador abre con ella en el espejo y ofrece **Tenue te arma un outfit**, **Yo elijo mis prendas** y **Cambiar mi foto** ([PhotoStage.tsx](../src/components/try-on/PhotoStage.tsx)). La foto se guarda al seguir con ella y se borra en Ajustes ([tryOnPhoto.ts](../src/storage/tryOnPhoto.ts)).
+- **Tenue te arma un outfit.** Toma las ideas del día y arma hasta tres looks con las prendas que tienen foto; una idea cuenta si su base sigue completa ([looks.ts](../src/components/try-on/looks.ts)). La elección es por reglas; la IA solo genera la imagen.
+- **Yo elijo mis prendas.** Look por look, como en Armar outfit: arriba, abajo, calzado y capa; un vestido ocupa también la parte de abajo ([PickStage.tsx](../src/components/try-on/PickStage.tsx)).
+- **Un look, una imagen.** La API recibe hasta cuatro prendas en `garmentImageDataUrls` y las viste juntas. Prueba real con la persona sintética y camisa, jeans y zapatos de ejemplo: 24 s y 0.054 USD, las tres aplicadas.
+- **Espera.** Tenue, con el fantasma del ícono en el color del tema, flota mientras la ropa gira a su alrededor; los mensajes cambian cada 3 s y con Reducir movimiento todo se queda quieto ([WaitingStage.tsx](../src/components/try-on/WaitingStage.tsx)).
+
+Revisado en el navegador con la simulación de desarrollo. Sin verificar en iPhone: la foto guardada (no existe en web), la animación nativa y una generación real de un look desde la app.
+
 ## Integración del 12/12/2026
 
 El servicio ya está en `main` de `arma-tu-outfit-api` (commit `7d06387`). La app [revalida la ruta](integraciones.md#probador-con-cuenta) por prenda, limita cada entrada a 3 MiB y rechaza resultados que contradigan el modo confirmado. EAS ya está vinculado. El estado del 6 de diciembre queda como antecedente.

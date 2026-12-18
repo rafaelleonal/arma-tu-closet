@@ -7,6 +7,7 @@ import { AppearanceSettings } from '../components/AppearanceSettings';
 import { Sheet, SHEET_BLEED } from '../components/Sheet';
 import { Button, Chip, FieldLabel, useUI } from '../components/ui';
 import { LanguageSetting } from '../components/LanguageSetting';
+import { SavedPhotoSetting } from '../components/SavedPhotoSetting';
 import { useTryOnRoute } from '../hooks/useAccount';
 import { useGarmentAnalysis } from '../hooks/useGarmentAnalysis';
 import { useStylistAvailable } from '../hooks/useStylist';
@@ -101,6 +102,7 @@ export function SettingsSheet({
         {route?.sends ? (
           <Text style={note}>{t.settings.dataPrivacyTryOn}</Text>
         ) : null}
+        <SavedPhotoSetting />
         <Text style={note}>
           {t.settings.dataCounts(
             data.items.filter((item) => !item.isDemo).length,

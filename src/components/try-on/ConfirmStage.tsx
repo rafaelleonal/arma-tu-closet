@@ -47,6 +47,14 @@ export function ConfirmStage({
   const { isDark } = useTheme();
   const t = useCopy();
   const copy = t.tryOn;
+  // Every photo that leaves, once: a look sends each of its garments.
+  const photos = garments
+    .flatMap((garment) => garment.parts ?? [garment])
+    .filter(
+      (part, index, all) =>
+        all.findIndex((other) => other.photoUri === part.photoUri) === index,
+    );
+  const small = photos.length > 3;
   const body = !route.sends
     ? copy.simulatedBody
     : route.simulated
@@ -70,7 +78,13 @@ export function ConfirmStage({
       }
     >
       <View style={styles.thumbs}>
-        <View style={[styles.thumb, { backgroundColor: palette.art }]}>
+        <View
+          style={[
+            styles.thumb,
+            small && styles.small,
+            { backgroundColor: palette.art },
+          ]}
+        >
           <Image
             accessible={false}
             source={{ uri: personUri }}
@@ -78,8 +92,8 @@ export function ConfirmStage({
             style={StyleSheet.absoluteFill}
           />
         </View>
-        {garments.map((garment) => (
-          <View key={garment.key} style={styles.thumb}>
+        {photos.map((garment) => (
+          <View key={garment.key} style={[styles.thumb, small && styles.small]}>
             <GarmentArt garment={garment} />
           </View>
         ))}
@@ -87,7 +101,7 @@ export function ConfirmStage({
       <TrayTitle>
         {route.simulated
           ? copy.simulatedTitle
-          : copy.confirmTitle(garments.length + 1)}
+          : copy.confirmTitle(photos.length + 1)}
       </TrayTitle>
       <Text style={s.subtitle}>{body}</Text>
       {error || signInFailed ? (
@@ -131,7 +145,9 @@ export function ConfirmStage({
 }
 
 const styles = StyleSheet.create({
-  thumbs: { flexDirection: 'row', gap: 10 },
+  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   thumb: { width: 72, height: 92, borderRadius: 16, overflow: 'hidden' },
+  // Several looks send many photos: they shrink so all of them stay in view.
+  small: { width: 52, height: 66, borderRadius: 12 },
   main: { minHeight: 56, borderRadius: 28 },
 });

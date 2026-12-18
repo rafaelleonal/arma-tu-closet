@@ -87,6 +87,8 @@ export interface TryOnInput {
   operationId: string;
   personUri: string;
   garmentUri: string;
+  /** A whole look, one garment per part, in one picture. Its first one is `garmentUri`. */
+  garmentUris?: string[];
 }
 
 export interface TryOnResult {

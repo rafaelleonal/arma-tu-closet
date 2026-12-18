@@ -293,6 +293,11 @@ export const en: Copy = {
     emptySlots: ['Top', 'Bottom', 'Shoes (optional)'],
     emptyProgress: '0 of 2 for your first outfit',
     showDemo: 'See the example closet',
+    cutoutAll: (count: number) =>
+      `Remove the background from ${count} ${count === 1 ? 'item' : 'items'}`,
+    cutoutProgress: (done: number, total: number) =>
+      `Removing backgrounds… ${done} of ${total}`,
+    cutoutLocal: 'It happens on your phone. Your original photos stay.',
   },
   companion: {
     title: 'Your Tenue',
@@ -331,6 +336,8 @@ export const en: Copy = {
       'Your clothes and photos are stored only on this device, with no cloud copy. If you delete the app, they are lost.',
     dataPrivacyAnalysis:
       'Only Analyze photo sends a photo of an item to OpenAI.',
+    forgetTryOnPhoto: 'Delete my fitting room photo',
+    tryOnPhotoDeleted: 'Your fitting room photo was deleted from this phone.',
     dataPrivacyAnalysisCloud:
       'Only Analyze photo sends a photo of an item, to OpenRouter and an Anthropic Claude model, which don’t keep it.',
     dataPrivacyStylist:
@@ -866,6 +873,31 @@ export const en: Copy = {
     pine: 'Pine',
   },
   tryOn: {
+    waitingPart: (name: string) => `Trying on ${name.toLowerCase()}…`,
+    waitingSteps: [
+      'Fixing the details…',
+      'Adjusting the mirror light…',
+      'One last look…',
+    ],
+    seeFirst: 'See the first one',
+    startTitle: 'What are you trying on today?',
+    autoLook: 'Tenue puts an outfit together',
+    changeMyPhoto: 'Change my photo',
+    photoSaved:
+      'Your photo is kept only on this phone. You can delete it in Settings.',
+    autoNone:
+      'To put a look together I need photos of a top and a bottom, or of a dress.',
+    pickMine: 'I pick my clothes',
+    lookName: (index: number) => `Look ${index}`,
+    addLook: 'Add another look',
+    slots: { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', layer: 'Layer' },
+    optional: 'optional',
+    included: 'Included',
+    chooseSlot: (part: string) => `Choose ${part.toLowerCase()}`,
+    tryLooks: (count: number) =>
+      count === 1 ? 'Try this look' : `Try ${count} looks`,
+    noneForSlot:
+      'You have no photographed clothes for this part yet. You can photograph one.',
     continueLook: 'Change another garment on this look',
     currentBase: 'Current base',
     usingResult: 'Continuing from the result you chose.',

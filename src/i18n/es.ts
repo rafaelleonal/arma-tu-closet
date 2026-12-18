@@ -320,6 +320,11 @@ export const es = {
     emptySlots: ['Arriba', 'Abajo', 'Calzado (opcional)'],
     emptyProgress: '0 de 2 para tu primer outfit',
     showDemo: 'Ver el clóset de ejemplo',
+    cutoutAll: (count: number) =>
+      `Quitar el fondo a ${count} ${count === 1 ? 'prenda' : 'prendas'}`,
+    cutoutProgress: (done: number, total: number) =>
+      `Quitando el fondo… ${done} de ${total}`,
+    cutoutLocal: 'Se hace en tu teléfono. Tus fotos originales se quedan.',
   },
   companion: {
     title: 'Tu Tenue',
@@ -358,6 +363,8 @@ export const es = {
       'Tu ropa y tus fotos se guardan solo en este dispositivo, sin copia en la nube. Si borras la app, se pierden.',
     dataPrivacyAnalysis:
       'Solo Analizar foto envía la foto de una prenda a OpenAI.',
+    forgetTryOnPhoto: 'Borrar mi foto del probador',
+    tryOnPhotoDeleted: 'Borramos tu foto del probador de este teléfono.',
     dataPrivacyAnalysisCloud:
       'Solo Analizar foto envía la foto de una prenda, a OpenRouter y a un modelo Claude de Anthropic, que no la conservan.',
     dataPrivacyStylist:
@@ -895,6 +902,31 @@ export const es = {
     pine: 'Pino',
   },
   tryOn: {
+    waitingPart: (name: string) => `Probándote ${name.toLowerCase()}…`,
+    waitingSteps: [
+      'Acomodando los detalles…',
+      'Ajustando la luz del espejo…',
+      'Un último vistazo…',
+    ],
+    seeFirst: 'Ver el primero',
+    startTitle: '¿Qué te pruebas hoy?',
+    autoLook: 'Tenue te arma un outfit',
+    changeMyPhoto: 'Cambiar mi foto',
+    photoSaved:
+      'Tu foto se guarda solo en este teléfono. Puedes borrarla en Ajustes.',
+    autoNone:
+      'Para armarte un look necesito fotos de una prenda de arriba y una de abajo, o de un vestido.',
+    pickMine: 'Yo elijo mis prendas',
+    lookName: (index: number) => `Look ${index}`,
+    addLook: 'Agregar otro look',
+    slots: { top: 'Arriba', bottom: 'Abajo', shoes: 'Calzado', layer: 'Capa' },
+    optional: 'opcional',
+    included: 'Incluida',
+    chooseSlot: (part: string) => `Elegir ${part.toLowerCase()}`,
+    tryLooks: (count: number) =>
+      count === 1 ? 'Probar este look' : `Probar ${count} looks`,
+    noneForSlot:
+      'Aún no tienes prendas de esta parte con foto. Puedes fotografiar una.',
     continueLook: 'Cambiar otra prenda sobre esta',
     currentBase: 'Base actual',
     usingResult: 'Seguimos desde el resultado que elegiste.',
