@@ -173,7 +173,7 @@ function scoreItems(
   );
 }
 
-function fingerprint(items: WardrobeItem[]): string {
+export function fingerprint(items: WardrobeItem[]): string {
   return items
     .map((item) => encodeURIComponent(item.id))
     .sort()

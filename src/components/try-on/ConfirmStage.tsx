@@ -1,14 +1,21 @@
 import React from 'react';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+} from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { TryOnErrorCode, TryOnRoute } from '../../ai/tryOn';
 import { useCopy } from '../../i18n';
 import { useTheme } from '../../theme/ThemeProvider';
-import { Button, useUI } from '../ui';
-import { Mirror, QuietLink, TrayTitle } from './Mirror';
-import type { TryOnGarment } from './session';
-import { GarmentArt } from './Tile';
+import { useUI } from '../ui';
+import { MotionPressable } from '../Feedback';
+import { Tenue } from '../Tenue';
+
+import { ConfirmSelection, PhotoNotice } from './ConfirmSelection';
+import { photosOf, type TryOnGarment } from './session';
 
 /**
  * Shows every photo about to leave and says where they go, over the person's own photo. One
@@ -26,7 +33,6 @@ export function ConfirmStage({
   onSignIn,
   onSend,
   onBack,
-  onClose,
 }: {
   insets: EdgeInsets;
   route: TryOnRoute;
@@ -41,69 +47,24 @@ export function ConfirmStage({
   onSignIn: () => void;
   onSend: () => void;
   onBack: () => void;
-  onClose: () => void;
 }) {
   const { palette, s } = useUI();
   const { isDark } = useTheme();
   const t = useCopy();
   const copy = t.tryOn;
-  // Every photo that leaves, once: a look sends each of its garments.
-  const photos = garments
-    .flatMap((garment) => garment.parts ?? [garment])
-    .filter(
-      (part, index, all) =>
-        all.findIndex((other) => other.photoUri === part.photoUri) === index,
-    );
-  const small = photos.length > 3;
-  const body = !route.sends
-    ? copy.simulatedBody
-    : route.simulated
-      ? copy.serverSimulatedBody
-      : copy.confirmBody(route.processors, route.retentionDays);
+  const { height } = useWindowDimensions();
+  // Show the source photos that will leave, including backgrounds hidden by closet cutouts.
+  const photos = [...new Set([personUri, ...garments.flatMap(photosOf)])];
   return (
-    <Mirror
-      insets={insets}
-      pictures={[personUri]}
-      shown={personUri}
-      label={copy.personLabel}
-      onClose={onClose}
-      overlay={
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: palette.overlay },
-          ]}
-        />
-      }
+    <ScrollView
+      style={{
+        flexGrow: 0,
+        maxHeight: Math.max(120, height - insets.top - insets.bottom - 230),
+      }}
+      contentContainerStyle={{ gap: 16 }}
     >
-      <View style={styles.thumbs}>
-        <View
-          style={[
-            styles.thumb,
-            small && styles.small,
-            { backgroundColor: palette.art },
-          ]}
-        >
-          <Image
-            accessible={false}
-            source={{ uri: personUri }}
-            resizeMode="cover"
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-        {photos.map((garment) => (
-          <View key={garment.key} style={[styles.thumb, small && styles.small]}>
-            <GarmentArt garment={garment} />
-          </View>
-        ))}
-      </View>
-      <TrayTitle>
-        {route.simulated
-          ? copy.simulatedTitle
-          : copy.confirmTitle(photos.length + 1)}
-      </TrayTitle>
-      <Text style={s.subtitle}>{body}</Text>
+      <ConfirmSelection photos={photos} onBack={onBack} />
+      <PhotoNotice route={route} count={photos.length} />
       {error || signInFailed ? (
         <Text
           accessibilityRole="alert"
@@ -113,11 +74,28 @@ export function ConfirmStage({
         </Text>
       ) : null}
       {signedIn ? (
-        <Button
-          label={route.simulated ? copy.simulatedSend : copy.send}
+        <MotionPressable
+          accessibilityRole="button"
           onPress={onSend}
-          style={styles.main}
-        />
+          style={({ pressed }) => [
+            s.button,
+            styles.main,
+            pressed && { opacity: 0.72 },
+          ]}
+        >
+          <Tenue
+            size={25}
+            colors={{ rust: palette.onInk, paper: palette.ink }}
+          />
+          <Text
+            style={[
+              s.buttonText,
+              { fontSize: 16, flexShrink: 1, textAlign: 'center' },
+            ]}
+          >
+            {route.simulated ? copy.simulatedSend : copy.send(garments.length)}
+          </Text>
+        </MotionPressable>
       ) : (
         <>
           <Text style={[s.subtitle, { fontSize: 13 }]}>
@@ -139,15 +117,10 @@ export function ConfirmStage({
           />
         </>
       )}
-      <QuietLink label={copy.notNow} onPress={onBack} />
-    </Mirror>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  thumb: { width: 72, height: 92, borderRadius: 16, overflow: 'hidden' },
-  // Several looks send many photos: they shrink so all of them stay in view.
-  small: { width: 52, height: 66, borderRadius: 12 },
   main: { minHeight: 56, borderRadius: 28 },
 });

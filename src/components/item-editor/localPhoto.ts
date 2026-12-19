@@ -33,6 +33,7 @@ export function launchPicker(
   camera: boolean,
   selfie = false,
   multiple = false,
+  frontCamera = selfie,
 ) {
   const options: ImagePicker.ImagePickerOptions = {
     mediaTypes: ['images'],
@@ -42,7 +43,7 @@ export function launchPicker(
     ...(multiple && !camera
       ? { allowsMultipleSelection: true, selectionLimit: 12 }
       : {}),
-    ...(selfie ? { cameraType: ImagePicker.CameraType.front } : {}),
+    ...(frontCamera ? { cameraType: ImagePicker.CameraType.front } : {}),
   };
   return camera
     ? ImagePicker.launchCameraAsync(options)

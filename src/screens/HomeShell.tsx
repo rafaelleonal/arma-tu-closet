@@ -16,7 +16,6 @@ import type { useRecommendations } from '../hooks/useRecommendations';
 import {
   FloatingNotice,
   SaveErrorBanner,
-  TabBar,
   type Tab,
 } from '../components/AppChrome';
 import { ContextEditor } from '../components/ContextEditor';
@@ -33,10 +32,16 @@ import { useCopy } from '../i18n';
 import { createOutfitActions } from './actions';
 import { withContext, withPlan } from './contextActions';
 import { ClosetSheets, type Editor } from './ClosetSheets';
+import { HomeFooter } from './HomeFooter';
 import { ClosetScreen } from './ClosetScreen';
 import { StyleScreen } from './StyleScreen';
 import { TodayScreen } from './TodayScreen';
-import { TryOnFlow } from './TryOnFlow';
+import { useDailyChoice } from './useDailyChoice';
+import type { TodayIntent } from '../components/try-on/intent';
+
+import { HomeMirror } from './HomeMirror';
+import { capture } from '../analytics';
+import { useConsent } from '../components/AnalyticsChoice';
 
 export interface HomeShellProps {
   data: LocalData;
@@ -54,10 +59,7 @@ export function HomeShell(props: HomeShellProps) {
   const { data, update, autosave, weather, recs, tab, onTab } = props;
   const { palette } = useUI();
   const t = useCopy();
-  const contentScroll = useRef<ScrollViewInstance>(null);
-  useEffect(() => {
-    contentScroll.current?.scrollTo({ y: 0, animated: false });
-  }, [tab]);
+  const contentScroll = useContentScroll(tab);
   const [editor, setEditor] = useState<Editor>(null);
   const [contextOpen, setContextOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
@@ -65,7 +67,9 @@ export function HomeShell(props: HomeShellProps) {
   const [combineItemId, setCombineItemId] = useState<string | null>(null);
   const [swap, setSwap] = useState<SwapTarget | null>(null);
   /** The fitting room, and the garment it opens with when it comes from one. */
-  const [tryOn, setTryOn] = useState<{ itemId?: string } | null>(null);
+  const [tryOn, setTryOn] = useState<Room | null>(null);
+  useSection(tab, !!tryOn);
+  const choice = useDailyChoice(props);
   const qa = useQaCloset();
   const deckSwaps = useDeckSwaps(recs.recommendations, data.items);
   const actions = createOutfitActions(
@@ -90,7 +94,7 @@ export function HomeShell(props: HomeShellProps) {
       <View style={{ flex: 1 }}>
         <ScrollView
           ref={contentScroll}
-          contentContainerStyle={styles.main}
+          contentContainerStyle={contentStyle(tab)}
           keyboardShouldPersistTaps="handled"
         >
           <MotionIn trigger={tab}>
@@ -107,7 +111,9 @@ export function HomeShell(props: HomeShellProps) {
                 onEditContext={() => setContextOpen(true)}
                 onSwap={setSwap}
                 onCombine={setCombineItemId}
-                onTryOn={() => setTryOn({})}
+                choice={choice}
+                covered={!!tryOn}
+                onTryOn={(intent) => setTryOn({ intent })}
               />
             ) : null}
             {tab === 'closet' ? (
@@ -117,7 +123,8 @@ export function HomeShell(props: HomeShellProps) {
                 update={qa.items ? () => {} : update}
                 onAdd={() => setEditor('capture')}
                 onEdit={qa.items ? () => {} : setEditor}
-                onManual={() => setManualOpen(true)}
+                saved={data.savedOutfits}
+                onOpen={setSelectedOutfit}
                 previewCloset={!!qa.items}
                 onTryOn={() => setTryOn({})}
                 onDemoReady={() =>
@@ -147,13 +154,10 @@ export function HomeShell(props: HomeShellProps) {
           <QaClosetToggle mode={qa.mode} onChange={qa.setMode} />
         ) : null}
       </View>
-      <TabBar
-        today={recs.today}
-        tab={tab}
-        onChange={(value) => {
-          onTab(value);
-          autosave.setNotice('');
-        }}
+      <HomeFooter
+        props={props}
+        preview={!!qa.items}
+        onManual={() => setManualOpen(true)}
       />
       <ClosetSheets
         data={data}
@@ -167,19 +171,18 @@ export function HomeShell(props: HomeShellProps) {
         setCombineItemId={setCombineItemId}
         onTryOn={(itemId) => setTryOn({ itemId })}
       />
-      {tryOn ? (
-        <TryOnFlow
-          items={data.items}
-          context={recs.context}
-          outfits={recs.recommendations}
-          itemId={tryOn.itemId}
-          onClose={() => setTryOn(null)}
-          onCombine={(itemId) => {
-            setTryOn(null);
-            setCombineItemId(itemId);
-          }}
+      {tryOn && (
+        <HomeMirror
+          props={props}
+          choice={choice}
+          tryOn={tryOn}
+          close={() => setTryOn(null)}
+          show={setSelectedOutfit}
+          scroll={() =>
+            contentScroll.current?.scrollTo({ y: 0, animated: false })
+          }
         />
-      ) : null}
+      )}
       {contextOpen ? (
         <ContextEditor
           value={data.context}
@@ -253,8 +256,12 @@ export function HomeShell(props: HomeShellProps) {
   );
 }
 
+function contentStyle(tab: Tab) {
+  return [styles.main, tab !== 'style' && styles.scene];
+}
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  scene: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12 },
   main: {
     padding: 24,
     paddingTop: 16,
@@ -264,3 +271,20 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
 });
+
+function useSection(tab: Tab, covered: boolean) {
+  const { choice } = useConsent();
+  useEffect(() => {
+    if (choice === 'on' && !covered)
+      capture({ event: 'section_viewed', section: tab });
+  }, [choice, tab, covered]);
+}
+
+type Room = { itemId?: string; intent?: TodayIntent };
+function useContentScroll(tab: Tab) {
+  const contentScroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    contentScroll.current?.scrollTo({ y: 0, animated: false });
+  }, [tab]);
+  return contentScroll;
+}

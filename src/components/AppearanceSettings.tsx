@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Platform,
   Pressable,
@@ -7,12 +7,14 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
+import { revealTheme, stopInk } from '../../modules/theme-ink/index';
 import type { LocalData } from '../storage/schema';
-import { getTheme, THEME_OPTIONS } from '../theme/ThemeProvider';
+import { useThemePalette, THEME_OPTIONS } from '../theme/ThemeProvider';
 import { Chip, FieldLabel, useUI } from './ui';
 import { Toggle } from './Toggle';
 import { useFeedback } from './Feedback';
 import { ThemePreview } from './ThemePreview';
+import { ChristmasSettings } from './christmas/ChristmasSettings';
 import { useCopy } from '../i18n';
 
 type Appearance = LocalData['appearance'];
@@ -35,8 +37,26 @@ export function ThemeRow({
   onChange,
   bleed = 0,
 }: AppearanceSettingsProps) {
+  const getTheme = useThemePalette();
   const themes = useRef<ScrollViewInstance>(null);
   const placed = useRef(false);
+  const { reduceMotion } = useFeedback();
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+      stopInk();
+    },
+    [],
+  );
+  function choose(themeId: Appearance['themeId']) {
+    const id = ++generation.current;
+    const apply = () => {
+      if (id === generation.current) onChange({ ...value, themeId });
+    };
+    if (reduceMotion) apply();
+    else revealTheme(getTheme(themeId).rust, apply);
+  }
   return (
     <ScrollView
       ref={themes}
@@ -64,7 +84,7 @@ export function ThemeRow({
           option={option}
           selected={value.themeId === option.id}
           value={value}
-          onSelect={() => onChange({ ...value, themeId: option.id })}
+          onSelect={() => choose(option.id)}
         />
       ))}
     </ScrollView>
@@ -82,6 +102,7 @@ export function AppearanceSettings({
   return (
     <View>
       <ThemeRow value={value} onChange={onChange} bleed={bleed} />
+      <ChristmasSettings value={value} onChange={onChange} />
       <FieldLabel>{t.appearance.layout}</FieldLabel>
       <View style={s.wrap}>
         <Chip
@@ -152,6 +173,7 @@ function ThemeCard({
   const { palette } = useUI();
   const t = useCopy();
   const feedback = useFeedback();
+  const getTheme = useThemePalette();
   const name = t.themes[option.id];
   return (
     <Pressable

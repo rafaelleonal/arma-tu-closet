@@ -1,48 +1,127 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useCopy } from '../i18n';
 import { forgetTryOnPhoto, hasSavedTryOnPhoto } from '../storage/tryOnPhoto';
+import {
+  hasFittings,
+  clearFittings,
+  memoryEnabled,
+  pauseMemory,
+  supportsFittingMemory,
+} from '../storage/tryOnLibrary';
+import { Toggle } from './Toggle';
 import { useUI } from './ui';
 
-/** Shown only while the fitting room keeps the person's photo; deleting it is one tap. */
 export function SavedPhotoSetting() {
-  const { palette } = useUI();
+  const { palette: p } = useUI();
   const t = useCopy();
-  const [saved, setSaved] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const [photo, setPhoto] = useState(false);
+  const [library, setLibrary] = useState(false);
+  const [remember, setRemember] = useState<boolean>();
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
-    let alive = true;
-    void hasSavedTryOnPhoto().then((value) => {
-      if (alive) setSaved(value);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  if (deleted)
-    return (
-      <Text
-        accessibilityLiveRegion="polite"
-        style={{ color: palette.muted, fontSize: 12 }}
-      >
-        {t.settings.tryOnPhotoDeleted}
-      </Text>
+    let live = true;
+    if (supportsFittingMemory)
+      void memoryEnabled().then(
+        (value) => {
+          if (live) setRemember(value);
+        },
+        () => {
+          if (live) setNotice(t.tryOn.memoryReadFailed);
+        },
+      );
+    void Promise.all([hasSavedTryOnPhoto(), hasFittings()]).then(
+      ([saved, trials]) => {
+        if (live) {
+          setPhoto(saved);
+          setLibrary(trials);
+        }
+      },
     );
-  if (!saved) return null;
-  return (
+    return () => {
+      live = false;
+    };
+  }, [t.tryOn.memoryReadFailed]);
+  async function changeMemory(value: boolean) {
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      await pauseMemory(!value);
+      setRemember(value);
+    } catch {
+      setNotice(t.tryOn.memoryWriteFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function clear(all: boolean) {
+    setBusy(true);
+    try {
+      await clearFittings();
+      setLibrary(false);
+      if (all) {
+        await forgetTryOnPhoto();
+        setPhoto(false);
+      }
+      setNotice(all ? t.settings.tryOnPhotoDeleted : t.tryOn.erased);
+    } catch {
+      setNotice(t.tryOn.deletionFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const button = (label: string, all: boolean) => (
     <Pressable
       accessibilityRole="button"
-      onPress={() =>
-        void forgetTryOnPhoto().then(() => {
-          setSaved(false);
-          setDeleted(true);
-        })
-      }
+      disabled={busy}
+      onPress={() => void clear(all)}
       style={{ minHeight: 44, justifyContent: 'center' }}
     >
-      <Text style={{ color: palette.rust, fontSize: 13, fontWeight: '600' }}>
-        {t.settings.forgetTryOnPhoto}
+      <Text style={{ color: p.rust, fontSize: 14, fontWeight: '600' }}>
+        {label}
       </Text>
     </Pressable>
+  );
+  return (
+    <>
+      {remember !== undefined && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            minHeight: 44,
+            paddingVertical: 8,
+          }}
+        >
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: p.ink, fontSize: 15, fontWeight: '600' }}>
+              {t.tryOn.memory}
+            </Text>
+            <Text style={{ color: p.muted, fontSize: 13, lineHeight: 18 }}>
+              {remember ? t.tryOn.memoryInfo : t.tryOn.memoryPaused}
+            </Text>
+          </View>
+          <Toggle
+            label={t.tryOn.memory}
+            value={remember}
+            disabled={busy}
+            onChange={(value) => void changeMemory(value)}
+          />
+        </View>
+      )}
+      {library && button(t.tryOn.forget, false)}
+      {photo && button(t.settings.forgetTryOnPhoto, true)}
+      {!!notice && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={{ color: p.muted, fontSize: 13 }}
+        >
+          {notice}
+        </Text>
+      )}
+    </>
   );
 }

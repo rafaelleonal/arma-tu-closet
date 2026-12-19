@@ -1,14 +1,9 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { MotionIn } from '../Feedback';
-import { Dots } from '../Dots';
-import { Tenue } from '../Tenue';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Button, useUI } from '../ui';
 import { useCopy } from '../../i18n';
 import { useTryOnRoute } from '../../hooks/useAccount';
 
-/** Tenue says hello before anything is asked. */
 export function Welcome({
   onStart,
   onTryOn,
@@ -18,96 +13,61 @@ export function Welcome({
 }) {
   const { s, palette } = useUI();
   const t = useCopy();
+  const { width } = useWindowDimensions();
   const route = useTryOnRoute();
   return (
-    <SafeAreaView
-      edges={['top', 'bottom']}
-      style={{ flex: 1, backgroundColor: palette.paper }}
-    >
-      <Dots />
-      <View
-        style={{
-          flex: 1,
-          width: '100%',
-          maxWidth: 560,
-          alignSelf: 'center',
-          paddingHorizontal: 24,
-          paddingTop: 10,
-          paddingBottom: 18,
-        }}
+    <View style={{ flexGrow: 1 }}>
+      <Text
+        accessibilityRole="header"
+        style={[
+          styles.title,
+          width < 360 && { fontSize: 32, lineHeight: 36 },
+          { color: palette.ink },
+        ]}
       >
-        <View
-          style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
-        >
-          <MotionIn trigger="welcome">
-            <View style={{ alignItems: 'center' }}>
-              <Tenue mood="happy" size={180} />
-              <Text
-                accessibilityRole="header"
-                style={{
-                  fontSize: 40,
-                  lineHeight: 44,
-                  fontWeight: '600',
-                  letterSpacing: -1.5,
-                  color: palette.ink,
-                  marginTop: 28,
-                  textAlign: 'center',
-                }}
-              >
-                {t.onboarding.welcomeTitle}
-              </Text>
-              <Text
-                style={[
-                  s.subtitle,
-                  {
-                    fontSize: 17,
-                    lineHeight: 25,
-                    marginTop: 14,
-                    textAlign: 'center',
-                  },
-                ]}
-              >
-                {t.onboarding.welcome}
-              </Text>
-              <Text
-                style={{
-                  color: palette.rust,
-                  fontSize: 15,
-                  fontWeight: '600',
-                  marginTop: 10,
-                  textAlign: 'center',
-                }}
-              >
-                {t.onboarding.welcomeSoon}
-              </Text>
-            </View>
-          </MotionIn>
-        </View>
+        {t.onboarding.welcomeTitle}
+      </Text>
+      <Text style={[s.subtitle, styles.intro]}>{t.onboarding.welcome}</Text>
+      <View style={styles.actions}>
         <Button
           label={t.onboarding.welcomeStart}
           onPress={onStart}
-          style={{ minHeight: 56, borderRadius: 28 }}
+          style={styles.button}
         />
-        {onTryOn ? (
+        {onTryOn && (
           <Button
             secondary
             label={t.tryOn.welcomeAction}
             onPress={onTryOn}
-            style={{ minHeight: 56, borderRadius: 28, marginTop: 10 }}
+            style={styles.button}
           />
-        ) : null}
-        <Text
-          style={[
-            s.subtitle,
-            { fontSize: 12, textAlign: 'center', marginTop: 14 },
-          ]}
-        >
-          {/* With a route that sends photos, «your data stays on your phone» stops being true. */}
+        )}
+        <Text style={[s.subtitle, styles.privacy]}>
           {route?.sends
             ? t.onboarding.welcomePrivacyTryOn
             : t.onboarding.welcomePrivacy}
         </Text>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 38,
+    lineHeight: 42,
+    fontWeight: '600',
+    letterSpacing: -1.5,
+    textAlign: 'center',
+  },
+  intro: {
+    alignSelf: 'center',
+    maxWidth: 340,
+    fontSize: 17,
+    lineHeight: 25,
+    marginTop: 14,
+    textAlign: 'center',
+  },
+  actions: { marginTop: 'auto', paddingTop: 18, gap: 10 },
+  button: { minHeight: 54, borderRadius: 28 },
+  privacy: { fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 4 },
+});

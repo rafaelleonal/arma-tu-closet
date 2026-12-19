@@ -1,0 +1,26 @@
+export const hairWelcomeEn = {
+  privacy: 'Your photo stays on this device.',
+  section: 'Haircuts and hairstyles',
+  title: 'Shall we try a new look?',
+  intro: {
+    bob: 'I tried a bob. Your turn?',
+    pixie: 'How do you like my pixie?',
+    layers: 'I went for layers. Your turn?',
+  },
+  advice: 'Choose a front-facing photo with good lighting.',
+  choose: 'Choose my photo',
+  camera: 'Take a selfie',
+  example: 'Try an example',
+  skip: 'Explore without a photo',
+  options: 'Photo options',
+  source: 'Choose another photo',
+  sourceAdvice:
+    'Face forward, with soft lighting and hair away from your eyebrows.',
+  samples: 'Example photos',
+  dark: 'Low light',
+  front: 'Front view',
+  profile: 'Side view',
+  mirror: 'Use a photo from Mirror',
+  legacy: 'Try the three illustrations',
+  changeHair: 'Change Tenue’s haircut',
+};

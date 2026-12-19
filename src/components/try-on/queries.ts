@@ -20,6 +20,12 @@ export function selectedGarments(session: TryOnSession): TryOnGarment[] {
   });
 }
 
+/** Older results remain in the carousel, never in a new round's progress. */
+export function roundGarments(session: TryOnSession) {
+  const keys = session.roundKeys ?? session.selectedKeys;
+  return selectedGarments(session).filter((g) => keys.includes(g.key));
+}
+
 /** Garments whose picture exists, in the order of the rail. Switching among them asks nothing. */
 export function readyGarments(session: TryOnSession): TryOnGarment[] {
   return session.garments.filter(
@@ -104,4 +110,11 @@ export function sessionFiles(session: TryOnSession): string[] {
   for (const variant of Object.values(session.variants))
     if (variant.status === 'ready') files.add(variant.imageUri);
   return [...files];
+}
+
+export function pendingKey(session: TryOnSession, operationId: string) {
+  return Object.keys(session.variants).find((key) => {
+    const variant = session.variants[key];
+    return variant.status === 'pending' && variant.operationId === operationId;
+  });
 }

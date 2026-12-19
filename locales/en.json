@@ -1,8 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Tenue",
-    "NSPhotoLibraryUsageDescription": "Choose photos for your closet or to try on a jacket. The fitting room only sends them when you confirm.",
-    "NSCameraUsageDescription": "Take photos of your clothes or yourself for a fitting. Photos are only sent when you confirm.",
+    "NSPhotoLibraryUsageDescription": "Choose photos for your closet, fitting room or haircut guide. The guide runs locally. Other uploads require confirmation.",
+    "NSCameraUsageDescription": "Take garment or fitting room photos, or a selfie for the on-device haircut guide. Other uploads require confirmation.",
     "NSLocationWhenInUseUsageDescription": "Uses your approximate location to find your city and show its weather."
   },
   "android": {

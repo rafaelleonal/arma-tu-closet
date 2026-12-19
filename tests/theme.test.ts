@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { christmasActive, christmasPalette } from '../src/theme/christmas';
 import {
   getTheme,
   STICKER_INK,
@@ -23,33 +24,53 @@ function contrast(a: string, b: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-for (const { id } of THEME_OPTIONS) {
-  test(`${id}: body, secondary, action and label text retain 4.5:1 contrast on app surfaces`, () => {
-    const palette = getTheme(id);
-    for (const foreground of ['ink', 'muted', 'rust', 'green'] as const) {
-      for (const background of [
-        'paper',
-        'white',
-        'wash',
-        'sand',
-        'art',
-        'errorBg',
-      ] as const) {
-        assert.ok(
-          contrast(palette[foreground], palette[background]) >= 4.5,
-          `${id} ${foreground} on ${background}`,
-        );
-      }
+test('Christmas follows the local calendar every year, including the opt-out', () => {
+  for (const year of [2026, 2027]) {
+    for (const [day, active] of [
+      ['11-30', false],
+      ['12-01', true],
+      ['12-24', true],
+      ['12-25', true],
+      ['12-26', false],
+      ['01-01', false],
+    ] as const) {
+      const key = year + '-' + day;
+      assert.equal(christmasActive(key), active);
+      assert.equal(christmasActive(key, false), false);
     }
-    assert.ok(
-      contrast(palette.onInk, palette.rust) >= 4.5,
-      `${id} accent button text`,
-    );
-    assert.ok(
-      contrast(palette.onInk, palette.ink) >= 4.5,
-      `${id} button and selection text`,
-    );
-  });
+  }
+});
+
+for (const { id } of THEME_OPTIONS) {
+  for (const resolve of [getTheme, christmasPalette]) {
+    test(`${id} ${resolve.name}: body, secondary, action and label text retain 4.5:1 contrast on app surfaces`, () => {
+      const palette = resolve(id);
+      for (const foreground of ['ink', 'muted', 'rust', 'green'] as const) {
+        for (const background of [
+          'paper',
+          'white',
+          'wash',
+          'sand',
+          'art',
+          'errorBg',
+        ] as const) {
+          assert.ok(
+            contrast(palette[foreground], palette[background]) >= 4.5,
+            `${id} ${foreground} on ${background}`,
+          );
+        }
+      }
+      assert.ok(
+        contrast(palette.onInk, palette.rust) >= 4.5,
+        `${id} accent button text`,
+      );
+      assert.ok(
+        contrast(palette.onInk, palette.ink) >= 4.5,
+        `${id} button and selection text`,
+      );
+      assert.ok(contrast(palette.stickerMark, STICKER_PAPER) >= 4.5);
+    });
+  }
 }
 
 test('what is written on sticker paper reads in every theme, since the paper never changes', () => {

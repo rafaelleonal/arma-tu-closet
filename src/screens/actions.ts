@@ -1,3 +1,4 @@
+import { samePieces } from '../components/try-on/studio';
 import { recordOutfitWorn, seedWardrobe, type Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
@@ -67,7 +68,7 @@ export function createOutfitActions(
   t: Copy,
 ) {
   const isSaved = (outfit: Outfit) =>
-    data.savedOutfits.some((item) => item.id === outfit.id);
+    data.savedOutfits.some((item) => samePieces(item, outfit.items));
   return {
     isSaved,
     favorite(outfit: Outfit) {
@@ -75,7 +76,9 @@ export function createOutfitActions(
       update((current) => ({
         ...current,
         savedOutfits: saved
-          ? current.savedOutfits.filter((item) => item.id !== outfit.id)
+          ? current.savedOutfits.filter(
+              (item) => !samePieces(item, outfit.items),
+            )
           : [outfit, ...current.savedOutfits],
       }));
       autosave.noticeAfterSave(
@@ -93,7 +96,9 @@ export function createOutfitActions(
       const today = localDay(now);
       if (
         data.wearHistory.some(
-          (entry) => entry.id === outfit.id && localDay(entry.date) === today,
+          (entry) =>
+            sameIds(entry.itemIds, outfit.items) &&
+            localDay(entry.date) === today,
         )
       ) {
         autosave.setNotice(t.notices.alreadyWorn);
@@ -114,4 +119,10 @@ export function createOutfitActions(
       autosave.noticeAfterSave(t.notices.worn);
     },
   };
+}
+
+export function sameIds(ids: string[], items: Outfit['items']) {
+  return (
+    ids.length === items.length && items.every((item) => ids.includes(item.id))
+  );
 }

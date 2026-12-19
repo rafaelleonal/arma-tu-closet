@@ -23,7 +23,7 @@ export function AnalysisControl({
   const t = useCopy();
   const { palette } = useUI();
   // Store builds have no analysis: the person simply fills in the garment.
-  if (!available) return null;
+  if (!available || count === 0) return null;
   return (
     <View style={{ gap: 8, marginBottom: 12 }}>
       <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 17 }}>
@@ -36,7 +36,7 @@ export function AnalysisControl({
         label={
           analyzing ? t.photo.cancelAnalysis : t.capture.analyzePhotos(count)
         }
-        disabled={disabled || (!analyzing && count === 0)}
+        disabled={disabled}
         onPress={analyzing ? onCancel : onAnalyze}
       />
       {analyzing ? (

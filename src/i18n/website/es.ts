@@ -14,7 +14,11 @@ export const es = {
   accent: 'hoy?',
   intro:
     'Tenue te propone outfits con la ropa que ya tienes, según tu plan y el clima del día.',
-  explore: 'Ver cómo funciona',
+  watch: 'Ver cómo funciona · 28 s',
+  filmTitle: 'Dos outfits con los mismos zapatos',
+  filmText: 'Leer la transcripción',
+  transcript:
+    '«No tengo nada que ponerme». Tenue se asoma y pregunta «¿Seguro?». Entre la ropa destacan unos zapatos rojos. «Hola, soy Tenue. Tu clóset, en tu teléfono. Una idea para hoy». En la pantalla aparecen los zapatos con camisa y jeans. «¿Y si probamos algo distinto?». Al elegir Combínala, los zapatos se quedan. «Con jeans. O con vestido». Ahora van con vestido blanco y chamarra de mezclilla. «Con la ropa que ya tienes». Tenue guiña un ojo. Hay música y efectos, sin diálogo.',
   dress: 'Cámbiale el look a Tenue',
   looks: ['Camisa y audífonos', 'Bufanda y café', 'Suéter y muestras de color'],
   stepsTitle: 'De tu clóset a tu día.',

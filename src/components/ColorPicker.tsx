@@ -21,11 +21,13 @@ export function ColorPicker({
   onChange,
   mode,
   onMode,
+  compact = false,
 }: {
   value: ColorChoices;
   onChange: (next: ColorChoices) => void;
   mode: ColorMode;
   onMode: (mode: ColorMode) => void;
+  compact?: boolean;
 }) {
   const { s } = useUI();
   const t = useCopy();
@@ -54,7 +56,7 @@ export function ColorPicker({
   ] as const;
   return (
     <>
-      <View style={{ marginBottom: 22 }}>
+      <View style={{ marginBottom: compact ? 8 : 22 }}>
         <Segmented
           options={modes.map((option) => ({
             id: option.id,
@@ -64,7 +66,16 @@ export function ColorPicker({
           onChange={onMode}
         />
       </View>
-      <Text style={[s.subtitle, { fontSize: 12, marginBottom: 20 }]}>
+      <Text
+        style={[
+          s.subtitle,
+          {
+            fontSize: compact ? 14 : 12,
+            marginBottom: compact ? 12 : 20,
+            textAlign: compact ? 'center' : 'left',
+          },
+        ]}
+      >
         {mode === 'favorite'
           ? t.colorPicker.favoriteHint
           : t.colorPicker.avoidHint}
@@ -73,6 +84,7 @@ export function ColorPicker({
         {COLOR_OPTIONS.map((color) => (
           <ColorTile
             key={color}
+            compact={compact}
             color={color}
             mode={mode}
             selected={current.includes(color)}
@@ -87,12 +99,14 @@ export function ColorPicker({
 
 /** The tile is the color itself, big enough to judge it; the name sits on it. */
 function ColorTile({
+  compact,
   color,
   mode,
   selected,
   inOther,
   onPress,
 }: {
+  compact: boolean;
   color: string;
   mode: ColorMode;
   selected: boolean;
@@ -116,11 +130,11 @@ function ColorTile({
       aria-pressed={selected}
       onPress={onPress}
       style={({ pressed }) => ({
-        flexBasis: 96,
+        flexBasis: compact ? ('29%' as const) : 96,
         flexGrow: 1,
-        height: 84,
+        minHeight: compact ? 60 : 84,
         borderRadius: 16,
-        padding: 10,
+        padding: compact ? (selected ? 5 : 7) : 10,
         justifyContent: 'space-between',
         backgroundColor: colorHex[color],
         borderWidth: selected ? 3 : 1,

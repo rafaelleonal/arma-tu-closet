@@ -1,3 +1,4 @@
+import { HairEntry } from '../components/hair/Entry';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import {
@@ -95,6 +96,7 @@ export function StyleScreen({
         look={data.styleGoal?.look}
         onStylist={stylistAvailable ? () => setStylistOpen(true) : undefined}
       />
+      <HairEntry />
       {stylistOpen ? (
         <StylistSheet
           data={data}

@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
-import { imageMimeTypeFromBase64 } from '../ai/client';
+import { useTryOnPicker } from './useTryOnPicker';
 import {
   TryOnError,
   createOperationId,
-  createSimulatedTryOn,
-  simulatedFailure,
   type TryOnGenerator,
-  type TryOnRoute,
 } from '../ai/tryOn';
-import { createRemoteTryOn } from '../ai/tryOnRemote';
-import { cloudConfig } from '../account/config';
-import { accessToken } from '../account/session';
-import {
-  cameraPermission,
-  launchPicker,
-} from '../components/item-editor/localPhoto';
+import { developmentGenerator, useAttempt } from './tryOnGeneration';
+
+import { hasFittings } from '../storage/tryOnLibrary';
+import { useFittingLibrary } from './useFittingLibrary';
 import {
   operationsFor,
   pendingGarments,
@@ -24,46 +17,23 @@ import {
   selectedGarments,
   sessionFiles,
   type TryOnAction,
+  type TryOnGarment,
   type TryOnSession,
 } from '../components/try-on/session';
-import {
-  adoptSessionPhoto,
-  discardSessionPhotos,
-  keepSessionPicture,
-  preparePhotoForUpload,
-} from '../storage/sessionPhotos';
-import { saveTryOnPhoto, sessionCopyOfSavedPhoto } from '../storage/tryOnPhoto';
-import type { Category } from '../domain';
-import { updateTryOnRoute, useTryOnRoute } from './useAccount';
+import { discardSessionPhotos } from '../storage/sessionPhotos';
 
+import type { Category } from '../domain';
+import { useTryOnRoute } from './useAccount';
 export type TryOnPhotoProblem = 'camera-denied' | 'camera-blocked' | 'failed';
 
 /** Whether this build shows the fitting room at all. */
 export function useTryOnAvailable() {
-  return !!useTryOnRoute();
-}
-
-/** In development on web, `?tryon=timeout` (or another error code) rehearses that failure. */
-function developmentGenerator(): TryOnGenerator {
-  const asked =
-    Platform.OS === 'web' && typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('tryon')
-      : null;
-  return createSimulatedTryOn({ fail: simulatedFailure(asked) });
-}
-
-/** The generator for a route: the app's API when photos are sent, the simulation otherwise. */
-export function generatorFor(route: TryOnRoute): TryOnGenerator {
-  const config = cloudConfig();
-  if (!route.sends || !config) return developmentGenerator();
-  return createRemoteTryOn({
-    confirmedRoute: route,
-    onRouteChanged: updateTryOnRoute,
-    apiUrl: config.apiUrl,
-    accessToken,
-    prepare: preparePhotoForUpload,
-    keep: keepSessionPicture,
-  });
+  const route = useTryOnRoute();
+  const [local, setLocal] = useState(false);
+  useEffect(() => {
+    if (!route) void hasFittings().then(setLocal);
+  }, [route]);
+  return !!route || local;
 }
 
 /**
@@ -74,6 +44,8 @@ export function generatorFor(route: TryOnRoute): TryOnGenerator {
 export function useTryOn(
   initial: () => TryOnSession,
   generate?: TryOnGenerator,
+  itemId?: string,
+  intent?: import('../components/try-on/intent').TodayIntent,
 ) {
   const [session, setSession] = useState(initial);
   const [generator] = useState(() => generate ?? developmentGenerator());
@@ -81,13 +53,15 @@ export function useTryOn(
   /** One per request on its way, by operation key. */
   const controllers = useRef(new Map<string, AbortController>());
   const active = useRef(true);
-  const [problem, setProblem] = useState<TryOnPhotoProblem>();
-  const [picking, setPicking] = useState(false);
+  const attempt = useAttempt(session);
+  const { pick, picking, problem } = useTryOnPicker(active);
 
   /** Applies a transition at once, so two quick taps see each other's result. */
   function apply(action: TryOnAction) {
     const previous = current.current;
-    const next = reduceTryOn(previous, action);
+    return publish(previous, reduceTryOn(previous, action));
+  }
+  function publish(previous: TryOnSession, next: TryOnSession) {
     if (next === previous) return next;
     current.current = next;
     const kept = new Set(sessionFiles(next));
@@ -109,67 +83,18 @@ export function useTryOn(
     };
   }, []);
 
-  // The photo the person kept last time opens the session, so they need not take it again.
-  useEffect(() => {
-    if (current.current.personUri) return;
-    void sessionCopyOfSavedPhoto()
-      .then((uri) => {
-        if (!uri) return;
-        if (!active.current || current.current.personUri) {
-          void discardSessionPhotos([uri]);
-          return;
-        }
-        apply({ type: 'person', uri });
-        apply({ type: 'retake' });
-      })
-      .catch(() => {});
-    // Once, when the session opens.
-  }, []);
-
-  /** Goes on with the photo on screen and keeps it, on this phone only, for next time. */
-  function keepPhoto() {
-    const { personUri, originalUri } = current.current;
-    if (personUri && personUri === originalUri)
-      void saveTryOnPhoto(personUri).catch(() => {});
-    apply({ type: 'keep-photo' });
-  }
-
-  async function pick(camera: boolean): Promise<string | undefined> {
-    if (picking) return undefined;
-    setProblem(undefined);
-    setPicking(true);
-    try {
-      if (camera) {
-        const permission = await cameraPermission(() => active.current);
-        if (!permission) return undefined;
-        if (!permission.granted) {
-          setProblem(
-            permission.canAskAgain ? 'camera-denied' : 'camera-blocked',
-          );
-          return undefined;
-        }
-      }
-      const result = await launchPicker(camera);
-      if (result.canceled) return undefined;
-      const { base64, uri } = result.assets[0];
-      const picked =
-        Platform.OS === 'web' && base64
-          ? `data:${imageMimeTypeFromBase64(base64)};base64,${base64}`
-          : await adoptSessionPhoto(uri);
-      if (active.current) return picked;
-      void discardSessionPhotos([picked]);
-      return undefined;
-    } catch {
-      if (active.current) setProblem('failed');
-      return undefined;
-    } finally {
-      if (active.current) setPicking(false);
-    }
-  }
-
+  const { store, ...library } = useFittingLibrary(
+    current,
+    active,
+    apply,
+    publish,
+    itemId,
+    intent,
+  );
   async function pickPerson(camera: boolean) {
     const uri = await pick(camera);
     if (uri) replacePerson(uri);
+    return uri;
   }
 
   function replacePerson(uri: string) {
@@ -197,7 +122,13 @@ export function useTryOn(
     });
   }
 
-  async function request(operationId: string, garmentUris: string[]) {
+  async function request(
+    operationId: string,
+    garment: TryOnGarment,
+    report: ReturnType<ReturnType<typeof useAttempt>['start']>,
+    canRemember: boolean,
+  ) {
+    const garmentUris = photosOf(garment);
     const personUri = current.current.personUri;
     if (!personUri) return;
     const abort = new AbortController();
@@ -211,19 +142,32 @@ export function useTryOn(
           ...(garmentUris.length > 1 ? { garmentUris } : {}),
         },
         abort.signal,
+        report.stage,
       );
-      if (!active.current || controllers.current.get(operationId) !== abort) {
+      const valid = () =>
+        active.current &&
+        controllers.current.get(operationId) === abort &&
+        current.current.personUri === personUri;
+      const local =
+        canRemember && (await store(personUri, garment, result, valid));
+      if (!valid()) {
         if (result.imageUri !== personUri)
           void discardSessionPhotos([result.imageUri]);
         return;
       }
-      const after = apply({ type: 'done', operationId, result });
+      report.settle();
+      const after = apply({
+        type: 'done',
+        operationId,
+        result: { ...result, local },
+      });
       // Dropped because it was cancelled or its photo changed: its picture is not kept either.
       if (!sessionFiles(after).includes(result.imageUri))
         void discardSessionPhotos([result.imageUri]);
     } catch (error) {
       if (!active.current || controllers.current.get(operationId) !== abort)
         return;
+      report.settle(error instanceof TryOnError ? error.code : 'server');
       if (error instanceof TryOnError)
         apply({
           type: 'failed',
@@ -239,19 +183,25 @@ export function useTryOn(
   }
 
   /** One confirmation sends every chosen garment that has no picture yet, each on its own. */
-  function send() {
+  function send(canRemember = false) {
     const before = current.current;
     if (before.stage !== 'confirm' || !before.personUri) return;
     const operations = operationsFor(before, createOperationId);
+    const pending = selectedGarments(before).filter(
+      (item) => operations[item.key],
+    );
+    if (!pending.length) return;
+    const report = attempt.start(pending);
     apply({ type: 'send', operations });
-    for (const garment of selectedGarments(before)) {
+    for (const garment of pending) {
       const operationId = operations[garment.key];
-      if (operationId) void request(operationId, photosOf(garment));
+      void request(operationId, garment, report, canRemember);
     }
   }
 
   /** Stops waiting. Each request keeps its key, so sending the same pair again can recover it. */
   function cancel() {
+    attempt.cancel();
     const waiting = pendingGarments(current.current).flatMap((garment) => {
       const variant = current.current.variants[garment.key];
       return variant?.status === 'pending' ? [variant.operationId] : [];
@@ -264,14 +214,17 @@ export function useTryOn(
 
   return {
     session,
+    ...library,
     problem,
     picking,
     pickPerson,
     replacePerson,
-    keepPhoto,
+
     pickGarment,
     send,
     cancel,
     dispatch: apply,
   };
 }
+
+export { generatorFor } from './tryOnGeneration';

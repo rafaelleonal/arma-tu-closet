@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { suggestTryOn } from '../domain';
+import { suggestTryOn, fingerprint } from '../domain';
 import type { Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
@@ -14,8 +14,14 @@ import {
   ExploreGaps,
   ExploreToggle,
 } from '../components/style-goal/ExploreControl';
-import { OutfitDeck } from '../components/today/OutfitDeck';
-import { TRY_ON_CARD_SPACE, TryOnCard } from '../components/try-on/TryOnCard';
+import { DayCover } from '../components/today/DayCover';
+import { useTodayPhotos } from '../hooks/useTodayPhotos';
+import { usePersonPhoto } from '../hooks/usePersonPhoto';
+import type { TodayIntent } from '../components/try-on/intent';
+import type { DailyChoice } from './useDailyChoice';
+import { Tenue } from '../components/Tenue';
+
+import { TryOnCard } from '../components/try-on/TryOnCard';
 import { WearMoreNudge } from '../components/today/WearMoreNudge';
 import { WeatherNotice, WeatherPill } from '../components/WeatherCard';
 import { TenuePending } from '../components/TenuePending';
@@ -37,7 +43,9 @@ interface TodayScreenProps {
   onEditContext: () => void;
   onSwap: (swap: SwapTarget) => void;
   onCombine: (itemId: string) => void;
-  onTryOn: () => void;
+  onTryOn: (intent?: TodayIntent) => void;
+  choice: DailyChoice;
+  covered: boolean;
 }
 
 /** Height of the example-closet banner and its margin. */
@@ -56,25 +64,48 @@ function todayLabel(name: string, locale: string) {
 
 export function TodayScreen(props: TodayScreenProps) {
   const { data, update, recs, weather, onTab, onEditContext } = props;
-  const { palette, s } = useUI();
+  const { palette } = useUI();
   const { t, locale } = useI18n();
   const tryOn = useTryOnAvailable();
+  const date = todayLabel(data.profile.name, locale);
   return (
     <>
-      <Text style={{ color: palette.muted, fontSize: 12 }}>
-        {todayLabel(data.profile.name, locale)}
-      </Text>
-      <View style={[s.pageHeading, { columnGap: 12, rowGap: 8 }]}>
-        <Text accessibilityRole="header" style={s.title}>
-          {t.today.title}
-        </Text>
-        <WeatherPill
-          data={data}
-          context={recs.context}
-          plan={recs.plan}
-          weather={weather}
-          onEdit={onEditContext}
-        />
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: 12,
+          gap: 5,
+        }}
+      >
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+          accessible
+          accessibilityLabel={t.today.title + '. ' + date}
+          accessibilityRole="header"
+        >
+          <Tenue size={38} />
+          <Text
+            style={{
+              fontSize: 29,
+              letterSpacing: -1,
+              fontWeight: '600',
+              color: palette.ink,
+            }}
+          >
+            {t.today.title}
+          </Text>
+        </View>
+        <View style={{ flexShrink: 1 }}>
+          <WeatherPill
+            data={data}
+            context={recs.context}
+            plan={recs.plan}
+            weather={weather}
+            onEdit={onEditContext}
+          />
+        </View>
       </View>
       {data.items.some((item) => item.isDemo) ? (
         <View style={{ marginBottom: 16 }}>
@@ -86,25 +117,25 @@ export function TodayScreen(props: TodayScreenProps) {
           />
         </View>
       ) : null}
-      {recs.recommendations.length ? (
-        <Recommendations {...props} reserved={tryOn ? TRY_ON_CARD_SPACE : 0} />
+      {recs.recommendations.length || props.choice.pinned ? (
+        <Recommendations {...props} available={tryOn} />
       ) : (
         <NoOutfits {...props} />
       )}
       {/* Under the day's ideas and their main action: the fitting room is a second question. */}
-      {tryOn ? (
+      {tryOn && !recs.recommendations.length && !props.choice.pinned ? (
         <TryOnCard
           suggested={suggestTryOn(
             data.items,
             recs.context,
             recs.recommendations,
           )}
-          onPress={props.onTryOn}
+          onPress={() => props.onTryOn()}
         />
       ) : null}
       <ExploreGaps data={data} context={recs.context} />
       {data.weather.mode === 'automatic' ? (
-        <WeatherNotice weather={weather} />
+        <WeatherNotice weather={weather} onChooseCity={onEditContext} />
       ) : null}
     </>
   );
@@ -118,28 +149,41 @@ function Recommendations({
   swaps,
   onSwap,
   onCombine,
-  reserved,
-}: TodayScreenProps & { reserved: number }) {
+  available,
+  choice,
+  covered,
+  onTryOn,
+}: TodayScreenProps & { available: boolean }) {
+  const photos = useTodayPhotos(data.items, covered);
+  const person = usePersonPhoto(covered);
+  const pin = choice.pinned;
   const ai = useAiOutfitChoice(recs.recommendations, recs.context);
   const wearMore = recs.wearMoreItem;
   const shown = ai.outfits.map((idea) => swaps[idea.id] ?? idea);
+  const ordered = orderCovers(shown, pin, photos);
   const ideaOf = (outfit: Outfit) =>
     ai.outfits[shown.findIndex((value) => value.id === outfit.id)]?.id;
   return (
     <>
-      <OutfitDeck
-        // A new set of ideas starts again from its first page.
-        key={ai.outfits.map((outfit) => outfit.id).join('|')}
-        outfits={shown}
-        todayLook={data.appearance.companionLook ?? 'classic'}
-        compact={data.appearance.outfitLayout === 'compact'}
-        reserved={
-          reserved + (data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0)
+      <DayCover
+        key={
+          ordered.map((o) => o.id).join(';') +
+          ':' +
+          (pin?.id ?? '') +
+          String(choice.flat)
         }
+        outfits={ordered}
+        photos={photos}
+        person={person}
+        choice={choice}
+        name={data.profile.name}
+        onOpen={available ? onTryOn : undefined}
+        compact={data.appearance.outfitLayout === 'compact'}
+        canDismiss={(outfit) => !!ideaOf(outfit)}
+        reserved={data.items.some((item) => item.isDemo) ? DEMO_BANNER : 0}
         showReasons={data.appearance.showReasons}
         isSaved={actions.isSaved}
         onFavorite={actions.favorite}
-        onWorn={actions.worn}
         onItem={(outfit, item) =>
           onSwap({ outfit, category: item.category, ideaId: ideaOf(outfit) })
         }
@@ -157,8 +201,8 @@ function Recommendations({
           }));
           recs.regenerate();
         }}
-        trailing={<ExploreToggle data={data} update={update} />}
       />
+      <ExploreToggle data={data} update={update} />
       {wearMore ? (
         <WearMoreNudge item={wearMore} onPress={() => onCombine(wearMore.id)} />
       ) : null}
@@ -238,4 +282,20 @@ function NoOutfits({ data, update, recs, onTab, onAdd }: TodayScreenProps) {
       </View>
     </>
   );
+}
+
+function orderCovers(
+  ideas: Outfit[],
+  pin?: Outfit,
+  photos?: Map<string, string>,
+) {
+  const next = [...ideas];
+  if (pin) {
+    const i = next.findIndex((o) => fingerprint(o.items) === pin.id);
+    next.unshift(i < 0 ? pin : next.splice(i, 1)[0]);
+  } else if (photos) {
+    const i = next.findIndex((o) => photos.has(fingerprint(o.items)));
+    if (i > 0) next.unshift(...next.splice(i, 1));
+  }
+  return next;
 }

@@ -4,6 +4,7 @@ import Svg, { Ellipse, Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Palette } from '../theme/ThemeProvider';
 import { useFeedback } from './Feedback';
+import { ChristmasLights } from './christmas/ChristmasLights';
 import { Button, useUI } from './ui';
 import { useCopy } from '../i18n';
 
@@ -170,6 +171,9 @@ export function FloatingNotice({
       onPress={onClose}
       style={styles.notice}
     >
+      {message === t.notices.outfitSaved && (
+        <ChristmasLights height={44} snowOnly />
+      )}
       <Text style={{ color: palette.ink, fontSize: 13, lineHeight: 19 }}>
         {message}
       </Text>

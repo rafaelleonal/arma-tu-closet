@@ -5,16 +5,24 @@ import { SceneLayers, type Scene } from './TenueScene';
 import Svg, {
   Defs,
   Ellipse,
+  Image,
   LinearGradient,
   Path,
   Stop,
 } from 'react-native-svg';
-import { useTheme } from '../theme/ThemeProvider';
+import { useTheme, type Palette } from '../theme/ThemeProvider';
 
 /** How Tenue looks at the person: the same ghost, with different eyes. */
-export type TenueMood = 'neutral' | 'happy' | 'look' | 'wink';
+export type TenueMood = 'neutral' | 'happy' | 'look' | 'wink' | 'reading';
 
 const ARCH = 'V520C282 370 380 250 512 250s230 120 230 270';
+
+function ghostFrame(hat: boolean, wardrobe: boolean) {
+  if (hat) return { viewBox: '107 97 810 810', bottom: 900 };
+  return wardrobe
+    ? { viewBox: '112 250 800 800', bottom: 1050 }
+    : { viewBox: '187 250 650 650', bottom: 900 };
+}
 
 function Eyes({ mood, color }: { mood: TenueMood; color: string }) {
   const arc = (x: number) => (
@@ -50,10 +58,11 @@ function Eyes({ mood, color }: { mood: TenueMood; color: string }) {
         {oval(584, 482)}
       </>
     );
+  const y = mood === 'reading' ? 537 : 500;
   return (
     <>
-      {oval(456, 500)}
-      {oval(568, 500)}
+      {oval(456, y)}
+      {oval(568, y)}
     </>
   );
 }
@@ -69,6 +78,8 @@ export function Tenue({
   wardrobe = kind !== undefined || scene !== undefined,
   size = 44,
   mood = 'neutral',
+  festive,
+  colors,
 }: {
   kind?: GarmentKind;
   garmentColor?: string;
@@ -77,19 +88,23 @@ export function Tenue({
   scene?: Scene;
   size?: number;
   mood?: TenueMood;
+  festive?: boolean;
+  /** Previous theme during the onboarding crossfade. */
+  colors?: Pick<Palette, 'paper' | 'rust'>;
 }) {
-  const { palette } = useTheme();
+  const theme = useTheme();
+  const hat = theme.christmas && (festive ?? !wardrobe);
+  const palette =
+    colors ??
+    (hat
+      ? { ...theme.palette, rust: theme.isDark ? '#FFF9EB' : '#1D2D55' }
+      : theme.palette);
   // Keep the face unchanged and allow real fabric to fall below the original hem.
-  const bottom = wardrobe ? 1050 : 900;
+  const { bottom, viewBox } = ghostFrame(hat, wardrobe);
   // Several ghosts can share a screen: each gradient needs its own id.
   const fade = `tenue-${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   return (
-    <Svg
-      width={size}
-      height={size}
-      viewBox={wardrobe ? '112 250 800 800' : '187 250 650 650'}
-      aria-hidden={true}
-    >
+    <Svg width={size} height={size} viewBox={viewBox} aria-hidden={true}>
       <Defs>
         <LinearGradient
           id={fade}
@@ -107,6 +122,15 @@ export function Tenue({
       <SceneLayers scene={scene}>
         <Path d={`M282 ${bottom}${ARCH}V${bottom}Z`} fill={`url(#${fade})`} />
         <Eyes mood={mood} color={palette.paper} />
+        {hat && (
+          <Image
+            href={require('../../assets/brand/nochebuena-hat.png')}
+            x={224}
+            y={70}
+            width={672}
+            height={420}
+          />
+        )}
         {kind && <TenueWardrobe color={garmentColor} kind={kind} />}
       </SceneLayers>
     </Svg>

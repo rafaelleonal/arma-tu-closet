@@ -21,6 +21,7 @@ import {
 } from '../domain';
 import {
   createDefaultWeather,
+  withAutomaticDefault,
   isWeatherSettings,
   type WeatherSettings,
 } from '../weather/types';
@@ -62,6 +63,9 @@ export interface Appearance {
   showReasons: boolean;
   /** Optional in v3: older documents retain the default enabled behavior. */
   hapticsEnabled?: boolean;
+  /** Older v3 documents get the seasonal greeting, but never opt in to iOS icon changes. */
+  christmasEnabled?: boolean;
+  christmasIcon?: boolean;
   /** Optional in v3: absent follows the device's language. */
   language?: LanguageId;
 }
@@ -280,6 +284,10 @@ function personalizedLocalData(
     known(appearance.themeId, THEME_IDS) &&
     known(appearance.outfitLayout, ['editorial', 'compact']) &&
     typeof appearance.showReasons === 'boolean' &&
+    (appearance.christmasEnabled === undefined ||
+      typeof appearance.christmasEnabled === 'boolean') &&
+    (appearance.christmasIcon === undefined ||
+      typeof appearance.christmasIcon === 'boolean') &&
     (appearance.hapticsEnabled === undefined ||
       typeof appearance.hapticsEnabled === 'boolean') &&
     (appearance.language === undefined ||
@@ -359,7 +367,10 @@ export function parseLocalData(raw: string): LocalData {
       'incompatible',
       'El formato guardado no es compatible. Tus datos no se reemplazaron.',
     );
-  return withLifestyle(value);
+  return withLifestyle({
+    ...value,
+    weather: withAutomaticDefault(value.weather),
+  });
 }
 
 // Conservative bound for the web preview's shared localStorage quota, including

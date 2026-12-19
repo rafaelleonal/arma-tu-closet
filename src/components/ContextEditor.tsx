@@ -54,7 +54,6 @@ export function ContextEditor({
   const [settings, setSettings] = useState(weather);
   const [cityOpen, setCityOpen] = useState(!weather.location);
   const [backupOpen, setBackupOpen] = useState(false);
-  const [error, setError] = useState('');
   const automatic = settings.mode === 'automatic';
   const manual = (
     <ManualWeather
@@ -77,24 +76,11 @@ export function ContextEditor({
       title={t.plans.title}
       onClose={onClose}
       footer={
-        <>
-          {error ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {error}
-            </Text>
-          ) : null}
-          <Button
-            label={t.plans.apply}
-            onPress={() => {
-              if (automatic && !settings.location) {
-                setCityOpen(true);
-                setError(t.context.chooseCity);
-                return;
-              }
-              onSave(draft, settings, activity);
-            }}
-          />
-        </>
+        // Without a city the plan still applies; Hoy says that the manual weather is in use.
+        <Button
+          label={t.plans.apply}
+          onPress={() => onSave(draft, settings, activity)}
+        />
       }
     >
       <View style={{ marginTop: 6 }}>
@@ -108,10 +94,9 @@ export function ContextEditor({
       <Segmented
         options={modes}
         value={settings.mode}
-        onChange={(mode) => {
-          setSettings((current) => ({ ...current, mode }));
-          setError('');
-        }}
+        onChange={(mode) =>
+          setSettings((current) => ({ ...current, mode, modeChosen: true }))
+        }
       />
       <View style={{ marginTop: 14 }}>
         {!automatic ? manual : null}
@@ -145,7 +130,6 @@ export function ContextEditor({
                     : undefined,
               }));
               setCityOpen(false);
-              setError('');
             }}
           />
         ) : null}
@@ -180,7 +164,6 @@ export function ContextEditor({
 const createStyles = (palette: Palette) =>
   StyleSheet.create({
     wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    error: { color: palette.rust, fontSize: 13, marginBottom: 10 },
     city: {
       flexDirection: 'row',
       alignItems: 'center',

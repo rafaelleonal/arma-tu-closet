@@ -6,7 +6,7 @@ import {
   suggestDraft,
   type CaptureDraft,
 } from '../src/components/capture/batch';
-import { photoCrop } from '../src/components/try-on/framing';
+import { bodyFrame, photoCrop } from '../src/components/try-on/framing';
 import { kindForCategory } from '../src/components/itemForm';
 
 const draft = (): CaptureDraft => ({
@@ -82,4 +82,39 @@ test('framing stays within image bounds and matches the complete original at zoo
         );
         assert.ok(crop.width > 0 && crop.height > 0);
       }
+});
+
+test('body framing keeps the detected body inside the photo with room for head and feet', () => {
+  for (const box of [
+    { x: 0.42, y: 0.44, width: 0.13, height: 0.32 },
+    { x: 0.02, y: 0.03, width: 0.3, height: 0.7 },
+    { x: 0.8, y: 0.75, width: 0.18, height: 0.25 },
+  ]) {
+    const frame = bodyFrame(box);
+    assert.ok(frame);
+    const crop = photoCrop(
+      1000,
+      2000,
+      frame.zoom,
+      frame.center.x,
+      frame.center.y,
+    );
+    assert.ok(crop.originX <= 1000 * box.x && crop.originY <= 2000 * box.y);
+    assert.ok(
+      crop.originX + crop.width >= Math.round(1000 * (box.x + box.width)),
+    );
+    assert.ok(
+      crop.originY + crop.height >= Math.round(2000 * (box.y + box.height)),
+    );
+    assert.ok(frame.zoom > 1 && frame.zoom <= 4);
+  }
+  assert.equal(bodyFrame(null), undefined);
+  assert.equal(
+    bodyFrame({ x: 0.4, y: 0.8, width: 0.1, height: 0.4 }),
+    undefined,
+  );
+  assert.equal(
+    bodyFrame({ x: NaN, y: 0.1, width: 0.1, height: 0.4 }),
+    undefined,
+  );
 });

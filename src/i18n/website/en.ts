@@ -15,7 +15,11 @@ export const en: typeof es = {
   accent: 'today?',
   intro:
     'Tenue suggests outfits from the clothes you already own, based on your plans and the weather.',
-  explore: 'See how it works',
+  watch: 'Watch in Spanish · 28s',
+  filmTitle: 'Two outfits with the same shoes, in Spanish',
+  filmText: 'Read the English transcript',
+  transcript:
+    '“I have nothing to wear.” Tenue peeks up and asks, “Are you sure?” A pair of red shoes stands out among the clothes. “Hi, I’m Tenue. Your closet, on your phone. An idea for today.” The screen shows the shoes with a shirt and jeans. “What if we try something different?” Tap to build an outfit around the shoes. “With jeans. Or with a dress.” The same shoes now go with a white dress and denim jacket. “With the clothes you already have.” Tenue winks. Music and sound effects play without dialogue.',
   dress: 'Change Tenue’s look',
   looks: [
     'Shirt and headphones',

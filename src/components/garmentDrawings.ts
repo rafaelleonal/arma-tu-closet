@@ -1,3 +1,4 @@
+import type { Category } from '../domain';
 import type { ImageSourcePropType } from 'react-native';
 import type { IllustrationKind } from './garmentIllustration';
 export const drawings: Record<IllustrationKind, ImageSourcePropType> = {
@@ -37,4 +38,13 @@ export const drawings: Record<IllustrationKind, ImageSourcePropType> = {
   sunglasses: require('../../assets/garments/placeholders/sunglasses.png'),
   hanger: require('../../assets/garments/placeholders/hanger.png'),
   tag: require('../../assets/garments/placeholders/tag.png'),
+};
+
+export const categoryDrawing: Record<Category, IllustrationKind> = {
+  top: 'tee',
+  bottom: 'trousers',
+  'one-piece': 'dress',
+  shoes: 'sneakers',
+  layer: 'jacket',
+  accessory: 'scarf',
 };

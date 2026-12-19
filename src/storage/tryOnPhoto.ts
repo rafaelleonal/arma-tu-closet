@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
-import { adoptSessionPhoto } from './sessionPhotos';
+import { copySessionPhoto } from './sessionPhotos';
 
 /**
  * The person's own photo for the fitting room, kept so they need not take it again each time.
@@ -8,7 +8,7 @@ import { adoptSessionPhoto } from './sessionPhotos';
  * closet's photos, and is never sent until a fitting is confirmed. Ajustes can delete it.
  * There is no copy on web.
  */
-function savedPath(): string | undefined {
+export function savedPath(): string | undefined {
   return Platform.OS !== 'web' && FileSystem.documentDirectory
     ? `${FileSystem.documentDirectory}try-on-person/person.jpg`
     : undefined;
@@ -21,14 +21,22 @@ export async function hasSavedTryOnPhoto(): Promise<boolean> {
   return !!info?.exists;
 }
 
+/**
+ * Where the saved photo is, to show it. A new photo replaces the file at the same path, and images
+ * are cached by address: the date after `#` makes each one its own.
+ */
+export async function savedTryOnPhotoUri(): Promise<string | undefined> {
+  const path = savedPath();
+  if (!path) return undefined;
+  const info = await FileSystem.getInfoAsync(path).catch(() => null);
+  return info?.exists ? `${path}#${info.modificationTime}` : undefined;
+}
+
 /** A session copy of the saved photo, so closing the session never deletes the saved one. */
 export async function sessionCopyOfSavedPhoto(): Promise<string | undefined> {
   const path = savedPath();
   if (!path || !(await hasSavedTryOnPhoto())) return undefined;
-  const folder = path.slice(0, path.lastIndexOf('/') + 1);
-  const copy = `${folder}copy-${Date.now()}.jpg`;
-  await FileSystem.copyAsync({ from: path, to: copy });
-  return adoptSessionPhoto(copy);
+  return copySessionPhoto(path);
 }
 
 /** Keeps this photo as the one the fitting room opens with, replacing the one before. */

@@ -1,8 +1,8 @@
 {
   "ios": {
     "CFBundleDisplayName": "Tenue",
-    "NSPhotoLibraryUsageDescription": "Elige fotos para tu clóset o para probarte una chamarra. El probador solo las envía con tu confirmación.",
-    "NSCameraUsageDescription": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
+    "NSPhotoLibraryUsageDescription": "Elige fotos para tu clóset, el probador o la guía de cortes. La guía es local. Otros envíos requieren tu confirmación.",
+    "NSCameraUsageDescription": "Toma fotos de tus prendas, una foto para el probador o una selfie para la guía de cortes. La guía es local. Otros envíos requieren tu confirmación.",
     "NSLocationWhenInUseUsageDescription": "Usa tu ubicación aproximada para encontrar tu ciudad y mostrar su clima."
   },
   "android": {

@@ -1,17 +1,19 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { WardrobeItem } from '../domain';
+import type { Outfit, WardrobeItem } from '../domain';
 import type { UpdateData } from '../hooks/useLocalData';
 import { DemoBanner } from '../components/AppChrome';
-import { ClosetGrid } from '../components/ClosetGrid';
+import { Shelves } from '../components/closet/Shelves';
+import { WardrobeIcon } from '../components/WardrobeIcon';
+import { MotionPressable } from '../components/Feedback';
 import { useTryOnAvailable } from '../hooks/useTryOn';
 import { useBulkCutout } from '../hooks/useBulkCutout';
 import { MirrorDemo } from '../components/try-on/MirrorDemo';
-import { TryOnCard } from '../components/try-on/TryOnCard';
+
 import { GlowButton } from '../components/GlowButton';
 import { TenueSays } from '../components/onboarding/Guide';
 import { DrawingSticker } from '../components/Sticker';
-import { Button, useUI } from '../components/ui';
+import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import { withDemo, withoutDemo } from './actions';
 
@@ -20,7 +22,8 @@ export function ClosetScreen({
   update,
   onAdd,
   onEdit,
-  onManual,
+  saved,
+  onOpen,
   onTryOn,
   previewCloset,
   onDemoReady,
@@ -29,29 +32,57 @@ export function ClosetScreen({
   update: UpdateData;
   onAdd: () => void;
   onEdit: (item: WardrobeItem) => void;
-  onManual: () => void;
+  saved: Outfit[];
+  onOpen: (o: Outfit) => void;
   onTryOn: () => void;
   previewCloset: boolean;
   onDemoReady: () => void;
 }) {
-  const { s } = useUI();
+  const { palette: p } = useUI();
   const tryOnAvailable = useTryOnAvailable();
   const cutout = useBulkCutout(items, update);
   const t = useCopy();
   return (
     <>
-      <View style={[s.pageHeading, { columnGap: 12, rowGap: 8 }]}>
-        <Text accessibilityRole="header" style={s.title}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          marginBottom: 14,
+        }}
+      >
+        <Text
+          accessibilityRole="header"
+          style={{
+            color: p.ink,
+            fontSize: 30,
+            letterSpacing: -1,
+            fontWeight: '600',
+            flexShrink: 1,
+          }}
+        >
           {t.closet.title}
         </Text>
         {/* An empty closet has one way forward, below; the header does not repeat it. */}
         {items.length ? (
-          <Button
-            label={t.closet.addShort}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.closet.add}
             onPress={onAdd}
-            small
-            style={{ borderRadius: 22 }}
-          />
+            style={{
+              minHeight: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <WardrobeIcon name="plus" size={16} color={p.rust} />
+            <Text style={{ color: p.rust, fontSize: 14, fontWeight: '600' }}>
+              {t.closet.addLabel}
+            </Text>
+          </Pressable>
         ) : null}
       </View>
       {items.some((item) => item.isDemo) ? (
@@ -59,7 +90,7 @@ export function ClosetScreen({
           <DemoBanner onStart={() => update(withoutDemo)} />
         </View>
       ) : null}
-      <MirrorDemo />
+      {!items.length && <MirrorDemo />}
       {!items.length ? (
         <EmptyCloset
           onAdd={onAdd}
@@ -73,11 +104,13 @@ export function ClosetScreen({
         />
       ) : (
         <>
-          {tryOnAvailable && !previewCloset ? (
-            <View style={{ marginBottom: 16 }}>
-              <TryOnCard suggested={[]} onPress={onTryOn} />
-            </View>
-          ) : null}
+          <Shelves
+            items={items}
+            saved={previewCloset ? [] : saved}
+            onOpen={onOpen}
+            onEdit={onEdit}
+            onTryOn={tryOnAvailable && !previewCloset ? onTryOn : undefined}
+          />
           {cutout.pending || cutout.progress ? (
             <CutoutAction
               pending={cutout.pending}
@@ -85,18 +118,45 @@ export function ClosetScreen({
               onPress={() => void cutout.run()}
             />
           ) : null}
-          <ClosetGrid items={items} onEdit={onEdit} />
         </>
       )}
-      {items.length ? (
-        <Button
-          secondary
-          label={t.closet.build}
-          onPress={onManual}
-          style={{ marginTop: 24 }}
-        />
-      ) : null}
     </>
+  );
+}
+
+export function BuildOutfitBar({ onPress }: { onPress: () => void }) {
+  const { palette: p } = useUI();
+  const t = useCopy();
+  return (
+    <View
+      style={{
+        marginHorizontal: 20,
+        paddingTop: 6,
+        paddingBottom: 4,
+        maxWidth: 840,
+        width: 'auto',
+      }}
+    >
+      <MotionPressable
+        accessibilityRole="button"
+        accessibilityLabel={t.closet.build}
+        onPress={onPress}
+        style={{
+          minHeight: 52,
+          backgroundColor: p.ink,
+          borderRadius: 30,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+        }}
+      >
+        <WardrobeIcon name="hanger" size={21} color={p.onInk} />
+        <Text style={{ color: p.onInk, fontWeight: '600', fontSize: 16 }}>
+          {t.closet.build}
+        </Text>
+      </MotionPressable>
+    </View>
   );
 }
 

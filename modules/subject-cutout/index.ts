@@ -1,7 +1,19 @@
 import { requireOptionalNativeModule } from 'expo';
 
+export type PortraitAnchors = {
+  browX: number;
+  browY: number;
+  chinX: number;
+  chinY: number;
+  ratio: number;
+};
 interface SubjectCutoutNative {
+  photoBrightness?(uri: string): Promise<number | null>;
+  portraitAnchors?(uri: string): Promise<PortraitAnchors | null>;
   isAvailable(): boolean;
+  bodyBounds?(
+    uri: string,
+  ): Promise<{ x: number; y: number; width: number; height: number } | null>;
   removeBackground(
     uri: string,
     maxSide: number,
@@ -40,3 +52,9 @@ export async function removeBackground(
     throw new Error(reason || 'No pudimos quitar el fondo de esta foto.');
   }
 }
+
+// Without Vision, the fitting room keeps the original photo.
+export const detectBody = native?.bodyBounds?.bind(native);
+
+export const photoBrightness = native?.photoBrightness?.bind(native);
+export const portraitAnchors = native?.portraitAnchors?.bind(native);

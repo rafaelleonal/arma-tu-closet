@@ -7,10 +7,12 @@ import type { useCaptureBatch } from './useCaptureBatch';
 
 export function CaptureFooter({
   batch,
+  saving,
   bottom,
 }: {
   batch: ReturnType<typeof useCaptureBatch>;
   bottom: number;
+  saving: boolean;
 }) {
   const t = useCopy();
   const { palette } = useUI();
@@ -42,11 +44,9 @@ export function CaptureFooter({
       ) : null}
       <Button
         label={
-          batch.saving
-            ? t.photo.saving
-            : t.capture.saveBatch(batch.drafts.length)
+          saving ? t.photo.saving : t.capture.saveBatch(batch.drafts.length)
         }
-        disabled={batch.saving || batch.analyzing || incomplete}
+        disabled={saving || batch.analyzing || incomplete}
         onPress={() => void batch.save()}
       />
     </View>

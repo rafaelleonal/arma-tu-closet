@@ -5,6 +5,7 @@ import type { Context, WardrobeItem } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
 import type { UpdateData } from '../hooks/useLocalData';
+import { useFeedback } from '../components/Feedback';
 import { CaptureFlow } from '../components/capture/CaptureFlow';
 import { ItemEditor } from '../components/ItemEditor';
 import { CombineGarmentSheet } from './CombineGarmentSheet';
@@ -39,6 +40,7 @@ export function ClosetSheets({
   onTryOn: (itemId: string) => void;
 }) {
   const t = useCopy();
+  const { success } = useFeedback();
   const tryOnAvailable = useTryOnAvailable();
   const saveItem = (item: WardrobeItem) =>
     update((current) => ({
@@ -68,8 +70,6 @@ export function ClosetSheets({
             Platform.OS === 'web',
           );
           const saved = autosave.waitForSave();
-          if (items.length > 1)
-            autosave.noticeAfterSave(t.capture.batchSaved(items.length));
           update((current) => ({
             ...current,
             items: [
@@ -79,7 +79,8 @@ export function ClosetSheets({
               ),
             ],
           }));
-          return saved;
+          await saved;
+          if (items.length > 1) success();
         }}
         onClose={() => setEditor(null)}
         onWithoutPhoto={() => setEditor('new')}

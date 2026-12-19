@@ -1,12 +1,19 @@
 import { occasionForActivity, type ActivityId } from '../domain';
 import type { LocalData } from '../storage/local';
 
-/** Applies an edited context, keeping a newer forecast fetched for the same city while the editor was open. */
+/**
+ * Applies an edited context, keeping what arrived while the editor was open: a newer forecast for
+ * the same city, or the city itself if the device found it meanwhile.
+ */
 export function withContext(
   current: LocalData,
   context: LocalData['context'],
-  settings: LocalData['weather'],
+  edited: LocalData['weather'],
 ): LocalData {
+  const settings =
+    edited.mode === 'automatic' && !edited.location
+      ? { ...edited, location: current.weather.location }
+      : edited;
   const latest = current.weather.snapshot;
   const snapshot =
     settings.location?.id === current.weather.location?.id &&

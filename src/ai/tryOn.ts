@@ -97,9 +97,11 @@ export interface TryOnResult {
   simulated: boolean;
 }
 
+export type TryOnProgress = 'preparing' | 'sending' | 'reading';
 export type TryOnGenerator = (
   input: TryOnInput,
   signal: AbortSignal,
+  onProgress?: (stage: TryOnProgress) => void,
 ) => Promise<TryOnResult>;
 
 /** 22 characters from the alphabet an `Idempotency-Key` header accepts. */

@@ -4,6 +4,10 @@ import type { GarmentKind } from '../domain';
 
 // Transparent clothing only. Each layer shares Tenue's 800-unit viewBox.
 const layers: Partial<Record<GarmentKind, number>> = {
+  polo: require('../../assets/garments/tenue-vestido/polo.png'),
+  jeans: require('../../assets/garments/tenue-vestido/jeans.png'),
+  joggers: require('../../assets/garments/tenue-vestido/joggers.png'),
+  shorts: require('../../assets/garments/tenue-vestido/shorts.png'),
   tee: require('../../assets/garments/tenue-vestido/tee.png'),
   tank: require('../../assets/garments/tenue-vestido/tank.png'),
   shirt: require('../../assets/garments/tenue-vestido/shirt.png'),
@@ -30,6 +34,14 @@ function layerFor(kind: GarmentKind, color?: string): number | undefined {
   return layers[kind];
 }
 
+// Match the waistband or collar to Tenue's silhouette without moving the eyes.
+const frames: Partial<Record<GarmentKind, number[]>> = {
+  polo: [112, 284, 800, 800],
+  shorts: [60, 240, 904, 904],
+  joggers: [50, 218, 924, 924],
+  jeans: [8, 597, 1008, 435],
+};
+
 export function TenueWardrobe({
   kind,
   color,
@@ -38,7 +50,15 @@ export function TenueWardrobe({
   color?: string;
 }) {
   const source = layerFor(kind, color);
+  const [x, y, width, height] = frames[kind] ?? [112, 250, 800, 800];
   return source === undefined ? null : (
-    <Image href={source} x={112} y={250} width={800} height={800} />
+    <Image
+      href={source}
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      preserveAspectRatio="none"
+    />
   );
 }

@@ -7,7 +7,7 @@ import {
 } from './tryOn';
 
 /**
- * The fitting room against the app's API (`POST /api/try-ons`). One request per garment, with
+ * The fitting room against the app's API (`POST /api/try-ons`). One request per outfit, with
  * the session's token and the operation key as `Idempotency-Key`. The API keeps no picture: an
  * answer that is lost on the way cannot be asked for again, only made again.
  */
@@ -180,10 +180,20 @@ async function readPicture(response: Response) {
   return { imageDataUrl, simulated };
 }
 
-/**
- * Builds the generator for a real route. Each photo is prepared once per session, however many
- * garments are tried on it. A failure while preparing sends nothing.
- */
+// Queue entire outfits, including the response, so multiple large JSON bodies never
+// coexist. A rejected or cancelled turn must not block subsequent confirmations.
+function serial(generator: TryOnGenerator): TryOnGenerator {
+  let tail = Promise.resolve();
+  return (...args) => {
+    const turn = tail.then(() => generator(...args));
+    tail = turn.then(
+      () => {},
+      () => {},
+    );
+    return turn;
+  };
+}
+
 export function createRemoteTryOn({
   confirmedRoute,
   onRouteChanged,
@@ -194,40 +204,40 @@ export function createRemoteTryOn({
   fetchImpl = fetch,
   timeoutMs = TRY_ON_TIMEOUT_MS,
 }: RemoteTryOnOptions): TryOnGenerator {
-  const prepared = new Map<string, Promise<string>>();
-  const photo = (uri: string) => {
-    let pending = prepared.get(uri);
-    if (!pending) {
-      pending = prepare(uri).then((data) => {
-        // The API accepts 3 MiB per input, i.e. 4 MiB of base64.
-        if (data.length - data.indexOf(',') - 1 > 4 * 1024 * 1024)
-          throw new TryOnError('image');
-        validateImageDataUrl(data);
-        return data;
-      });
-      prepared.set(uri, pending);
-      pending.catch(() => prepared.delete(uri));
-    }
-    return pending;
-  };
+  // Retain only the shared base photo. Garments can be large and change every turn.
+  let base: { uri: string; data: string } | undefined;
+  async function photo(uri: string, signal: AbortSignal) {
+    if (signal.aborted) throw new TryOnError('aborted');
+    const data = await prepare(uri);
+    if (data.length - data.indexOf(',') - 1 > 4 * 1024 * 1024)
+      throw new TryOnError('image');
+    validateImageDataUrl(data);
+    return data;
+  }
 
-  return async (input, signal) => {
+  return serial(async (input, signal, onProgress) => {
     if (signal.aborted) throw new TryOnError('aborted');
     const token = await accessToken();
     if (!token) throw new TryOnError('auth', 'signed-out', true);
     let body: string;
     try {
-      const [person, ...garments] = await Promise.all(
-        [input.personUri, ...(input.garmentUris ?? [input.garmentUri])].map(
-          photo,
-        ),
-      );
+      if (base?.uri !== input.personUri)
+        base = {
+          uri: input.personUri,
+          data: await photo(input.personUri, signal),
+        };
+      const person = base.data;
+      const garments: string[] = [];
+      for (const uri of input.garmentUris ?? [input.garmentUri])
+        garments.push(await photo(uri, signal));
+      if (signal.aborted) throw new TryOnError('aborted');
       body = JSON.stringify(
         garments.length > 1
           ? { personImageDataUrl: person, garmentImageDataUrls: garments }
           : { personImageDataUrl: person, garmentImageDataUrl: garments[0] },
       );
     } catch {
+      if (signal.aborted) throw new TryOnError('aborted');
       throw new TryOnError('image', 'prepare', true);
     }
     if (signal.aborted) throw new TryOnError('aborted');
@@ -251,6 +261,7 @@ export function createRemoteTryOn({
           controller.signal,
         );
         if (controller.signal.aborted) throw new TryOnError('aborted');
+        onProgress?.('sending');
         response = await fetchImpl(`${apiUrl}/api/try-ons`, {
           method: 'POST',
           redirect: 'error',
@@ -269,6 +280,7 @@ export function createRemoteTryOn({
         throw new TryOnError('network');
       }
       if (!response.ok) throw tryOnApiError(await errorCode(response));
+      onProgress?.('reading');
       const { imageDataUrl, simulated } = await readPicture(response);
       if (simulated !== confirmedRoute.simulated)
         throw new TryOnError('response', 'mode', false);
@@ -278,5 +290,5 @@ export function createRemoteTryOn({
       clearTimeout(timer);
       signal.removeEventListener('abort', onAbort);
     }
-  };
+  });
 }

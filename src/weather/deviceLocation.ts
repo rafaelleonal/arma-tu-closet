@@ -22,15 +22,20 @@ export const deviceLocationSupported =
 const POSITION_TIMEOUT_MS = 10_000;
 
 /**
- * Asks for foreground location only after an explicit action. The device position is used once to
- * name the city; only the matched Open-Meteo city (its own coordinates) is returned and stored.
+ * The device position is used once to name the city; only the matched Open-Meteo city (its own
+ * coordinates) is returned and stored. Asks for foreground location after an explicit action or,
+ * with `automatic`, only if the person has never answered the system's question.
  */
 export async function findDeviceCity(
   signal?: AbortSignal,
   language?: string,
+  automatic = false,
 ): Promise<DeviceCityResult> {
   let permission = await Location.getForegroundPermissionsAsync();
-  if (!permission.granted && permission.canAskAgain)
+  const mayAsk = automatic
+    ? permission.status === Location.PermissionStatus.UNDETERMINED
+    : permission.canAskAgain;
+  if (!permission.granted && mayAsk)
     permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted)
     return { status: 'denied', canAskAgain: permission.canAskAgain };

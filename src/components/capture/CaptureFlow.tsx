@@ -3,6 +3,7 @@ import { Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { WardrobeItem } from '../../domain';
 import { useFeedback } from '../Feedback';
+import type { SaveProgress } from './useCaptureBatch';
 import { ConfirmStage } from './ConfirmStage';
 import { FrameStage } from './FrameStage';
 import { SavedStage } from './SavedStage';
@@ -38,11 +39,16 @@ export function CaptureFlow({
   // Read here, outside the modal: inside it there is no provider.
   const insets = useSafeAreaInsets();
   const [stage, setStage] = useState<Stage>({ name: 'frame' });
+  const [progress, setProgress] = useState<SaveProgress>(null);
   const toFrame = () => setStage({ name: 'frame' });
   return (
     <Modal
       animationType={reduceMotion ? 'none' : 'slide'}
-      onRequestClose={stage.name === 'confirm' ? toFrame : onClose}
+      onRequestClose={() => {
+        if (progress && !progress.saved) return;
+        if (stage.name === 'confirm' && !progress) toFrame();
+        else onClose();
+      }}
     >
       {stage.name === 'frame' ? (
         <FrameStage
@@ -54,13 +60,17 @@ export function CaptureFlow({
       ) : stage.name === 'confirm' ? (
         <ConfirmStage
           shots={stage.shots}
+          progress={progress}
+          onProgress={setProgress}
           insets={insets}
           onRetake={toFrame}
           onClose={onClose}
           onSave={async (items) => {
             await onSave(items);
-            if (items.length === 1) setStage({ name: 'saved', item: items[0] });
-            else onClose();
+            if (items.length === 1) {
+              setProgress(null);
+              setStage({ name: 'saved', item: items[0] });
+            }
           }}
         />
       ) : (

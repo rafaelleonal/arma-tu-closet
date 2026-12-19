@@ -25,7 +25,7 @@ export function PhotoPreview({ uri }: { uri: string }) {
       <Image
         accessibilityLabel={t.capture.photoLabel}
         source={{ uri }}
-        resizeMode="cover"
+        resizeMode="contain"
         style={StyleSheet.absoluteFill}
         onLoad={() => setState('ready')}
         onError={() => setState('error')}

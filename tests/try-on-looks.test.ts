@@ -1,3 +1,19 @@
+import {
+  mix,
+  mirrorResults,
+  mirrorStep,
+  nextSuggestion,
+  neighbor,
+  distinctLooks,
+  openDrafts,
+  saveable,
+  samePieces,
+} from '../src/components/try-on/studio';
+import {
+  createTryOnSession,
+  garmentFromItem,
+} from '../src/components/try-on/session';
+import { createDefaultContext, SEED_WARDROBE } from '../src/domain';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -111,4 +127,144 @@ test('Tenue builds looks from today’s ideas only when their base has photos', 
     looksFromOutfits([outfit('c', 'tee', 'chinos')], garments, name),
     [],
   );
+});
+
+test('studio wraps independently and restores multiple choices after backing out of confirmation', () => {
+  const another = garment('shirt', 'top');
+  assert.equal(neighbor([tee, another], tee.key, -1), another);
+  assert.equal(neighbor([tee, another], another.key, 1), tee);
+  assert.equal(neighbor([], undefined, 1), undefined);
+  const drafts = [
+    { top: 'tee', bottom: 'jeans' },
+    { top: 'dress', shoes: 'boots' },
+  ];
+  const looks = distinctLooks([...drafts, drafts[0]], all);
+  assert.equal(looks.length, 2);
+  assert.deepEqual(
+    openDrafts({
+      ...createTryOnSession([], createDefaultContext('2026-12-17T12:00:00Z')),
+      garments: [...looks, ...all],
+      selectedKeys: looks.map((l) => l.key),
+    }),
+    drafts,
+  );
+});
+
+test('studio mixes eligible photographed clothes only and saves only real complete selections', () => {
+  const items = SEED_WARDROBE.map((i) => ({
+    ...i,
+    photoUri: 'file:///' + i.id,
+  }));
+  const garments = items.map(garmentFromItem);
+  const top = garments.find((g) => g.category === 'top')!;
+  const bottom = garments.find((g) => g.category === 'bottom')!;
+  const dress = garments.find((g) => g.category === 'one-piece')!;
+  const draft = { top: top.key, bottom: bottom.key };
+  const context = {
+    ...createDefaultContext('2026-12-17T12:00:00Z'),
+    excludedColors: bottom.colors,
+  };
+  assert.equal(
+    mix(
+      draft,
+      garments,
+      items.filter((i) => i.category !== 'one-piece'),
+      context,
+    ),
+    undefined,
+  );
+  assert.equal(saveable({ top: top.key }, garments, items), 'bottom');
+  assert.equal(
+    saveable({ top: tee.key, bottom: bottom.key }, [...garments, tee], items),
+    'temporary',
+  );
+  assert.equal(
+    saveable(
+      draft,
+      garments,
+      items.map((i) => ({ ...i, available: false })),
+    ),
+    'temporary',
+  );
+  const selected = saveable(draft, garments, items);
+  assert.ok(Array.isArray(selected));
+  assert.deepEqual(
+    selected.map((i) => i.id),
+    [top.itemId, bottom.itemId],
+  );
+  assert.ok(
+    samePieces(
+      { items: selected, id: 'existing', reasons: [], score: 0, warnings: [] },
+      [...selected].reverse(),
+    ),
+  );
+  const single = saveable(
+    { top: dress.key, bottom: bottom.key },
+    garments,
+    items,
+  );
+  assert.ok(Array.isArray(single));
+  assert.deepEqual(
+    single.map((i) => i.id),
+    [dress.itemId],
+  );
+});
+
+test('the mirror follows complete results by key across late replies and new rounds', () => {
+  const [a, b, c] = distinctLooks(
+    [
+      { top: 'tee', bottom: 'jeans' },
+      { top: 'dress' },
+      { top: 'dress', layer: 'coat' },
+    ],
+    all,
+  );
+  const session = createTryOnSession(
+    [],
+    createDefaultContext('2026-12-17T12:00:00Z'),
+  );
+  session.garments = [c, b, a, ...all];
+  const ready = (id: string) => ({
+    status: 'ready' as const,
+    operationId: id,
+    simulated: false,
+    imageUri: 'file:///' + id + '.jpg',
+  });
+  session.variants[a.key] = { status: 'pending', operationId: 'a' };
+  session.variants[b.key] = ready('b');
+  session.variants[tee.key] = ready('unrelated');
+  assert.deepEqual(mirrorResults(session), [b]);
+  assert.equal(nextSuggestion([a, b, c], session), c);
+  session.variants[a.key] = ready('a');
+  session.selectedKeys = [c.key];
+  session.variants[c.key] = {
+    status: 'failed',
+    operationId: 'c',
+    code: 'server',
+    keep: false,
+  };
+  const results = mirrorResults(session);
+  assert.deepEqual(results, [a, b]);
+  assert.equal(neighbor(results, b.key, 1), a);
+  assert.equal(neighbor(results, a.key, -1), b);
+  assert.deepEqual(photosOf(results[0]), [tee.photoUri, jeans.photoUri]);
+  assert.equal(nextSuggestion([a, b, c], session), undefined);
+});
+
+test('the base is navigable with one result and wraps around every full outfit', () => {
+  const [first, second] = distinctLooks(
+    [{ top: tee.key }, { top: dress.key, layer: coat.key }],
+    all,
+  );
+  assert.equal(mirrorStep([], undefined, 1), undefined);
+  for (const step of [1, -1]) {
+    assert.equal(mirrorStep([first], undefined, step), first);
+    assert.equal(mirrorStep([first], first.key, step), undefined);
+  }
+  const ready = [first, second];
+  assert.equal(mirrorStep(ready, undefined, -1), second);
+  assert.equal(mirrorStep(ready, second.key, 1), undefined);
+  assert.equal(mirrorStep(ready, first.key, 1), second);
+  assert.equal(mirrorStep(ready, second.key, -1), first);
+  assert.equal(mirrorStep(ready, first.key, -1), undefined);
 });

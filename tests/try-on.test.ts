@@ -532,13 +532,24 @@ test('both languages word every error and name who receives the photos', () => {
     for (const code of TRY_ON_ERROR_CODES)
       assert.match(t.tryOn.errors[code], /\.$/, code);
     assert.equal(Object.keys(t.tryOn.errors).length, TRY_ON_ERROR_CODES.length);
-    const kept = t.tryOn.confirmBody(['OpenRouter', 'Google'], 30);
-    assert.match(kept, /OpenRouter/);
-    assert.match(kept, /Google/);
-    assert.match(kept, /30/);
-    assert.doesNotMatch(t.tryOn.confirmBody(['OpenRouter'], 0), /\d/);
-    // The person photo plus two garments are three photos, and the question says so.
-    assert.match(t.tryOn.confirmTitle(3), /3/);
+    const route = ['OpenRouter', 'Google'];
+    const notice = t.tryOn.confirmBody(3, route, 30);
+    assert.match(notice, /3\b/);
+    assert.match(notice, /30/);
+    // Said before sending, without a tap: who receives the photos.
+    assert.match(notice, /OpenRouter.*Google/);
+    assert.match(
+      t.tryOn.confirmBody(3, ['Example', 'Provider'], 30),
+      /Example.*Provider/,
+    );
+    assert.doesNotMatch(t.tryOn.confirmBody(3, route, 0), /\b0\b/);
+    assert.notEqual(
+      t.tryOn.confirmBody(3, route, 1),
+      t.tryOn.confirmBody(3, route, 0),
+    );
+    assert.doesNotMatch(t.tryOn.send(1), /[23]/);
+    assert.match(t.tryOn.send(2), /2/);
+    assert.match(t.tryOn.send(3), /3/);
   }
 });
 
@@ -650,4 +661,49 @@ test('a look never lends a closet photo to the session files that are deleted on
   const files = sessionFiles(chosen);
   assert.ok(files.includes(shot.photoUri));
   assert.ok(!files.includes(photo('top')));
+});
+
+test('adding an outfit to a ready option shows the newly requested picture first', () => {
+  const one = run(
+    waiting(),
+    done('op-green', 'green'),
+    failed('op-denim', 'rejected'),
+  );
+  const next = run(one, { type: 'another' }, { type: 'continue' });
+  assert.deepEqual(
+    garmentsToSend(next).map((g) => g.key),
+    [DENIM],
+  );
+  const both = run(
+    next,
+    { type: 'send', operations: { [DENIM]: 'new-denim' } },
+    done('new-denim', 'denim'),
+  );
+  assert.equal(both.stage, 'compare');
+  assert.equal(shownView(both).uri, result('denim').imageUri);
+  assert.equal(
+    shownView(run(both, { type: 'view', view: GREEN })).uri,
+    result('green').imageUri,
+  );
+});
+
+test('when the new request fails a cached picture cannot masquerade as its result', () => {
+  const first = run(
+    waiting(),
+    done('op-green', 'green'),
+    failed('op-denim', 'rejected'),
+  );
+  const retry = run(
+    first,
+    { type: 'another' },
+    { type: 'continue' },
+    { type: 'send', operations: { [DENIM]: 'new-denim' } },
+    failed('new-denim', 'quota'),
+  );
+  assert.equal(retry.stage, 'confirm');
+  assert.equal(sessionError(retry), 'quota');
+  assert.deepEqual(
+    readyGarments(retry).map((g) => g.key),
+    [GREEN],
+  );
 });

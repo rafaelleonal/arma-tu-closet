@@ -1,16 +1,20 @@
 import React from 'react';
-import { Text, TextInput } from 'react-native';
+import { TextInput } from 'react-native';
 import { useUI } from '../ui';
-import { Guide } from './Guide';
+import { Question } from './OnboardingChrome';
 import type { StepProps } from './types';
 import { useCopy } from '../../i18n';
 
-export function NameStep({ data, onChange }: StepProps) {
+export function NameStep({
+  data,
+  onChange,
+  onNext,
+}: StepProps & { onNext: () => void }) {
   const { s, palette } = useUI();
   const copy = useCopy().onboarding;
   return (
     <>
-      <Guide mood="neutral" say={copy.nameSay} title={copy.nameTitle} />
+      <Question title={copy.nameTitle} hint={copy.nameHint} />
       <TextInput
         accessibilityLabel={copy.nameLabel}
         placeholder={copy.namePlaceholder}
@@ -21,11 +25,18 @@ export function NameStep({ data, onChange }: StepProps) {
         }
         maxLength={40}
         autoComplete="given-name"
-        style={s.input}
+        returnKeyType="next"
+        onSubmitEditing={onNext}
+        style={[
+          s.input,
+          {
+            fontSize: 19,
+            textAlign: 'center',
+            borderRadius: 20,
+            minHeight: 62,
+          },
+        ]}
       />
-      <Text style={[s.subtitle, { fontSize: 13, marginTop: 12 }]}>
-        {copy.nameHint}
-      </Text>
     </>
   );
 }

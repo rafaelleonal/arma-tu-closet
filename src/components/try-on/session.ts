@@ -4,7 +4,13 @@ import {
   type TryOnResult,
 } from '../../ai/tryOn';
 import { changeBase } from './changeBase';
-import { garmentStatus, garmentsToSend, selectedGarments } from './queries';
+import {
+  pendingKey,
+  garmentStatus,
+  garmentsToSend,
+  roundGarments,
+  selectedGarments,
+} from './queries';
 import {
   suggestTryOn,
   tryOnCandidates,
@@ -38,6 +44,7 @@ export type TryOnVariant =
       operationId: string;
       imageUri: string;
       simulated: boolean;
+      local?: boolean;
     }
   | {
       status: 'failed';
@@ -59,7 +66,7 @@ const SUGGESTED = 2;
 
 /**
  * Everything a fitting-room session holds. It lives in memory only and never reaches the saved
- * document: closing the session forgets it.
+ * document. A person can keep a separate, bounded gallery of results on iPhone.
  */
 export interface TryOnSession {
   stage: TryOnStage;
@@ -69,6 +76,8 @@ export interface TryOnSession {
   garments: TryOnGarment[];
   /** In the order they were chosen. */
   selectedKeys: string[];
+  /** Only pictures requested in this round count towards its progress and result. */
+  roundKeys?: string[];
   /** By garment key. Every variant belongs to the current base photo. Changing that base clears all operations. */
   variants: Record<string, TryOnVariant>;
   view: string;
@@ -86,7 +95,11 @@ export type TryOnAction =
   | { type: 'back' }
   /** One operation key per garment to send; a garment without one is not sent. */
   | { type: 'send'; operations: Record<string, string> }
-  | { type: 'done'; operationId: string; result: TryOnResult }
+  | {
+      type: 'done';
+      operationId: string;
+      result: TryOnResult & { local?: boolean };
+    }
   /** `keep` defaults to what the code says; the service can tell otherwise. */
   | {
       type: 'failed';
@@ -172,13 +185,6 @@ export function createTryOnSession(
     variants: {},
     view: ORIGINAL,
   };
-}
-
-function pendingKey(session: TryOnSession, operationId: string) {
-  return Object.keys(session.variants).find((key) => {
-    const variant = session.variants[key];
-    return variant.status === 'pending' && variant.operationId === operationId;
-  });
 }
 
 function photo(session: TryOnSession, action: TryOnAction): TryOnSession {
@@ -268,26 +274,26 @@ function send(
     const operationId = operations[garment.key];
     if (operationId) variants[garment.key] = { status: 'pending', operationId };
   }
-  const waiting = session.selectedKeys.some(
+  const roundKeys = session.selectedKeys.filter(
     (key) => variants[key]?.status === 'pending',
   );
-  return waiting ? { ...session, stage: 'generating', variants } : session;
+  return roundKeys.length
+    ? { ...session, stage: 'generating', variants, roundKeys }
+    : session;
 }
 
 /** While waiting, the stage follows the answers: compare once one exists and none is on its way. */
 function afterAnswer(session: TryOnSession): TryOnSession {
   if (session.stage !== 'generating') return session;
-  const chosen = selectedGarments(session);
-  if (
-    chosen.some((garment) => garmentStatus(session, garment.key) === 'pending')
-  )
+  const chosen = roundGarments(session);
+  if (chosen.some((g) => garmentStatus(session, g.key) === 'pending'))
     return session;
   const ready = chosen.find(
     (garment) => garmentStatus(session, garment.key) === 'ready',
   );
   return ready
-    ? { ...session, stage: 'compare', view: ready.key }
-    : { ...session, stage: 'confirm' };
+    ? { ...session, stage: 'compare', view: ready.key, roundKeys: undefined }
+    : { ...session, stage: 'confirm', roundKeys: undefined };
 }
 
 function settle(session: TryOnSession, action: TryOnAction): TryOnSession {
@@ -315,7 +321,9 @@ function view(session: TryOnSession, target: string): TryOnSession {
   const ready = garmentStatus(session, target) === 'ready';
   // A garment that is already made can be looked at while another is still on its way.
   if (session.stage === 'generating')
-    return ready ? { ...session, stage: 'compare', view: target } : session;
+    return ready
+      ? { ...session, stage: 'compare', view: target, roundKeys: undefined }
+      : session;
   if (session.stage !== 'compare') return session;
   return target === ORIGINAL || ready ? { ...session, view: target } : session;
 }

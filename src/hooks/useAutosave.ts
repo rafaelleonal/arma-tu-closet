@@ -3,6 +3,8 @@ import { StorageError, writeLocalData, type LocalData } from '../storage/local';
 import { useFeedback } from '../components/Feedback';
 import { useCopy } from '../i18n';
 import type { SetLocalData } from './useLocalData';
+import { capture } from '../analytics';
+import { recordChanges } from '../analytics/saves';
 
 export type Autosave = ReturnType<typeof useAutosave>;
 
@@ -21,16 +23,20 @@ export function useAutosave(
   const [notice, setNotice] = useState('');
   const noticeOnSave = useRef('');
   const writeRevision = useRef(0);
+  const persisted = useRef<LocalData | null>(null);
   const waiters = useRef<
     { resolve: () => void; reject: (error: unknown) => void }[]
   >([]);
   useEffect(() => {
     if (!hydrated || !data) return;
+    persisted.current ??= data;
     const revision = ++writeRevision.current;
     const message = noticeOnSave.current;
     const awaiting = waiters.current.splice(0);
     void writeLocalData(data)
       .then(() => {
+        if (persisted.current) recordChanges(persisted.current, data, capture);
+        persisted.current = data;
         awaiting.forEach(({ resolve }) => resolve());
         if (revision !== writeRevision.current) return;
         setSaveError('');

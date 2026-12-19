@@ -11,26 +11,31 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
 import { ColorChoices } from '../item-editor/Choices';
-import { Button, FieldLabel, useUI } from '../ui';
+import { FieldLabel, useUI } from '../ui';
 import { AnalysisControl } from './AnalysisControl';
-import { BatchRail } from './BatchRail';
+import { AlbumReview } from './AlbumReview';
 import { CaptureFooter } from './CaptureFooter';
-import { draftComplete } from './batch';
+
 import { CategoryGrid } from './CategoryGrid';
 import { PhotoPreview } from './PhotoPreview';
 import { RoundClose } from './RoundClose';
 import { shotPreviewUri, type Shot } from './shot';
-import { useCaptureBatch } from './useCaptureBatch';
+import { SavingRack } from './SavingRack';
+import { useCaptureBatch, type SaveProgress } from './useCaptureBatch';
 
 /** Every photo has its own editable draft; only a reviewed batch reaches the closet. */
 export function ConfirmStage({
   shots,
+  progress,
+  onProgress,
   insets,
   onRetake,
   onClose,
   onSave,
 }: {
   shots: Shot[];
+  progress: SaveProgress;
+  onProgress: (progress: SaveProgress) => void;
   insets: EdgeInsets;
   onRetake: () => void;
   onClose: () => void;
@@ -38,9 +43,22 @@ export function ConfirmStage({
 }) {
   const { palette, s } = useUI();
   const t = useCopy();
-  const batch = useCaptureBatch(shots, onSave);
+  const batch = useCaptureBatch(shots, onSave, onProgress);
+  const saving = progress !== null;
   const draft = batch.current;
   const multiple = batch.drafts.length > 1;
+  if (multiple && progress) {
+    return (
+      <SavingRack
+        progress={progress}
+        count={batch.drafts.length}
+        insets={insets}
+        onClose={onClose}
+      />
+    );
+  }
+  if (multiple)
+    return <AlbumReview batch={batch} insets={insets} onClose={onClose} />;
   return (
     <View
       style={{
@@ -50,31 +68,20 @@ export function ConfirmStage({
       }}
     >
       <View style={styles.header}>
-        <RoundClose onPress={batch.saving ? () => {} : onClose} />
+        <RoundClose onPress={saving ? () => {} : onClose} />
         <Text style={{ color: palette.ink }}>
           {t.capture.batchPosition(batch.index + 1, batch.drafts.length)}
         </Text>
         <Pressable
           accessibilityRole="button"
-          disabled={batch.saving || batch.analyzing}
-          onPress={multiple ? batch.remove : onRetake}
+          disabled={saving || batch.analyzing}
+          onPress={onRetake}
           style={styles.link}
         >
-          <Text style={{ color: palette.muted }}>
-            {multiple ? t.capture.removeFromBatch : t.capture.retake}
-          </Text>
+          <Text style={{ color: palette.muted }}>{t.capture.retake}</Text>
         </Pressable>
       </View>
-      {multiple ? (
-        <View style={{ maxHeight: 98 }}>
-          <BatchRail
-            drafts={batch.drafts}
-            index={batch.index}
-            disabled={batch.saving}
-            onSelect={batch.setIndex}
-          />
-        </View>
-      ) : null}
+
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: 28 }}
         keyboardShouldPersistTaps="handled"
@@ -87,7 +94,7 @@ export function ConfirmStage({
           cloud={batch.analysisCloud}
           count={batch.drafts.filter((item) => !item.reviewed).length}
           analyzing={batch.analyzing}
-          disabled={batch.saving}
+          disabled={saving}
           onAnalyze={() => void batch.analyze()}
           onCancel={batch.cancelAnalysis}
         />
@@ -104,7 +111,7 @@ export function ConfirmStage({
             {draft.error}
           </Text>
         ) : null}
-        <View pointerEvents={batch.saving ? 'none' : 'auto'}>
+        <View pointerEvents={saving ? 'none' : 'auto'}>
           <FieldLabel>{t.capture.iAm}</FieldLabel>
           <CategoryGrid
             value={draft.category}
@@ -121,21 +128,12 @@ export function ConfirmStage({
             style={s.input}
             value={draft.name}
             maxLength={60}
-            editable={!batch.saving}
+            editable={!saving}
             onChangeText={(name) => batch.edit({ name })}
           />
         </View>
-        {multiple ? (
-          <Button
-            secondary
-            label={draft.reviewed ? t.capture.reviewed : t.capture.reviewPhoto}
-            disabled={batch.saving || batch.analyzing || !draftComplete(draft)}
-            onPress={batch.review}
-            style={{ marginTop: 16 }}
-          />
-        ) : null}
       </ScrollView>
-      <CaptureFooter batch={batch} bottom={insets.bottom} />
+      <CaptureFooter batch={batch} saving={saving} bottom={insets.bottom} />
     </View>
   );
 }

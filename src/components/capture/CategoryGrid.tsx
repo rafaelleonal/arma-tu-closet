@@ -2,18 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CATEGORIES, type Category } from '../../domain';
 import { useCopy } from '../../i18n';
-import type { IllustrationKind } from '../Garment';
+import { categoryDrawing } from '../garmentDrawings';
 import { DrawingSticker } from '../Sticker';
 import { useUI } from '../ui';
-
-const DRAWING: Record<Category, IllustrationKind> = {
-  top: 'tee',
-  bottom: 'trousers',
-  'one-piece': 'dress',
-  shoes: 'sneakers',
-  layer: 'jacket',
-  accessory: 'scarf',
-};
 
 /** Every category in view, each with its drawing, so a jacket is never saved as a top by habit. */
 export function CategoryGrid({
@@ -47,7 +38,7 @@ export function CategoryGrid({
             ]}
           >
             <DrawingSticker
-              kind={DRAWING[category]}
+              kind={categoryDrawing[category]}
               maxWidth={40}
               maxHeight={40}
             />

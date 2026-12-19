@@ -10,6 +10,39 @@ public class SubjectCutoutModule: Module {
   public func definition() -> ModuleDefinition {
     Name("SubjectCutout")
 
+    AsyncFunction("photoBrightness") { (uri: String) -> Double? in
+      PortraitGuide.brightness(uri)
+    }
+
+    AsyncFunction("portraitAnchors") { (uri: String) throws -> [String: Double]? in
+      try PortraitGuide.anchors(uri)
+    }
+
+    // Return normalized top-left coordinates only. No mask, image or file is saved.
+    AsyncFunction("bodyBounds") { (uri: String) throws -> [String: Double]? in
+      guard #available(iOS 15.0, *),
+        let input = URL(string: uri), input.isFileURL,
+        let source = CGImageSourceCreateWithURL(input as CFURL, nil)
+      else { return nil }
+      let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceThumbnailMaxPixelSize: 1024
+      ]
+      guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+      else { return nil }
+      let request = VNDetectHumanRectanglesRequest()
+      request.revision = VNDetectHumanRectanglesRequestRevision2
+      request.upperBodyOnly = false
+      try VNImageRequestHandler(cgImage: image).perform([request])
+      guard let people = request.results, people.count == 1,
+        let person = people.first, person.confidence >= 0.5, !person.upperBodyOnly
+      else { return nil }
+      let box = person.boundingBox
+      return ["x": Double(box.minX), "y": Double(1 - box.maxY),
+              "width": Double(box.width), "height": Double(box.height)]
+    }
+
     Function("isAvailable") { () -> Bool in
       if #available(iOS 17.0, *) { return true }
       return false
@@ -65,5 +98,51 @@ public class SubjectCutoutModule: Module {
       }
       return ["uri": output.absoluteString, "width": cg.width, "height": cg.height]
     }
+  }
+}
+
+// Read only a bounded, orientation-corrected thumbnail. Never write a face or landmark to disk.
+private enum PortraitGuide {
+  static func thumbnail(_ uri: String, side: Int) -> CGImage? {
+    guard let url = URL(string: uri), url.isFileURL,
+          let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: side
+    ]
+    return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+  }
+
+  static func brightness(_ uri: String) -> Double? {
+    guard let image = thumbnail(uri, side: 32),
+          let context = CGContext(data: nil, width: 32, height: 32, bitsPerComponent: 8,
+                                  bytesPerRow: 32, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue),
+          let data = context.data else { return nil }
+    context.draw(image, in: CGRect(x: 0, y: 0, width: 32, height: 32))
+    let pixels = data.assumingMemoryBound(to: UInt8.self)
+    return Double((0..<1024).reduce(0) { $0 + Int(pixels[$1]) }) / 1024
+  }
+
+  static func anchors(_ uri: String) throws -> [String: Double]? {
+    guard let image = thumbnail(uri, side: 1280) else { return nil }
+    let request = VNDetectFaceLandmarksRequest()
+    try VNImageRequestHandler(cgImage: image).perform([request])
+    guard let faces = request.results, faces.count == 1,
+          let face = faces.first, face.confidence >= 0.75,
+          face.boundingBox.width * CGFloat(image.width) >= 80,
+          let yaw = face.yaw, abs(yaw.doubleValue) < 0.45,
+          let marks = face.landmarks, let outline = marks.faceContour,
+          let left = marks.leftEyebrow, let right = marks.rightEyebrow else { return nil }
+    let size = CGSize(width: image.width, height: image.height)
+    let eyebrows = [left, right].map { $0.pointsInImage(imageSize: size) }
+    guard let a = eyebrows[0].min(by: { abs($0.x - size.width * face.boundingBox.midX) < abs($1.x - size.width * face.boundingBox.midX) }),
+          let b = eyebrows[1].min(by: { abs($0.x - size.width * face.boundingBox.midX) < abs($1.x - size.width * face.boundingBox.midX) }),
+          let chin = outline.pointsInImage(imageSize: size).min(by: { $0.y < $1.y }) else { return nil }
+    return ["browX": Double((a.x + b.x) / (2 * size.width)),
+            "browY": Double(1 - (a.y + b.y) / (2 * size.height)),
+            "chinX": Double(chin.x / size.width), "chinY": Double(1 - chin.y / size.height),
+            "ratio": Double(image.width) / Double(image.height)]
   }
 }

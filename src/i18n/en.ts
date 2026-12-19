@@ -1,3 +1,6 @@
+import { hairCatalogEn } from './hairCatalogEn';
+import { photoEditorEn } from './photoEditorEn';
+import { hairWelcomeEn } from './hairWelcomeEn';
 import type { MissingPiece } from '../domain/types';
 import type { Copy } from './es';
 
@@ -16,6 +19,80 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
 
 /** English. TypeScript keeps it in step with the Spanish catalog. */
 export const en: Copy = {
+  hair: {
+    catalog: hairCatalogEn,
+    editor: photoEditorEn,
+    welcome: hairWelcomeEn,
+
+    eyes: 'To zoom in, tap between your eyes.',
+    chin: 'Now tap your chin.',
+    reset: 'Adjust again',
+    framed: 'Framed photo',
+    missed: 'Try again. Tap between your eyes, then on your chin.',
+    reuse: 'Continue with my photo',
+
+    title: 'Haircuts and hairstyles',
+    drawings: 'Try an illustration',
+    saving: 'Saving changes…',
+    reading: 'Opening My versions…',
+    ready: 'I saved the reference in My versions.',
+    seeAll: 'Explore haircuts and hairstyles',
+    entry: 'Try haircuts',
+    versions: 'My versions',
+    first: 'I’ll try it first.',
+    choose: 'Choose my photo',
+    demo: 'Use a sample photo',
+    advice: 'Choose a front-facing photo with your hair pulled back.',
+    before: 'Before you try it',
+    local:
+      'Adjust the illustrated haircut over your photo. Your photo stays on this device and won’t be saved with the idea.',
+    example: 'AI example · Approximate preview',
+    test: 'Try the haircut',
+
+    detail: 'Detail',
+    move: 'Drag the haircut to adjust it.',
+    sticker: 'Illustration over your photo',
+    smaller: 'Shrink haircut',
+    larger: 'Enlarge haircut',
+    up: 'Move up',
+    down: 'Move down',
+    left: 'Move left',
+    right: 'Move right',
+    long: 'Long',
+    tee: 'T-shirt',
+    blazer: 'Blazer',
+    mirror: 'Use Mirror photo',
+    change: 'Change photo',
+    save: 'Save idea',
+    saved: 'I saved the reference in My versions.',
+    savedTitle: 'My haircut idea',
+    show: 'Show at the salon',
+    remove: 'Remove from My versions',
+    empty: 'Your saved ideas will appear here.',
+    note: 'Only the haircut reference is saved.',
+    another: 'Try another haircut',
+    open: 'View saved idea',
+    failed: 'Couldn’t update My versions. Try again.',
+    unreadable:
+      'Couldn’t open My versions. We haven’t changed your saved data.',
+    cuts: {
+      layers: {
+        name: 'Layers',
+        description: 'Collarbone length with soft face-framing layers.',
+        question: 'Could I still tie my hair up?',
+      },
+      bob: {
+        name: 'Bob with bangs',
+        description: 'Jaw length with waves and light bangs.',
+        question: 'How would it look air-dried?',
+      },
+      pixie: {
+        name: 'Pixie',
+        description: 'Short sides, texture on top and side-swept bangs.',
+        question: 'How often would I need a trim?',
+      },
+    },
+  },
   localFitting: {
     title: 'Personal fitting room',
     person: 'Your photo',
@@ -266,6 +343,10 @@ export const en: Copy = {
     },
   },
   today: {
+    outfitDetails: 'View outfit details',
+    dismissIdea: 'Dismiss this idea',
+    colorPair: (a: string, b: string) => a + ' and ' + b,
+    singleTone: (color: string) => 'All in ' + color,
     title: 'Today',
     aiChosen: 'Top pick chosen with AI.',
     aiPending: 'I’m comparing your outfits…',
@@ -281,9 +362,20 @@ export const en: Copy = {
     reviewStyle: 'Review my style',
   },
   closet: {
+    addLabel: 'Add',
+    garments: 'Items',
+    outfits: 'Outfits',
+    shelves: {
+      top: 'Tops',
+      bottom: 'Bottoms',
+      layer: 'Layers',
+      shoes: 'Shoes',
+      'one-piece': 'One-pieces',
+      accessory: 'Accessories',
+    },
+    itemCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,
     all: 'All',
     edit: (name: string) => `Edit ${name}`,
-    emptyCategory: 'You have no items in this category.',
     title: 'My closet',
     addShort: '+ Add item',
     add: 'Add item',
@@ -322,6 +414,16 @@ export const en: Copy = {
     title: 'Style it',
     stays: (name: string) => `${name} stays.`,
   },
+  analytics: {
+    title: 'Usage statistics',
+    body: 'If you agree, Tenue will send PostHog the sections you visit, actions and errors, along with a random ID and the app version. This excludes photos, names and screen recordings.',
+    change: 'Sharing is optional. You can change it in Settings.',
+    enable: 'Share statistics',
+    disable: 'Stop sharing',
+    decline: 'Don’t share',
+    error: 'Sharing is paused. We couldn’t save your choice for next time.',
+    retry: 'Retry without sharing',
+  },
   settings: {
     title: 'Settings',
     theme: 'Theme',
@@ -333,23 +435,23 @@ export const en: Copy = {
     personalize: 'Personalize again',
     dataTitle: 'Your data',
     dataPrivacy:
-      'Your clothes and photos are stored only on this device, with no cloud copy. If you delete the app, they are lost.',
+      'Your closet is stored on this device. Tenue doesn’t back it up to the cloud. Deleting the app removes your saved clothes and photos.',
     dataPrivacyAnalysis:
-      'Only Analyze photo sends a photo of an item to OpenAI.',
-    forgetTryOnPhoto: 'Delete my fitting room photo',
+      'Tapping Analyze photo sends the garment photo to OpenAI for analysis with artificial intelligence.',
+    forgetTryOnPhoto: 'Delete my photo and fittings',
     tryOnPhotoDeleted: 'Your fitting room photo was deleted from this phone.',
     dataPrivacyAnalysisCloud:
-      'Only Analyze photo sends a photo of an item, to OpenRouter and an Anthropic Claude model, which don’t keep it.',
+      'When you tap Analyze photo, OpenRouter forwards the pending garment photos to Claude, Anthropic’s AI. These services don’t keep the photos after responding.',
     dataPrivacyStylist:
       'The stylist sends item names and details to the AI, never photos.',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
     weatherCredit: 'Automatic weather: data from Open-Meteo',
     dataPrivacyTryOn:
-      'The fitting room sends your photo and the garment’s only when you confirm, with an Apple session.',
+      'The fitting room only sends photos you confirm. Before sending, you can check who receives them and how long they may keep them.',
     accountTitle: 'Account',
     accountSignedIn:
-      'Signed in with Apple. Only the fitting room uses it, to send your photos.',
+      'Signed in with Apple. Signing in doesn’t send your photos.',
     signOut: 'Sign out',
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your account?',
@@ -374,6 +476,16 @@ export const en: Copy = {
     worn: 'Noted: you wore it today.',
     demoReady: 'Done, this is the example closet.',
     swapped: 'Item swapped for another from your closet.',
+  },
+  christmas: {
+    title: 'Automatic Christmas theme',
+    dates: 'December 1–25. Your usual theme returns afterward.',
+    icon: 'Christmas Eve icon',
+    alert:
+      'Follows the same dates when you open Tenue. Your iPhone shows an alert when the icon changes.',
+    failed: 'Couldn’t change the icon. Open Tenue again to retry.',
+    hello: 'Happy holidays!',
+    replay: 'Replay greeting',
   },
   appearance: {
     layout: 'Layout',
@@ -439,6 +551,8 @@ export const en: Copy = {
     loading: 'Checking the weather. Meanwhile, the manual one is used.',
     usingManual: (error: string) =>
       `${error || 'No recent weather.'} Using the manual weather.`,
+    missingCity: 'Your city is missing. Using the manual weather.',
+    chooseCity: 'Choose city',
     refreshLabel: 'Refresh weather',
     refresh: 'Refresh',
     errors: {
@@ -452,7 +566,6 @@ export const en: Copy = {
   context: {
     title: 'Weather and occasion',
     apply: 'Apply',
-    chooseCity: 'Choose a city for automatic weather.',
     occasion: 'Occasion',
     weather: 'Weather',
     changeCity: 'Change city',
@@ -552,8 +665,6 @@ export const en: Copy = {
     batchPosition: (current: number, total: number) =>
       `Photo ${current} of ${total}`,
     pending: 'Needs review',
-    reviewed: 'Reviewed',
-    reviewPhoto: 'Confirm this garment',
     removeFromBatch: 'Remove',
     name: 'Name · optional',
     suggested: 'Suggested details. Correct anything before saving.',
@@ -562,14 +673,17 @@ export const en: Copy = {
     analyzePhotos: (count: number) =>
       count === 1 ? 'Analyze photo' : `Analyze ${count} photos`,
     analysisPrivacy: (count: number) =>
-      count === 1
-        ? 'Analyzing sends this photo to OpenAI to suggest the garment and its colors.'
-        : `Analyzing sends the ${count} pending photos to OpenAI to suggest each garment and its colors.`,
+      `Analyzing sends ${count === 1 ? 'the pending photo' : `the ${count} pending photos`} to OpenAI. Its artificial intelligence identifies the garment and its colors. Use one photo per item, without people.`,
     analysisPrivacyCloud: (count: number) =>
-      `Analyzing sends ${count === 1 ? 'this photo' : `the ${count} pending photos`} to OpenRouter, which uses an Anthropic Claude model to suggest the garment and its colors. Nothing is kept after the answer. Use photos of the garment alone, without people. You’ll be asked to sign in with Apple.`,
+      `When you analyze, OpenRouter forwards ${count === 1 ? 'the pending photo' : `the ${count} pending photos`} to Claude, Anthropic’s AI, to identify each item and its colors. Neither service keeps the photos after analysis. Use one photo per item, without people. Requires Apple sign-in.`,
     saveBatch: (count: number) =>
       count === 1 ? 'Save to closet' : `Save ${count} garments`,
-    batchSaved: (count: number) => `${count} garments saved to your closet.`,
+    batchSaving: 'Saving garments',
+    batchProgress: (current: number, total: number) =>
+      `Garment ${current} of ${total}`,
+    batchWriting: 'Finishing up…',
+    batchDone: 'In your closet',
+    batchSaved: (count: number) => `${count} garments saved`,
     hint: 'Lay it on a plain background',
     withoutPhoto: 'No photo',
     photoFailed: "We couldn't open that photo. Try another one.",
@@ -608,7 +722,7 @@ export const en: Copy = {
     analyze: 'Analyze photo',
     analyzeWithAi: 'Analyze photo with AI',
     analysisPrivacy:
-      'This photo will be sent to OpenAI to suggest a name, category, colors, type, pattern and fit.',
+      'Analyzing sends this photo to OpenAI. Its AI suggests a name, category, colors, type, pattern and fit. Include only the garment, without people.',
     cancelAnalysis: 'Cancel analysis',
     cameraDenied: 'Allow the camera to take a photo.',
     cameraBlocked:
@@ -873,52 +987,126 @@ export const en: Copy = {
     pine: 'Pine',
   },
   tryOn: {
-    waitingPart: (name: string) => `Trying on ${name.toLowerCase()}…`,
-    waitingSteps: [
-      'Fixing the details…',
-      'Adjusting the mirror light…',
-      'One last look…',
-    ],
+    wearNow: 'I’ll wear this',
+    addMyPhoto: 'Add my photo',
+    emptyMirror: 'You go here',
+    untried: 'Not tried on yet',
+    triedOn: 'This is how it looks',
+    partialMirror: 'Not every piece can be tried on',
+    needsClothesPhotos: 'Try on your own clothes with photos',
+    placeOf: (i: number, total: number) => `${i}\u00a0of\u00a0${total}`,
+    notNow: 'Not now',
+    undone: 'Wear undone',
+    undo: 'Undo',
+    done: (name: string) => (name ? 'All set, ' + name + '.' : 'All set.'),
+    recorded: 'Worn today',
+    seeClothes: 'View pieces',
+    seePhoto: 'View photo',
+    tryHere: 'Try in Mirror',
+    showToday: 'View pieces in Today',
+    backOutfit: 'Back to outfit',
+    compareWith: 'Compare with',
+    pickPhoto: 'Tap a photo to return to the mirror.',
+    missingPhotos: 'Only pieces with a photo can be tried on.',
+    preparing: 'Preparing your outfit…',
+    lens: 'My photo',
+    tapPiece: 'Tap a piece to change it',
+    photoAlbum: 'Mirror photos',
+    previewAI: 'AI preview · Approximate',
+    details: 'Today’s details',
+    testChosen: 'Try this outfit',
+    seeMirror: 'View in mirror',
+    buildTitle: 'Build your outfit',
+    more: 'More options',
+    memory: 'Remember my fittings',
+    memoryInfo:
+      'Keep up to 20 fittings on this iPhone to view them without resending photos.',
+    memoryPaused: 'New fittings are deleted when you leave the fitting room.',
+    memoryReadFailed: 'Couldn’t read your fitting preference. Reopen Settings.',
+    memoryWriteFailed: 'Couldn’t change this setting. Please try again.',
+    device: 'On your iPhone',
+    reuse: 'On your iPhone · No new fitting needed',
+    forget: 'Delete my fittings',
+    erased: 'Fittings deleted from this iPhone.',
+    deletionFailed: 'Could not delete. Try again.',
+    notKept: 'Could not save the image on your iPhone.',
+    localOnly: 'Connect to generate another fitting.',
+    openSaved: 'View saved',
+    shortlist: 'Saved outfits',
+    savedAt: 'Saved in My style',
+    newTrial: 'Review photos',
+    pickSaved: 'Choose one to see the pieces and log a wear.',
+    nextPhoto: (i: number, n: number) => `Review photo ${i} of ${n}`,
+    albumTitle: 'Review your photos',
+    albumHint: 'Tap a photo to edit its details.',
+    albumMissing: 'Choose a type and color',
+    albumType: 'Category',
+    albumColor: 'Color',
+    outfits: 'View my fittings',
+    closet: 'Closet',
+    swipe: 'Swipe over your clothes',
+    previousOutfit: 'Previous outfit',
+    nextOutfit: 'Next outfit',
+    position: (i: number, total: number) =>
+      total === 1 ? 'Your outfit' : `Outfit ${i} of ${total}`,
+    tryNext: 'Try another outfit',
+    autoFrame: 'Center my body',
+    framing: 'Centering your photo…',
+    undoFrame: 'Show uncropped',
+    noBody: 'We kept your photo uncropped.',
+    chooseClothes: 'Choose clothes',
+    swipeLooks: 'Swipe to compare',
+    swipeRows: 'Swipe each row',
+    mix: 'Shuffle',
+    compare: 'Compare',
+    favorite: 'Which do you like best?',
+    addOption: 'New option',
+    removeOption: 'Remove this option',
+    option: (index: number) => `Option ${index}`,
+    review: (count: number) =>
+      count > 1 ? `Try ${count} with AI` : 'Try with AI',
+    localPreview: 'Preview',
+    choosePart: 'Pick a piece',
+    clearPart: 'Remove piece',
+    saveMissing: {
+      top: 'Pick a top or a dress.',
+      bottom: 'Pick a bottom.',
+      temporary: 'Only pieces in your closet can be saved.',
+    },
+    compareMore: 'Change a piece to compare.',
+    asBase: 'Use as base',
+    newBase: 'Base photo',
+    pendingOption: 'In progress…',
+    sameMix: 'No other combination found.',
+    retryOption: 'Review and retry',
+    restore: 'See original',
+    returnMirror: 'Back',
+
     seeFirst: 'See the first one',
     startTitle: 'What are you trying on today?',
     autoLook: 'Tenue puts an outfit together',
     changeMyPhoto: 'Change my photo',
     photoSaved:
-      'Your photo is kept only on this phone. You can delete it in Settings.',
+      'When you continue, Tenue saves your photo on this phone for next time. Delete it in Settings. It’s only sent if you confirm.',
     autoNone:
       'To put a look together I need photos of a top and a bottom, or of a dress.',
     pickMine: 'I pick my clothes',
-    lookName: (index: number) => `Look ${index}`,
-    addLook: 'Add another look',
+    lookName: (index: number) => `Option ${index}`,
     slots: { top: 'Top', bottom: 'Bottom', shoes: 'Shoes', layer: 'Layer' },
     optional: 'optional',
-    included: 'Included',
     chooseSlot: (part: string) => `Choose ${part.toLowerCase()}`,
     tryLooks: (count: number) =>
       count === 1 ? 'Try this look' : `Try ${count} looks`,
     noneForSlot:
       'You have no photographed clothes for this part yet. You can photograph one.',
-    continueLook: 'Change another garment on this look',
+    continueLook: 'Change clothes',
     currentBase: 'Current base',
     usingResult: 'Continuing from the result you chose.',
     resetBase: 'Return to my original photo',
     compareHint:
       'Each option is tried separately. You can then change more garments on a result.',
     allCategories: 'All',
-    cropPhoto: 'Adjust framing',
-    cropHint:
-      'Zoom and move the photo to leave out the frame. Keep your whole body visible.',
-    cropApply: 'Use this framing',
     cropCancel: 'Keep photo',
-    cropReset: 'Reset',
-    zoomIn: 'Zoom in',
-    zoomOut: 'Zoom out',
-    moveLeft: 'Move framing left',
-    moveRight: 'Move framing right',
-    moveUp: 'Move framing up',
-    moveDown: 'Move framing down',
-    cropFailed:
-      'We could not crop the photo. Your previous photo is still here.',
     carousel: 'Carousel',
     mirror: 'Mirror',
     previousLayer: 'Previous view',
@@ -942,11 +1130,11 @@ export const en: Copy = {
     seeOnMe: 'See it on me',
     welcomeAction: 'Try it with my clothes',
     photoTitle: 'Your photo',
-    photoSay: 'Find good light and make sure your whole body is in view.',
+    photoSay: 'Use a well-lit, full-length photo of yourself with clothes on.',
     photoFrame: 'Head to toe',
     choosePhoto: 'Choose from my photos',
     photoPrivacy:
-      'Your photo stays on this phone until you send it. Use one where you are the only person.',
+      'Adults only. Make sure no one else or any private information is visible. Choosing a photo doesn’t send it.',
     usePhoto: 'Use this photo',
     changePhoto: 'Change photo',
     personLabel: 'Your photo',
@@ -962,26 +1150,28 @@ export const en: Copy = {
     pickFirst: 'Pick a garment',
     tryOne: 'Try this one',
     tryBoth: 'Try both',
-    confirmTitle: (count: number) => `Send these ${count} photos?`,
-    confirmBody: (processors: readonly string[], days: number) =>
-      `To make the picture, they go to ${processors.join(' and ')}, artificial intelligence services. ${
+    confirmBody: (count: number, names: readonly string[], days: number) =>
+      `We’ll send ${count} photos to ${names.join(' and ')} to create the picture with AI. ${
         days
-          ? `They may keep them for up to ${days} days.`
-          : 'They don’t keep them after answering.'
-      } Your closet stays only on this phone, and these photos are deleted from it when you close the fitting room.`,
-    send: 'Send and try on',
-    notNow: 'Not now',
+          ? `They may keep them for up to ${days} ${days === 1 ? 'day' : 'days'}.`
+          : 'They delete them after responding.'
+      }`,
+    editPhotos: 'Edit',
+    sessionPhoto:
+      'This image is used only for this session. Choosing it doesn’t send it.',
+    send: (looks: number) =>
+      looks > 1 ? `Try on ${looks} outfits` : 'Send and see it on me',
     simulatedTitle: 'Test mode',
     simulatedBody:
       'Nothing leaves this phone. You’ll see a simulation, not a generated picture.',
     simulatedSend: 'Simulate result',
     serverSimulatedBody:
       'The photos go to the app’s server, which neither keeps nor forwards them. You’ll see your own photo, not a generated picture.',
-    signInNeeded: 'To make the picture, you need to sign in.',
+    signInNeeded: 'Sign in first, then confirm before sending.',
     signInFailed: 'Signing in didn’t work. Try again.',
-    waitingSay: 'Getting your preview ready…',
+    waitingSay: 'Preparing your outfit',
     generating: 'Trying on…',
-    generatingHint: 'It can take about a minute.',
+    generatingHint: 'Each option can take about a minute.',
     progress: (ready: number, total: number) => `${ready} of ${total} ready`,
     ready: 'Ready',
     cancel: 'Cancel',
@@ -1008,7 +1198,7 @@ export const en: Copy = {
     another: 'Try another',
     sideBySide: 'Side by side',
     oneByOne: 'One at a time',
-    holdOriginal: 'Hold to see original',
+    holdOriginal: 'Hold to compare',
     wearThis: 'Style this piece',
     viewing: (name: string) => `Viewing: ${name}`,
     resultLabel: (name: string) => `Approximate view with ${name}`,
@@ -1016,44 +1206,35 @@ export const en: Copy = {
       `Simulation: ${name} over your photo, no picture generated`,
   },
   onboarding: {
-    welcomeTitle: 'So glad you’re here.',
+    welcomeTitle: 'Hi, I’m Tenue.',
     welcome:
-      'I’m Tenue. I help you decide what to wear with the clothes you already have.',
-    welcomeSoon: '(And soon, much more. Ghost’s honor.)',
+      'I’ll help you decide what to wear with the clothes you already have.',
     welcomeStart: 'Get started',
-    welcomePrivacy: 'No account. Your data stays on your phone.',
+    welcomePrivacy:
+      'Your closet stays on this device. No account or cloud backup.',
     welcomePrivacyTryOn:
-      'Your closet needs no account. Your photos only leave if you send them from the fitting room.',
-    nameSay: 'Before we open your closet, let’s get to know each other.',
+      'Your closet stays on your phone. Only photos you approve are sent.',
     nameTitle: 'What should I call you?',
     nameLabel: 'Your name, optional',
     namePlaceholder: 'Your name · optional',
     nameHint: 'You’ll see it on Today, next to the date.',
     themeSay: (name: string) =>
-      name
-        ? `Nice to meet you, ${name}. Now choose how I look.`
-        : 'Nice to meet you. Now choose how I look.',
+      name ? `Which color suits me, ${name}?` : 'Which color suits me?',
     themeTitle: 'Choose a theme',
-    themeHint: 'You can change it anytime in Settings.',
-    routineSay: 'I’d like to get to know your routine a little.',
-    routineTitle: 'What does a normal week look like?',
-    routineHint: 'Pick as many as you like.',
+    routineTitle: 'What’s your week like?',
+    routineHint: 'Pick your activities and I’ll dress for each one.',
     routineNext: 'That’s my week',
     routineContinue: 'Continue',
-    colorsSay: 'Almost there. Which colors do you like?',
     colorsTitle: 'Your colors',
-    startSay: (name: string) =>
-      name ? `All set, ${name}. One last step.` : 'All set. One last step.',
-    startWith: 'Which clothes do we start with?',
+    startWith: (name: string) =>
+      name
+        ? `Which clothes should we start with, ${name}?`
+        : 'Which clothes should we start with?',
     ownClothes: 'With my clothes',
-    ownClothesBadge: 'Recommended',
-    ownClothesHint:
-      'Your closet with superpowers: snap your clothes and I’ll pair them up. Two pieces already make an outfit.',
-    ownClothesGo: 'Let the magic begin →',
+    ownClothesHint: 'Open your closet and add your first item.',
     demoClothes: 'With the example closet',
-    demoClothesHint:
-      'Try the app with sample clothes and remove them whenever you like.',
-    editSay: 'Everything is saved. Your clothes stay where they are.',
+    demoClothesHint: 'Try sample clothes. You can remove them anytime.',
+    editSay: 'Your clothes and outfits are right where you left them.',
     done: 'Done!',
     closeLabel: 'Close personalization',
     stepLabel: (step: number, total: number) => `Step ${step} of ${total}`,

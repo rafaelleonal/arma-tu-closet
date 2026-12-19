@@ -8,7 +8,6 @@ import {
 } from '../domain';
 import { createLocalData, type LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
-import { useLocalDay } from './useLocalDay';
 
 type Weather = ReturnType<typeof useWeather>;
 
@@ -16,9 +15,12 @@ type Weather = ReturnType<typeof useWeather>;
  * Builds today's context and the top three outfits that were not dismissed. The occasion comes
  * from today's plan, which lapses when the local day changes.
  */
-export function useRecommendations(data: LocalData | null, weather: Weather) {
+export function useRecommendations(
+  data: LocalData | null,
+  weather: Weather,
+  today: string,
+) {
   const [generation, setGeneration] = useState(0);
-  const today = useLocalDay();
   const plan = useMemo(
     () => resolvePlan(data?.lifestyle?.activities ?? [], data?.plan, today),
     [data?.lifestyle, data?.plan, today],

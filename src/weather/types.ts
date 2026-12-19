@@ -20,6 +20,8 @@ export interface WeatherSnapshot {
 
 export interface WeatherSettings {
   mode: 'manual' | 'automatic';
+  /** The person picked the mode themself, so the default never replaces it. */
+  modeChosen?: boolean;
   location?: WeatherLocation;
   snapshot?: WeatherSnapshot;
 }
@@ -77,6 +79,7 @@ export function isWeatherSettings(value: unknown): value is WeatherSettings {
   return (
     isRecord(value) &&
     (value.mode === 'manual' || value.mode === 'automatic') &&
+    (value.modeChosen === undefined || typeof value.modeChosen === 'boolean') &&
     (value.location === undefined || isWeatherLocation(value.location)) &&
     (value.snapshot === undefined ||
       (isWeatherSnapshot(value.snapshot) &&
@@ -86,5 +89,19 @@ export function isWeatherSettings(value: unknown): value is WeatherSettings {
 }
 
 export function createDefaultWeather(): WeatherSettings {
-  return { mode: 'manual' };
+  return { mode: 'automatic' };
+}
+
+/**
+ * Manual used to be the default, so a document that never set a city nor picked a mode moves to
+ * automatic. Its manual values stay as the backup.
+ */
+export function withAutomaticDefault(
+  settings: WeatherSettings,
+): WeatherSettings {
+  return settings.mode === 'manual' &&
+    !settings.modeChosen &&
+    !settings.location
+    ? { ...settings, mode: 'automatic' }
+    : settings;
 }

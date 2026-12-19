@@ -1,6 +1,6 @@
 import React from 'react';
 import { ColorPicker, type ColorMode } from '../ColorPicker';
-import { Guide } from './Guide';
+import { Question } from './OnboardingChrome';
 import type { StepProps } from './types';
 import { useCopy } from '../../i18n';
 
@@ -15,12 +15,9 @@ export function ColorsStep({
   const t = useCopy();
   return (
     <>
-      <Guide
-        mood="happy"
-        say={t.onboarding.colorsSay}
-        title={t.onboarding.colorsTitle}
-      />
+      <Question title={t.onboarding.colorsTitle} />
       <ColorPicker
+        compact
         value={data.preferences}
         mode={mode}
         onMode={onMode}

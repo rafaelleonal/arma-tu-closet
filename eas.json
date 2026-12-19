@@ -26,6 +26,7 @@
       "environment": "production",
       "env": {
         "TENUE_REQUIRE_TRY_ON": "1",
+        "EXPO_PUBLIC_TENUE_POSTHOG_TOKEN": "phc_z9XdGSSxhDtjAVjiQji5na98bRR5hsfcYu85K73Loac6",
         "EXPO_PUBLIC_SUPABASE_URL": "https://gtkkbbwvxppxkteektmr.supabase.co",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_O9qWp9tLJx2S2GW018wn-g_P4KIIQyk"
       }

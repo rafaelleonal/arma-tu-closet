@@ -66,3 +66,21 @@ Output only the front of the garment, remove all ghost, eyes, person and backgro
 | blouse.png | Blush pink poplin blouse, two tied bows down center, short puff sleeves and cropped peplum. |
 | vest.png | Tailored sleeveless espresso brown linen waistcoat, deep V, three tortoiseshell buttons and pointed split hem. |
 | skirt.png | Burgundy pleated tennis skirt, flat waistband, silver side buckle and wide box pleats. |
+
+## 17 de diciembre de 2026 · Cuatro capas nuevas
+
+Generadas en la herramienta integrada con transparencia. Se conservaron los originales y se exportaron capas de 480 × 480 para la app. La colocación usa el marco de cada prenda en [TenueWardrobe](../../../src/components/TenueWardrobe.tsx).
+
+Las primeras tres usan `tee.png` como referencia de producto. El texto de cada prenda va entre el inicio y el final siguientes.
+
+> Design one standalone square transparent PNG clothing layer for a dress-up app. The supplied white T-shirt is the style and width reference ONLY. Replace it entirely with this product:
+
+- `polo.png` — Forest green piqué cotton short sleeve polo shirt, boxy cropped proportions, classic folded polo collar and ivory tipped piping, two ivory buttons, ribbed cuff
+- `shorts.png` — Lightly washed blue denim jeans with a short wide waistband, copper button, belt loops, curved front pockets and two VERY short and wide straight legs ending with cuffed hems. Overall garment aspect width to height 1.55 to 1, squat chibi proportions
+- `joggers.png` — Heather charcoal cotton fleece sweatpants with a wide elastic ribbed waistband, cream tied drawstring, slant pockets, two VERY short wide legs gathered at ribbed ankle cuffs. Overall garment aspect width to height 1.55 to 1, squat chibi proportions
+
+> A VERY short, wide miniature garment for a cylindrical ghost. Straight-on single front view, photorealistic fine fabric grain and realistic small folds, softly lit studio product, clean isolated silhouette. Show only the front fabric, all negative space and background fully transparent, no drop shadow. No white tee, no ghost, no eyes, no human body, no mannequin, no hanger, no lettering or logo. Keep the garment centered horizontally and vertically with a small clear margin around its widest extent. Single square canvas.
+
+La primera propuesta de mezclilla resultó corta y se destinó a Shorts. Para `jeans.png` se usó una generación independiente.
+
+> One transparent PNG, isolated realistic light-washed BLUE full length denim jeans for a miniature mascot. Distinct long legs, gently tapered, two separate tube-shaped long legs below a short crotch, full-length straight ankle hems. Five pocket jeans with belt loops, copper rivets, visible fly, worn blue denim texture. The waistband and hips should be wide, slightly barrel silhouette. The width of waistband should be around 65% of pants height. Square image. Show just this one garment straight on, perfectly centered, hanging as if worn, no other pieces. No shorts, no ghost or body or legs, no text, no shoes or floor. Very soft even studio lighting, premium product catalog photograph. Entire garment isolated on perfect alpha transparency.

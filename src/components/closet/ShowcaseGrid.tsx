@@ -14,14 +14,14 @@ import { stickerArt, tiltFor } from '../StickerAlbum';
 import { StickerIn } from '../StickerIn';
 import { useUI } from '../ui';
 
-const GAP = 14;
+const GAP = 10;
 /** Height of the lit stage each garment stands on. */
-const STAGE = 132;
+const STAGE = 110;
 /** Stickers that land one by one when the showcase opens: about what fits on a screen. */
 const LANDING = 8;
 
 /**
- * Mi clóset as a showcase: two columns, each garment standing on its own soft light, in the
+ * Mi clóset as a showcase: three columns, each garment standing on its own soft light, in the
  * colors of the theme in use. The light is the theme's card color fading out; the floor is a
  * faint shadow of its ink.
  */
@@ -35,7 +35,8 @@ export function ShowcaseGrid({
   onPress: (item: WardrobeItem) => void;
 }) {
   const [width, setWidth] = useState(0);
-  const cell = width ? Math.floor((width - GAP) / 2) : 0;
+  const columns = width < 288 ? 2 : 3;
+  const cell = width ? Math.floor((width - GAP * (columns - 1)) / columns) : 0;
   return (
     <View
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -78,8 +79,8 @@ function ShowcaseItem({
   const sticker = (
     <Sticker
       item={item}
-      maxWidth={Math.round(width * 0.64)}
-      maxHeight={STAGE - 26}
+      maxWidth={Math.round(width * 0.85)}
+      maxHeight={STAGE - 18}
       rotate={tilt}
     />
   );

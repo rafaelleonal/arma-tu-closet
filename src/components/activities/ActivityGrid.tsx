@@ -7,7 +7,7 @@ import { Tenue } from '../Tenue';
 import type { Scene } from '../TenueScene';
 import { useUI } from '../ui';
 
-const scenes: Partial<Record<ActivityId, Scene>> = {
+export const activityScenes: Partial<Record<ActivityId, Scene>> = {
   home: 'coffee',
   study: 'matcha',
   exercise: 'shaker',
@@ -114,7 +114,7 @@ function ActivityCard({
       </View>
       <Tenue
         kind={ACTIVITY_LOOK[activity]}
-        scene={scenes[activity]}
+        scene={activityScenes[activity]}
         mood={selected ? 'happy' : activity === 'exercise' ? 'wink' : 'neutral'}
         size={compact ? 48 : 64}
       />

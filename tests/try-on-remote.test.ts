@@ -477,3 +477,99 @@ test('a look goes as one request with every garment, in order; one garment keeps
     'personImageDataUrl',
   ]);
 });
+
+for (const [looks, pieces] of [
+  [1, 2],
+  [2, 3],
+  [3, 2],
+  [3, 4],
+]) {
+  test(`one decode at a time for ${1 + looks * pieces} photos across ${looks} outfits`, async () => {
+    let busy = 0,
+      peak = 0,
+      photos = 0,
+      sends = 0;
+    const work = async () => {
+      peak = Math.max(peak, ++busy);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      busy--;
+    };
+    const generate = createRemoteTryOn({
+      apiUrl: API,
+      confirmedRoute,
+      accessToken: async () => TOKEN,
+      prepare: async () => {
+        photos++;
+        await work();
+        return PICTURE;
+      },
+      keep: async () => {
+        await work();
+        return 'result';
+      },
+      fetchImpl: async (url, init) => {
+        if (url === `${API}/api/status`) return statusResponse();
+        assert.equal(
+          JSON.parse(String(init?.body)).garmentImageDataUrls.length,
+          pieces,
+        );
+        sends++;
+        await work();
+        return json(200, { imageDataUrl: PICTURE, simulated: false });
+      },
+    });
+    await Promise.all(
+      Array.from({ length: looks }, (_, i) =>
+        generate(
+          {
+            ...input(`op-${i}`),
+            garmentUris: Array.from(
+              { length: pieces },
+              (_, j) => `file:///${i}-${j}.jpg`,
+            ),
+          },
+          new AbortController().signal,
+        ),
+      ),
+    );
+    assert.deepEqual(
+      { peak, photos, sends },
+      { peak: 1, photos: 1 + looks * pieces, sends: looks },
+    );
+  });
+}
+
+test('cancel during decoding skips the rest and the queued outfit, and a retry works', async () => {
+  const stop = new AbortController();
+  const decoded: string[] = [];
+  let sends = 0;
+  const generate = createRemoteTryOn({
+    apiUrl: API,
+    confirmedRoute,
+    accessToken: async () => TOKEN,
+    prepare: async (uri) => {
+      decoded.push(uri);
+      stop.abort();
+      return PICTURE;
+    },
+    keep: async () => 'result',
+    fetchImpl: async (url) => {
+      if (url === `${API}/api/status`) return statusResponse();
+      sends++;
+      return json(200, { imageDataUrl: PICTURE, simulated: false });
+    },
+  });
+  const results = await Promise.allSettled(
+    ['one', 'two'].map((id) => generate(input(id), stop.signal)),
+  );
+  assert.ok(
+    results.every(
+      (result) =>
+        result.status === 'rejected' && result.reason.code === 'aborted',
+    ),
+  );
+  assert.equal(decoded.length, 1);
+  assert.equal(sends, 0);
+  await generate(input('retry'), new AbortController().signal);
+  assert.equal(sends, 1);
+});

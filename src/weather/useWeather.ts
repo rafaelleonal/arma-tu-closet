@@ -7,10 +7,14 @@ import {
   type WeatherRequestErrorCode,
 } from './openMeteo';
 import { getEffectiveWeatherContext, shouldRefreshWeather } from './helpers';
+import { useDeviceCity } from './useDeviceCity';
 
 export function useWeather(
   data: LocalData | null,
   setData: React.Dispatch<React.SetStateAction<LocalData | null>>,
+  /** Hoy is in view, so it can say why it looks for the city. */
+  visible: boolean,
+  language?: string,
 ) {
   const latest = useRef(data);
   // Declared before the refresh effect so it reads the data of this render.
@@ -102,8 +106,28 @@ export function useWeather(
     refresh,
   ]);
 
+  const missingCity =
+    data?.weather.mode === 'automatic' && !data.weather.location;
+  const locating = useDeviceCity(
+    !!data?.onboarded && missingCity && visible,
+    language,
+    (location) =>
+      setData((current) =>
+        current?.weather.mode === 'automatic' && !current.weather.location
+          ? { ...current, weather: { ...current.weather, location } }
+          : current,
+      ),
+  );
+
   const effective = data
     ? getEffectiveWeatherContext(data.context, data.weather, now)
     : null;
-  return { effective, loading, error, refresh: () => void refresh(true) };
+  return {
+    effective,
+    loading,
+    error,
+    missingCity,
+    locating,
+    refresh: () => void refresh(true),
+  };
 }

@@ -20,6 +20,7 @@ import {
   type LegacyLocalDataV2,
 } from '../src/storage/schema';
 import type { WeatherLocation } from '../src/weather/types';
+import { withContext } from '../src/screens/contextActions';
 
 const fixture = (): LocalData => ({
   ...createLocalData(),
@@ -44,6 +45,8 @@ const fixture = (): LocalData => ({
 
 test('local round trip retains wardrobe, saved outfits, photos, preferences and history', () => {
   const data = fixture();
+  data.appearance.christmasEnabled = false;
+  data.appearance.christmasIcon = true;
   const outfit = generateRecommendations(
     data.items,
     createDefaultContext('2026-10-23T18:00:00Z'),
@@ -58,6 +61,17 @@ test('local round trip retains wardrobe, saved outfits, photos, preferences and 
     },
   ];
   assert.deepEqual(parseLocalData(serializeLocalData(data)), data);
+});
+
+test('older v3 closets do not opt into an iOS icon change, invalid settings fail safely', () => {
+  const old = fixture();
+  const restored = parseLocalData(JSON.stringify(old));
+  assert.equal(restored.appearance.christmasIcon, undefined);
+  assert.deepEqual(restored.appearance, old.appearance);
+  for (const field of ['christmasIcon', 'christmasEnabled']) {
+    const bad = { ...old, appearance: { ...old.appearance, [field]: 'false' } };
+    assert.throws(() => parseLocalData(JSON.stringify(bad)), StorageError);
+  }
 });
 
 test('empty own wardrobe is valid and never replaced with demonstration garments', () => {
@@ -209,7 +223,7 @@ test('v1 migration preserves every original field and completed users stay onboa
     ...retained
   } = migrated;
   assert.deepEqual(retained, { ...legacy, version: 3 });
-  assert.deepEqual(newWeather, { mode: 'manual' });
+  assert.deepEqual(newWeather, { mode: 'automatic' });
   assert.deepEqual(newProfile, createDefaultProfile());
   assert.deepEqual(newAppearance, createDefaultAppearance());
   assert.equal(JSON.stringify(legacy), raw);
@@ -290,7 +304,7 @@ test('styles and themes added after v3 stay valid in the same document version',
   assert.deepEqual(parseLocalData(serializeLocalData(data)), data);
 });
 
-test('v2 migrates to manual weather preserving profile, appearance, progress and all existing fields', () => {
+test('v2 migrates to automatic weather preserving profile, appearance, progress and all existing fields', () => {
   const current = fixture();
   current.profile = { name: 'Rafael', styleIds: ['minimal', 'creative'] };
   current.appearance = {
@@ -334,7 +348,7 @@ test('v2 migrates to manual weather preserving profile, appearance, progress and
   assert.deepEqual(migrated, {
     ...legacy,
     version: 3,
-    weather: { mode: 'manual' },
+    weather: { mode: 'automatic' },
   });
   assert.equal(JSON.stringify(legacy), raw);
   assert.deepEqual(parseLocalData(serializeLocalData(migrated)), migrated);
@@ -418,7 +432,7 @@ test('fresh factories return independent empty user data and valid defaults', ()
   assert.deepEqual(b.items, []);
   assert.deepEqual(b.onboarding, { step: 0 });
   assert.equal(b.onboarded, false);
-  assert.deepEqual(b.weather, { mode: 'manual' });
+  assert.deepEqual(b.weather, { mode: 'automatic' });
   assert.ok(isLocalData(b));
 });
 
@@ -563,4 +577,57 @@ test('companion looks persist across launches and remain optional for existing c
     }),
     false,
   );
+});
+
+test('weather becomes automatic only where nobody chose: an explicit manual and its values stay', () => {
+  const city: WeatherLocation = {
+    id: 3530367,
+    name: 'Comitán',
+    country: 'México',
+    latitude: 16.25,
+    longitude: -92.13,
+    timezone: 'America/Mexico_City',
+  };
+  const data = createLocalData();
+  data.context = { ...data.context, temperatureC: 31, raining: true };
+  const reopen = (weather: LocalData['weather']) =>
+    parseLocalData(JSON.stringify({ ...data, weather }));
+  const moved = reopen({ mode: 'manual' });
+  assert.deepEqual(moved.weather, { mode: 'automatic' });
+  assert.deepEqual(moved.context, data.context);
+  for (const weather of [
+    { mode: 'manual', modeChosen: true },
+    { mode: 'manual', location: city },
+    { mode: 'automatic', location: city },
+  ] as const)
+    assert.deepEqual(reopen(weather).weather, weather);
+  assert.throws(
+    () =>
+      parseLocalData(
+        JSON.stringify({
+          ...data,
+          weather: { mode: 'manual', modeChosen: 'yes' },
+        }),
+      ),
+    /no es compatible/,
+  );
+});
+
+test('a city found while the plan was being edited is not lost on save, and a change of city wins', () => {
+  const city: WeatherLocation = {
+    id: 1,
+    name: 'Puebla',
+    country: 'México',
+    latitude: 19.04,
+    longitude: -98.2,
+    timezone: 'America/Mexico_City',
+  };
+  const data = createLocalData();
+  data.weather = { mode: 'automatic', location: city };
+  const save = (weather: LocalData['weather']) =>
+    withContext(data, data.context, weather).weather.location;
+  assert.deepEqual(save({ mode: 'automatic' }), city);
+  const other = { ...city, id: 2, name: 'Oaxaca' };
+  assert.deepEqual(save({ mode: 'automatic', location: other }), other);
+  assert.equal(save({ mode: 'manual', modeChosen: true }), undefined);
 });

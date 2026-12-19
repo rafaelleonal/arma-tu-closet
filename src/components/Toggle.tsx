@@ -15,10 +15,12 @@ const WEB_THUMB =
 export function Toggle({
   label,
   value,
+  disabled,
   onChange,
 }: {
   label: string;
   value: boolean;
+  disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
   const { palette } = useUI();
@@ -26,6 +28,7 @@ export function Toggle({
     <Switch
       accessibilityLabel={label}
       value={value}
+      disabled={disabled}
       onValueChange={onChange}
       trackColor={
         Platform.OS === 'web'

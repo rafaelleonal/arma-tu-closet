@@ -31,6 +31,15 @@ export async function adoptSessionPhoto(uri: string): Promise<string> {
   return path;
 }
 
+export async function copySessionPhoto(uri: string) {
+  const folder = directory();
+  if (!folder) return;
+  await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
+  const to = newPath(folder, '.jpg');
+  await FileSystem.copyAsync({ from: uri, to });
+  return to;
+}
+
 export async function discardSessionPhotos(uris: string[]): Promise<void> {
   const folder = directory();
   await Promise.all(
@@ -62,29 +71,32 @@ function newPath(folder: string, extension: string) {
  * own cache is removed at once; only the data URL is returned.
  */
 export async function preparePhotoForUpload(uri: string): Promise<string> {
-  const original = await ImageManipulator.manipulate(uri).renderAsync();
-  const { width, height } = original;
-  const image =
-    Math.max(width, height) > TRY_ON_PHOTO_SIDE
-      ? await ImageManipulator.manipulate(uri)
-          .resize(
-            width >= height
-              ? { width: TRY_ON_PHOTO_SIDE }
-              : { height: TRY_ON_PHOTO_SIDE },
-          )
-          .renderAsync()
-      : original;
-  const saved = await image.saveAsync({
-    format: SaveFormat.JPEG,
-    compress: 0.85,
-    base64: true,
+  // Decode inside the bounding box (including HEIC) instead of rendering the full
+  // camera image once to measure it and again to resize it.
+  const context = ImageManipulator.manipulate(uri, {
+    maxWidth: TRY_ON_PHOTO_SIDE,
+    maxHeight: TRY_ON_PHOTO_SIDE,
   });
-  if (Platform.OS !== 'web')
-    void FileSystem.deleteAsync(saved.uri, { idempotent: true }).catch(
-      () => {},
-    );
-  if (!saved.base64) throw new Error('No image data');
-  return `data:image/jpeg;base64,${saved.base64}`;
+  try {
+    const image = await context.renderAsync();
+    try {
+      const saved = await image.saveAsync({
+        format: SaveFormat.JPEG,
+        compress: 0.85,
+        base64: true,
+      });
+      if (Platform.OS !== 'web')
+        await FileSystem.deleteAsync(saved.uri, { idempotent: true }).catch(
+          () => {},
+        );
+      if (!saved.base64) throw new Error('No image data');
+      return `data:image/jpeg;base64,${saved.base64}`;
+    } finally {
+      image.release();
+    }
+  } finally {
+    context.release();
+  }
 }
 
 /** Writes a returned picture into the session folder, so closing the session removes it. */

@@ -3,6 +3,7 @@ import { Linking, Text, View } from 'react-native';
 import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
 import { AccountSettings } from '../components/AccountSettings';
+import { AnalyticsChoice } from '../components/AnalyticsChoice';
 import { AppearanceSettings } from '../components/AppearanceSettings';
 import { Sheet, SHEET_BLEED } from '../components/Sheet';
 import { Button, Chip, FieldLabel, useUI } from '../components/ui';
@@ -78,6 +79,7 @@ export function SettingsSheet({
         style={{ marginTop: 28, alignSelf: 'flex-start' }}
       />
       <AccountSettings />
+      <AnalyticsChoice settings />
       <View
         style={[
           s.panel,

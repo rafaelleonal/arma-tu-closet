@@ -25,9 +25,12 @@ function analysisMessage(t: Copy, failure: unknown) {
     : t.photo.aiErrors[failure.code];
 }
 
+export type SaveProgress = { prepared: number; saved: boolean } | null;
+
 export function useCaptureBatch(
   shots: Shot[],
   onSave: (items: WardrobeItem[]) => Promise<void>,
+  onProgress: (progress: SaveProgress) => void,
 ) {
   const { t, language } = useI18n();
   const analysis = useGarmentAnalysis();
@@ -44,7 +47,6 @@ export function useCaptureBatch(
   const [index, setIndex] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<string>();
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const active = useRef(true);
   const savingRef = useRef(false);
@@ -79,7 +81,11 @@ export function useCaptureBatch(
     controller.current = abort;
     setAnalyzing(true);
     // A fresh explicit action analyzes only the drafts still awaiting review.
-    for (const draft of drafts.filter((value) => !value.reviewed)) {
+    for (const draft of drafts.filter(
+      (value) =>
+        !value.reviewed &&
+        (drafts.length === 1 || (!value.suggestion && !draftComplete(value))),
+    )) {
       if (abort.signal.aborted) break;
       setAnalyzingId(draft.id);
       change(draft.id, (value) => ({ ...value, error: undefined }));
@@ -143,9 +149,9 @@ export function useCaptureBatch(
   }
   async function save() {
     if (savingRef.current || analyzing || !drafts.every(draftComplete)) return;
-    if (drafts.length > 1 && drafts.some((draft) => !draft.reviewed)) return;
+    // The album lists every proposal. Its single save action confirms the complete batch.
     savingRef.current = true;
-    setSaving(true);
+    onProgress({ prepared: 0, saved: false });
     setError('');
     try {
       const items: WardrobeItem[] = [];
@@ -154,18 +160,23 @@ export function useCaptureBatch(
         const cutoutUri = await cutOut(draft.id, photoUri);
         if (!active.current) return;
         items.push(itemFrom(draft, photoUri, cutoutUri));
+        if (drafts.length > 1)
+          onProgress({ prepared: items.length, saved: false });
       }
       await onSave(items);
+      if (active.current && items.length > 1)
+        onProgress({ prepared: items.length, saved: true });
     } catch (failure) {
-      if (active.current)
+      if (active.current) {
+        onProgress(null);
         setError(
           failure instanceof StorageError
             ? t.storage.saveFailedBecause(t.storage.errors[failure.code])
             : t.photo.saveFailed,
         );
+      }
     } finally {
       savingRef.current = false;
-      if (active.current) setSaving(false);
     }
   }
   return {
@@ -177,7 +188,6 @@ export function useCaptureBatch(
     setIndex,
     analyzing,
     analyzingId,
-    saving,
     error,
     analyze,
     cancelAnalysis,

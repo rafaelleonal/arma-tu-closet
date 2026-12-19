@@ -4,6 +4,7 @@ import type { Context, ResolvedPlan } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import { Tenue } from './Tenue';
+import { WardrobeIcon } from './WardrobeIcon';
 import { useUI } from './ui';
 import { useCopy } from '../i18n';
 
@@ -42,13 +43,11 @@ export function WeatherPill({
       accessibilityRole="button"
       accessibilityLabel={t.weather.pillLabel(degrees, automatic, occasion)}
       onPress={onEdit}
-      style={({ pressed }) => [
-        styles.pill,
-        { backgroundColor: palette.white, borderColor: palette.line },
-        pressed && { opacity: 0.72 },
-      ]}
+      style={({ pressed }) => [styles.pill, pressed && { opacity: 0.72 }]}
     >
-      {context.raining || clear ? (
+      {clear ? (
+        <WardrobeIcon name="sun" color={palette.ink} size={16} />
+      ) : context.raining ? (
         <Tenue
           kind={umbrella ? 'jacket' : undefined}
           scene={umbrella ? 'umbrella' : context.raining ? 'rain' : 'sun'}
@@ -64,14 +63,31 @@ export function WeatherPill({
 }
 
 /**
- * Shown only while automatic weather has no recent data: says the manual one is in use and lets
- * the person ask again. With recent data the pill already says everything.
+ * Shown only while automatic weather has no recent data: says the manual one is in use and what
+ * to do about it. With recent data the pill already says everything.
  */
-export function WeatherNotice({ weather }: { weather: Weather }) {
+export function WeatherNotice({
+  weather,
+  onChooseCity,
+}: {
+  weather: Weather;
+  onChooseCity: () => void;
+}) {
   const { palette } = useUI();
   const t = useCopy();
   if (weather.effective?.source === 'automatic') return null;
-  const failed = !weather.loading && !!weather.error;
+  const { missingCity } = weather;
+  const busy = weather.loading || weather.locating;
+  const failed = !busy && !!weather.error;
+  const message = weather.locating
+    ? t.city.locating
+    : missingCity
+      ? t.weather.missingCity
+      : weather.loading
+        ? t.weather.loading
+        : t.weather.usingManual(
+            weather.error ? t.weather.errors[weather.error] : '',
+          );
   return (
     <View style={styles.notice}>
       <Text
@@ -83,23 +99,21 @@ export function WeatherNotice({ weather }: { weather: Weather }) {
           color: failed ? palette.rust : palette.muted,
         }}
       >
-        {weather.loading
-          ? t.weather.loading
-          : t.weather.usingManual(
-              weather.error ? t.weather.errors[weather.error] : '',
-            )}
+        {message}
       </Text>
-      {weather.loading ? null : (
+      {busy ? null : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t.weather.refreshLabel}
-          onPress={weather.refresh}
+          accessibilityLabel={
+            missingCity ? t.weather.chooseCity : t.weather.refreshLabel
+          }
+          onPress={missingCity ? onChooseCity : weather.refresh}
           style={styles.link}
         >
           <Text
             style={{ fontSize: 13, fontWeight: '600', color: palette.rust }}
           >
-            {t.weather.refresh}
+            {missingCity ? t.weather.chooseCity : t.weather.refresh}
           </Text>
         </Pressable>
       )}
@@ -113,9 +127,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    borderWidth: 1,
+    paddingHorizontal: 3,
   },
   notice: {
     flexDirection: 'row',

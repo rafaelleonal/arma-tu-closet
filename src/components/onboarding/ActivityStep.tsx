@@ -1,36 +1,88 @@
 import React from 'react';
-import { Text } from 'react-native';
-import { ACTIVITY_IDS, toggleActivity } from '../../domain';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ACTIVITY_IDS, type ActivityId } from '../../domain';
 import { useCopy } from '../../i18n';
-import { ActivityGrid } from '../activities/ActivityGrid';
+import { useFeedback } from '../Feedback';
 import { useUI } from '../ui';
-import { Guide } from './Guide';
-import type { StepProps } from './types';
+import { Question } from './OnboardingChrome';
 
-/**
- * The routine: any number of activities, none chosen in advance. It shapes the plans Hoy offers
- * first; it does not pick today's plan.
- */
-export function ActivityStep({ data, onChange }: StepProps) {
-  const copy = useCopy().onboarding;
-  const { palette } = useUI();
-  const activities = data.lifestyle?.activities ?? [];
+export function ActivityStep({
+  selected,
+  onToggle,
+}: {
+  selected: ActivityId[];
+  onToggle: (activity: ActivityId) => void;
+}) {
+  const t = useCopy();
+  const { palette: p } = useUI();
+  const feedback = useFeedback();
   return (
     <>
-      <Guide mood="look" say={copy.routineSay} title={copy.routineTitle} />
-      <Text style={{ color: palette.muted, fontSize: 14, marginBottom: 14 }}>
-        {copy.routineHint}
-      </Text>
-      <ActivityGrid
-        options={ACTIVITY_IDS}
-        selected={activities}
-        mode="multiple"
-        onToggle={(activity) =>
-          onChange({
-            lifestyle: { activities: toggleActivity(activities, activity) },
-          })
-        }
+      <Question
+        title={t.onboarding.routineTitle}
+        hint={t.onboarding.routineHint}
       />
+      <View style={styles.grid}>
+        {ACTIVITY_IDS.map((id) => {
+          const checked = selected.includes(id);
+          const { label, hint } = t.activities[id];
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="checkbox"
+              accessibilityLabel={label}
+              accessibilityHint={hint}
+              accessibilityState={{ checked }}
+              aria-checked={checked}
+              onPress={() => {
+                feedback.selection();
+                onToggle(id);
+              }}
+              style={({ pressed }) => [
+                styles.choice,
+                {
+                  backgroundColor: checked ? p.ink : p.white,
+                  borderColor: checked ? p.ink : p.line,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: '500',
+                  color: checked ? p.onInk : p.ink,
+                  flexShrink: 1,
+                }}
+              >
+                {label}
+              </Text>
+              <Text
+                accessible={false}
+                style={{ fontSize: 16, color: checked ? p.onInk : p.muted }}
+              >
+                {checked ? '✓' : '+'}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </>
   );
 }
+const styles = StyleSheet.create({
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  choice: {
+    flexBasis: '46%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 52,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 4,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+});

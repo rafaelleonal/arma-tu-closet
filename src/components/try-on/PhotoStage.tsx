@@ -1,7 +1,8 @@
+import { HairLink } from '../hair/Entry';
 import React, { useState } from 'react';
 import { MagicButton } from './MagicButton';
-import { PhotoFraming } from './PhotoFraming';
-import { StyleSheet, Text, View } from 'react-native';
+import { usePhotoFraming } from './PhotoFraming';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { TryOnPhotoProblem } from '../../hooks/useTryOn';
 import { useCopy, type Copy } from '../../i18n';
@@ -56,25 +57,31 @@ function Viewfinder({ top }: { top: number }) {
  */
 export function PhotoStage({
   personUri,
+  isOriginal,
+  canFrame,
   insets,
   problem,
   picking,
   onPick,
   onKeep,
   onAuto,
+  fromToday,
   notice,
   onCrop,
   onClose,
 }: {
   personUri?: string;
+  isOriginal: boolean;
+  canFrame: boolean;
   insets: EdgeInsets;
   problem?: TryOnPhotoProblem;
   picking: boolean;
-  onPick: (camera: boolean) => void;
+  onPick: (camera: boolean) => Promise<string | undefined>;
   /** Goes on with the photo already chosen, to pick the clothes by hand. */
   onKeep: () => void;
   /** «Tenue te arma un outfit»: looks from today's ideas. */
-  onAuto: () => void;
+  fromToday?: boolean;
+  onAuto: (keepFrame: () => void) => void;
   /** Why Tenue could not put a look together, if it could not. */
   notice?: string;
   onCrop: (uri: string) => void;
@@ -84,42 +91,44 @@ export function PhotoStage({
   const t = useCopy();
   const copy = t.tryOn;
   const error = photoProblemText(t, problem);
-  const [cropping, setCropping] = useState(false);
+  const photoNote = photoPrivacy(isOriginal, copy);
+  const frame = usePhotoFraming(personUri, canFrame);
+  const busy = picking || frame.busy;
   const [changing, setChanging] = useState(false);
-  if (cropping && personUri)
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: palette.paper,
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-        }}
-      >
-        <PhotoFraming
-          uri={personUri}
-          onCancel={() => setCropping(false)}
-          onApply={(uri) => {
-            setCropping(false);
-            onCrop(uri);
-          }}
-        />
-      </View>
-    );
+  const showingPhoto = changing ? false : Boolean(personUri);
+  function choose(camera: boolean) {
+    setChanging(false);
+    void onPick(camera).then((uri) => {
+      if (uri) frame.start(uri);
+    });
+  }
+  function keepFrame() {
+    const uri = frame.accept();
+    if (uri) onCrop(uri);
+  }
   return (
     <Mirror
       insets={insets}
-      pictures={personUri ? [personUri] : []}
-      shown={personUri}
+      pictures={frame.pictures}
+      shown={frame.shown}
       label={copy.personLabel}
       onClose={onClose}
       // The guide starts under the close button.
       overlay={personUri ? null : <Viewfinder top={insets.top + 72} />}
     >
-      <TrayTitle>{personUri ? copy.startTitle : copy.photoTitle}</TrayTitle>
-      {personUri ? (
+      <TrayTitle>{showingPhoto ? copy.startTitle : copy.photoTitle}</TrayTitle>
+      {showingPhoto ? (
         <>
-          <MagicButton label={copy.autoLook} onPress={onAuto} />
+          <MagicButton
+            label={startLabel(fromToday, copy)}
+            disabled={busy}
+            onPress={() => {
+              if (fromToday) {
+                keepFrame();
+                onKeep();
+              } else onAuto(keepFrame);
+            }}
+          />
           {notice ? (
             <Text
               accessibilityRole="alert"
@@ -128,40 +137,59 @@ export function PhotoStage({
               {notice}
             </Text>
           ) : null}
-          <Button
-            secondary
-            label={copy.pickMine}
-            onPress={onKeep}
-            style={styles.main}
-          />
-          <QuietLink
-            label={copy.changeMyPhoto}
-            onPress={() => setChanging((value) => !value)}
-          />
+          {!fromToday && (
+            <Button
+              secondary
+              label={copy.pickMine}
+              disabled={busy}
+              onPress={() => {
+                keepFrame();
+                onKeep();
+              }}
+              style={styles.main}
+            />
+          )}
+          <View style={styles.photoActions}>
+            {frame.canToggle && (
+              <QuietLink
+                label={frame.canUndo ? copy.undoFrame : copy.autoFrame}
+                disabled={busy}
+                onPress={frame.toggle}
+              />
+            )}
+            <QuietLink
+              label={copy.changeMyPhoto}
+              disabled={busy}
+              onPress={() => setChanging(true)}
+            />
+            <HairLink insets={insets} uri={personUri} disabled={busy} />
+          </View>
         </>
-      ) : null}
-      {!personUri || changing ? (
+      ) : (
         <>
           <Button
             secondary={!!personUri}
             label={t.photo.take}
             disabled={picking}
-            onPress={() => onPick(true)}
+            onPress={() => choose(true)}
             style={styles.main}
           />
-          <QuietLink
-            label={copy.choosePhoto}
-            disabled={picking}
-            onPress={() => onPick(false)}
-          />
+          <View style={styles.photoActions}>
+            <QuietLink
+              label={copy.choosePhoto}
+              disabled={picking}
+              onPress={() => choose(false)}
+            />
+            {!personUri && <HairLink insets={insets} disabled={busy} />}
+          </View>
           {personUri ? (
             <QuietLink
-              label={copy.cropPhoto}
-              onPress={() => setCropping(true)}
+              label={copy.cropCancel}
+              onPress={() => setChanging(false)}
             />
           ) : null}
         </>
-      ) : null}
+      )}
       {error ? (
         <Text
           accessibilityRole="alert"
@@ -169,12 +197,23 @@ export function PhotoStage({
         >
           {error}
         </Text>
-      ) : (
-        <Text style={[s.subtitle, styles.privacy]}>
-          {personUri ? copy.photoSaved : copy.photoPrivacy}
-        </Text>
-      )}
+      ) : null}
+      {showingPhoto && <FrameStatus frame={frame} />}
+      <Text style={[s.subtitle, styles.privacy]}>
+        {showingPhoto ? photoNote : copy.photoPrivacy}
+      </Text>
     </Mirror>
+  );
+}
+
+function FrameStatus({ frame }: { frame: ReturnType<typeof usePhotoFraming> }) {
+  const { s } = useUI();
+  const copy = useCopy().tryOn;
+  if (!frame.busy && !frame.failed) return null;
+  return (
+    <Text accessibilityLiveRegion="polite" style={[s.subtitle, styles.privacy]}>
+      {frame.busy ? copy.framing : copy.noBody}
+    </Text>
   );
 }
 
@@ -212,5 +251,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   main: { minHeight: 56, borderRadius: 28 },
+  photoActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-evenly',
+    columnGap: 12,
+  },
   privacy: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });
+
+function photoPrivacy(original: boolean, c: Copy['tryOn']) {
+  return original && Platform.OS !== 'web' ? c.photoSaved : c.sessionPhoto;
+}
+function startLabel(fromToday: boolean | undefined, c: Copy['tryOn']) {
+  return fromToday ? c.testChosen : c.autoLook;
+}

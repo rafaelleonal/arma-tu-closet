@@ -4,19 +4,9 @@ import { CATEGORIES, COLOR_OPTIONS, type Category } from '../../domain';
 import { useCopy } from '../../i18n';
 import type { Palette } from '../../theme/ThemeProvider';
 import { DARK_SWATCHES } from '../ColorPicker';
-import type { IllustrationKind } from '../Garment';
+import { categoryDrawing } from '../garmentDrawings';
 import { DrawingSticker } from '../Sticker';
 import { colorHex, FieldLabel, useUI } from '../ui';
-
-/** The drawing that stands for each category when choosing what a garment is. */
-const DRAWING: Record<Category, IllustrationKind> = {
-  top: 'tee',
-  bottom: 'trousers',
-  'one-piece': 'dress',
-  shoes: 'sneakers',
-  layer: 'jacket',
-  accessory: 'scarf',
-};
 
 /** What the garment is, chosen by its drawing instead of by reading a list. */
 export function CategoryChoices({
@@ -50,7 +40,7 @@ export function CategoryChoices({
             >
               <View style={[styles.drawing, !selected && { opacity: 0.4 }]}>
                 <DrawingSticker
-                  kind={DRAWING[category]}
+                  kind={categoryDrawing[category]}
                   maxWidth={76}
                   maxHeight={70}
                   style={

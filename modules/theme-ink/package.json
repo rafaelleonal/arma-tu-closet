@@ -1,0 +1,10 @@
+{
+  "name": "theme-ink",
+  "version": "0.1.0",
+  "private": true,
+  "description": "In-memory transition between two Tenue palettes.",
+  "license": "UNLICENSED",
+  "author": "Tenue",
+  "homepage": "https://github.com/",
+  "main": "index.ts"
+}

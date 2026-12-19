@@ -31,19 +31,20 @@
       "en": "./locales/en.json"
     },
     "plugins": [
+      "./scripts/withChristmasIcon.js",
       "expo-localization",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Elige fotos para tu clóset o para probarte una chamarra. El probador solo las envía con tu confirmación.",
-          "cameraPermission": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
+          "photosPermission": "Elige fotos para tu clóset, el probador o la guía de cortes. La guía es local. Otros envíos requieren tu confirmación.",
+          "cameraPermission": "Toma fotos de tus prendas, una foto para el probador o una selfie para la guía de cortes. La guía es local. Otros envíos requieren tu confirmación.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Toma fotos de tus prendas o una foto tuya para el probador. Solo se envían si lo confirmas.",
+          "cameraPermission": "Toma fotos de tus prendas, una foto para el probador o una selfie para la guía de cortes. La guía es local. Otros envíos requieren tu confirmación.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
