@@ -1,5 +1,7 @@
 # Tenue: primera hipótesis de producto
 
+La [visión de Tenue](vision.md) sitúa esta primera hipótesis dentro de la dirección a largo plazo y propone criterios para evaluar nuevas ideas.
+
 Fecha: 23 de octubre de 2026. El usuario confirmó un prototipo funcional local con Expo. Este documento define el alcance recomendado y cómo evaluarlo; no acredita que cada función esté implementada ni representa demanda validada.
 
 La entrega final y la verificación están en el [README](../README.md) y la [evaluación](evaluacion.md). La secuencia de trabajo propuesta se mantiene en [ROADMAP](../ROADMAP.md); las etapas de este documento son hipótesis de producto. Se incluyó un compositor manual por categorías; el lienzo libre, feedback detallado y deshacer siguen como posibilidades posteriores.

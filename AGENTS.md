@@ -4,6 +4,8 @@
 
 Estas instrucciones aplican a todo el repositorio. La petición actual del usuario determina el alcance del trabajo. El proyecto es un prototipo Expo para aprender móvil y explorar la utilidad de un clóset personal; no hay un SaaS publicado.
 
+Para decisiones de producto, diseño o marca, consulta la [visión de Tenue](docs/vision.md). Distingue la promesa actual de las posibilidades futuras. La visión orienta las decisiones y no amplía el alcance de la petición.
+
 Antes de cambiar código, lee [README.md](README.md), el documento del área afectada y los [ADRs vigentes](docs/adr/README.md). Consulta [ROADMAP.md](ROADMAP.md) para situar el cambio: sus fases son propuestas, no autorización para implementarlas todas. Usa [docs/evaluacion.md](docs/evaluacion.md) como evidencia fechada y verifica el estado mutable en código.
 
 ## Forma de trabajar
@@ -52,7 +54,7 @@ Antes de cambiar código, lee [README.md](README.md), el documento del área afe
 - Los datos inválidos o de versión desconocida deben producir un error recuperable, sin sustituirlos por valores iniciales.
 - Respeta la carga inicial, la cola de escrituras y los avisos de éxito posteriores al guardado. Un error de escritura no debe presentarse como éxito.
 - El límite web se comprueba sobre el documento completo. No elimines esa protección para acomodar una imagen de prueba.
-- Las fotos de usuario no reciben el tintado de las ilustraciones. Solo la acción explícita Analizar foto puede enviarlas al servidor local y a OpenAI; seleccionar una foto no autoriza un envío automático. La selfie de la colorimetría no se guarda ni sale del dispositivo. En el probador, la foto de la persona y la de cada prenda elegida solo salen al confirmar ese envío; las fotos de la sesión viven en la caché privada, fuera del documento, y se borran al cerrar. La persona puede conservar su propia foto para el probador: vive en los documentos privados de la app, fuera del documento, y se borra en Ajustes ([ADR-014](docs/adr/0014-probador-con-foto-de-la-persona.md)). Utiliza imágenes sintéticas o de ejemplo para QA y evita incluir fotos personales en evidencia, registros o commits.
+- Las fotos de usuario no reciben el tintado de las ilustraciones. Solo la acción explícita Analizar foto puede enviarlas al servidor local y a OpenAI; seleccionar una foto no autoriza un envío automático. La selfie de la colorimetría no se guarda ni sale del dispositivo. En el probador, la foto de la persona y la de cada prenda elegida solo salen al confirmar ese envío; las fotos de la sesión viven en la caché privada, fuera del documento, y se borran al cerrar. En los documentos privados de la app, también fuera del documento, se conservan dos cosas que se borran en Ajustes: la foto propia para el probador, si la persona decide guardarla ([ADR-014](docs/adr/0014-probador-con-foto-de-la-persona.md)), y en iPhone hasta 20 resultados reales, con **Recordar mis pruebas** activado de inicio ([ADR-019](docs/adr/0019-memoria-local-del-espejo.md)). Utiliza imágenes sintéticas o de ejemplo para QA y evita incluir fotos personales en evidencia, registros o commits.
 
 ## Interfaz y contenido
 

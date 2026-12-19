@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tenue · Cortes y peinados</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f6f5f1;
+        color: #161e38;
+        font:
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 22px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 1px solid #d6d6df;
+        padding: 0 0 13px;
+      }
+      strong {
+        font-size: 24px;
+        letter-spacing: -1px;
+      }
+      header span,
+      figcaption {
+        font-size: 13px;
+        font-weight: 600;
+        color: #565a72;
+      }
+      h1 {
+        margin: 20px 0 14px;
+        font-size: clamp(26px, 4vw, 38px);
+        letter-spacing: -1px;
+        line-height: 1.1;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        min-height: 44px;
+        border-radius: 25px;
+        padding: 7px 16px;
+        border: 1px solid #d6d6df;
+        color: inherit;
+        background: #fff;
+      }
+      button[aria-pressed='true'] {
+        background: #1a2033;
+        color: #fff;
+        border-color: #1a2033;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #714284;
+      }
+      p {
+        max-width: 78ch;
+        margin: 16px auto 20px;
+        color: #41445c;
+        text-align: center;
+      }
+      section {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      figure {
+        text-align: center;
+        flex: 1;
+        margin: 0;
+        min-width: 0;
+      }
+      img {
+        display: block;
+        width: auto;
+        max-height: 70vh;
+        max-width: 100%;
+        margin: 10px auto;
+        border-radius: 18px;
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 16px;
+        }
+        button {
+          padding: 6px 11px;
+        }
+        section {
+          display: block;
+        }
+        figure {
+          margin-bottom: 22px;
+        }
+        p {
+          text-align: left;
+        }
+        header span {
+          max-width: 155px;
+          text-align: right;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>Tenue</strong
+        ><span>Revisión visual · Chromium · 18 dic 2026</span>
+      </header>
+      <h1>Cortes y peinados</h1>
+      <nav aria-label="Elegir un paso"></nav>
+      <p aria-live="polite"></p>
+      <section aria-label="Capturas de referencia"></section>
+    </main>
+    <script>
+      const steps = [
+        [
+          'Inicio',
+          'Tenue se prueba el corte. Puedes elegir una foto, tomar una selfie o empezar sin foto. Los tres dibujos anteriores siguen disponibles.',
+          ['../cortes/choose.png', 'Antes'],
+          ['@home', 'Propuesta'],
+          ['welcome', 'App · Mi estilo'],
+        ],
+        [
+          'Foto',
+          'Desde Espejo se recupera la foto activa. Puedes sustituirla, usar un ejemplo o continuar sin foto.',
+          ['mirror', 'Desde Espejo · Sesión simulada'],
+          ['source', 'Cambiar foto'],
+          ['profile', 'Ejemplo de perfil'],
+        ],
+        [
+          'Luz',
+          'La corrección se aplica a la vista y se puede deshacer. Los botones de ajuste complementan al deslizador.',
+          ['@dark', 'Propuesta'],
+          ['dark', 'App · Ejemplo con poca luz'],
+          ['light', 'App · Aclarar foto'],
+        ],
+        [
+          'Encuadre',
+          'El selector abrió una foto vertical de ejemplo. Dos toques acercaron el rostro. Los botones permiten mover la foto y ajustar el zoom.',
+          ['own', 'Foto completa'],
+          ['zoom', 'Encuadre a 4×'],
+          ['marks', 'Marcado manual'],
+        ],
+        [
+          'Guía',
+          'Las fotos del catálogo incluyen puntos precalculados. En la imagen del selector se marcaron y confirmaron dos puntos a mano.',
+          ['@guide', 'Propuesta'],
+          ['guide', 'App · Ejemplo sintético'],
+          ['guide2', 'App · Foto del selector'],
+        ],
+        [
+          'Ideas',
+          'La posición de la guía y el objetivo ayudan a ordenar las referencias compatibles con las preferencias. El fantasma explica la primera.',
+          ['preferences', 'Preferencias'],
+          ['ideas', 'Destacar la mirada'],
+          ['jaw-ideas', 'Destacar la mandíbula'],
+        ],
+        [
+          'Sin corte',
+          'Para peinarse sin cortar se usa el largo actual. Puedes recorrer el catálogo aunque ninguna referencia coincida con tus preferencias.',
+          ['no-photo', 'Sin foto'],
+          ['style-ideas', 'Largo y rizado'],
+          ['catalog', 'Seis peinados'],
+        ],
+        [
+          'Guardar',
+          'La primera escritura falló en una prueba controlada. Al reintentar se guardó la referencia junto con el bob anterior. La foto y los puntos quedan fuera de Mis versiones.',
+          ['detail', 'Cómo pedirlo'],
+          ['write-failure', 'Error simulado'],
+          ['saved', 'Guardado confirmado'],
+        ],
+      ];
+      const nav = document.querySelector('nav');
+      const group = document.querySelector('section');
+      function show(index) {
+        const [, note, ...list] = steps[index];
+        const figures = list.map(([ref, label]) => {
+          const figure = document.createElement('figure');
+          const caption = document.createElement('figcaption');
+          const link = document.createElement('a');
+          const image = new Image();
+          caption.textContent = label;
+          image.src = ref.startsWith('@')
+            ? '../../exploraciones/cortes/foto/' + ref.slice(1) + '.jpg'
+            : ref.endsWith('.png')
+              ? ref
+              : ref + '.png';
+          image.alt = label;
+          link.href = image.src;
+          link.append(image);
+          figure.append(caption, link);
+          return figure;
+        });
+        group.replaceChildren(...figures);
+        document.querySelector('p').textContent = note;
+        Array.from(nav.children).forEach((b, i) =>
+          b.setAttribute('aria-pressed', String(i === index)),
+        );
+      }
+      steps.forEach(([name], i) => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.onclick = () => show(i);
+        nav.append(button);
+      });
+      show(0);
+    </script>
+  </body>
+</html>

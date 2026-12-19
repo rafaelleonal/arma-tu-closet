@@ -1,5 +1,7 @@
 # Roadmap
 
+La [visión de Tenue](docs/vision.md) orienta la elección de los próximos experimentos. Las posibilidades a largo plazo siguen abiertas y no añaden fases comprometidas a este plan.
+
 Actualizado: 23 de octubre de 2026. Las fases siguientes son posibilidades, sin fechas comprometidas ni obligación de construirlas todas. La prioridad es aprender móvil y comprobar el valor de decidir qué ponerse con ropa propia. Crear un SaaS es una opción posterior.
 
 **Experimento propuesto · 4 de diciembre de 2026.** [Probador con ropa propia: diseño, implementación y beta en TestFlight](docs/plan-probador.md).

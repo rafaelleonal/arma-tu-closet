@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tenue · Antes y después</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f0eb;
+      color: #192442;
+      font:
+        16px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+    }
+    main {
+      margin: auto;
+      width: min(880px, 100%);
+      padding: 30px 14px 50px;
+    }
+    header,
+    nav,
+    .pairs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    nav {
+      justify-content: flex-start;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    b {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    p {
+      color: #495367;
+      margin: 10px 0 18px;
+      max-width: 740px;
+    }
+    h1,
+    h2 {
+      margin: 22px 0 8px;
+      letter-spacing: -0.05em;
+      font-size: clamp(26px, 5vw, 38px);
+      line-height: 1.1;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    button {
+      cursor: pointer;
+      min-height: 44px;
+      padding: 8px 15px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 550;
+      background: #fff;
+      color: inherit;
+      border: 0;
+      border-radius: 40px;
+    }
+    button[aria-pressed='true'] {
+      background: #192442;
+      color: white;
+    }
+    #pair {
+      padding: 16px;
+      background: #e5e3df;
+      border-radius: 28px;
+    }
+    h2 {
+      font-size: 24px;
+      margin: 4px 0 12px 2px;
+    }
+    .pairs {
+      align-items: start;
+      gap: 20px;
+      justify-content: space-evenly;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      max-width: 390px;
+    }
+    figcaption {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      padding-left: 3px;
+    }
+    img,
+    video {
+      display: block;
+      width: 100%;
+      border-radius: 20px;
+    }
+    .more {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px 12px;
+    }
+    video {
+      max-width: 340px;
+      margin: 16px auto;
+    }
+    small {
+      display: block;
+      color: #495367;
+      margin-top: 22px;
+    }
+    @media (max-width: 560px) {
+      .pairs {
+        gap: 8px;
+      }
+      #pair {
+        padding: 10px;
+        border-radius: 15px;
+      }
+      img {
+        border-radius: 10px;
+      }
+      button {
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      figcaption {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>Tenue</b><a href="#film">Ver recorrido ↓</a></header>
+    <h1>Antes y después</h1>
+    <p>
+      Capturas de la app en navegador con las mismas seis prendas de ejemplo.
+      Toca una imagen para verla en grande.
+    </p>
+    <nav aria-label="Pantalla">
+      <button data-key="hoy" aria-pressed="true">Hoy</button
+      ><button data-key="mirror" aria-pressed="false">Espejo</button
+      ><button data-key="closet" aria-pressed="false">Mi clóset</button
+      ><button data-key="compare" aria-pressed="false">Comparar</button
+      ><button data-key="edit" aria-pressed="false">Cambiar prendas</button>
+    </nav>
+    <p id="change" aria-live="polite">
+      La foto ocupa el espacio principal. Toca el título para consultar el uso
+      reciente o descartar la idea. El saludo completo queda en Ajustes.
+    </p>
+    <section id="pair">
+      <h2>Hoy</h2>
+      <div class="pairs">
+        <figure>
+          <figcaption>Antes · Local</figcaption>
+          <a href="basehoy.png"><img src="basehoy.png" alt="Hoy antes" /></a>
+        </figure>
+        <figure>
+          <figcaption>Después · Local</figcaption>
+          <a href="afterhoy.png"
+            ><img src="afterhoy.png" alt="Hoy después"
+          /></a>
+        </figure>
+      </div>
+    </section>
+    <small
+      >Ambas vistas se tomaron a 390 × 797 con la preferencia compacta, la
+      temporada activa y prendas usadas recientemente. Las fotos del Espejo son
+      ejemplos simulados y pueden diferir de las prendas del catálogo. La
+      comparación muestra cambios de interfaz en el código local. Falta la
+      prueba nativa en iPhone.</small
+    >
+    <h2 id="film" style="margin-top: 34px">El recorrido</h2>
+    <p>
+      Desde Hoy, abre Espejo, compara y guarda. Al deshacer el uso, el outfit se
+      conserva en Mi clóset.
+    </p>
+    <video
+      playsinline
+      muted
+      controls
+      preload="none"
+      poster="afterhoy.png"
+      src="recorrido.mp4"
+      aria-label="Recorrido de la app sin audio"
+    ></video>
+    <h2>Otros estados</h2>
+    <p>
+      La mesa de prendas, un clóset más amplio y la vista en Medianoche a 320 ×
+      568.
+    </p>
+    <div class="more">
+      <figure>
+        <figcaption>Ver prendas</figcaption>
+        <a href="reducedpieces.png"
+          ><img src="reducedpieces.png" alt="Ver prendas"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Sin foto previa</figcaption>
+        <a href="blankhoy.png"
+          ><img src="blankhoy.png" alt="Sin foto previa"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Cinco estantes</figcaption>
+        <a href="extracloset.png"
+          ><img src="extracloset.png" alt="Cinco estantes"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Medianoche</figcaption>
+        <a href="nighthoy.png"><img src="nighthoy.png" alt="Medianoche" /></a>
+      </figure>
+      <figure>
+        <figcaption>Detalle del outfit</figcaption>
+        <a href="nightdetail.png"
+          ><img src="nightdetail.png" alt="Detalle del outfit"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Espejo</figcaption>
+        <a href="nightmirror.png"><img src="nightmirror.png" alt="Espejo" /></a>
+      </figure>
+      <figure>
+        <figcaption>Fotos del Espejo</figcaption>
+        <a href="nightalbum.png"
+          ><img src="nightalbum.png" alt="Fotos del Espejo"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Uso registrado</figcaption>
+        <a href="nightchosen.png"
+          ><img src="nightchosen.png" alt="Uso registrado"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Con un guardado</figcaption>
+        <a href="nightcloset.png"
+          ><img src="nightcloset.png" alt="Con un guardado"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Dentro del estante</figcaption>
+        <a href="nighttop.png"
+          ><img src="nighttop.png" alt="Dentro del estante"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption>Uso deshecho</figcaption>
+        <a href="nightsaved.png"
+          ><img src="nightsaved.png" alt="Uso deshecho"
+        /></a>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const views = [
+      [
+        'hoy',
+        'Hoy',
+        'La foto ocupa el espacio principal. Toca el título para consultar el uso reciente o descartar la idea. El saludo completo queda en Ajustes.',
+      ],
+      [
+        'mirror',
+        'Espejo',
+        'La misma foto se amplía. La cámara reúne las opciones de foto. El corazón guarda el outfit y «Me pongo este» registra su uso.',
+      ],
+      [
+        'closet',
+        'Mi clóset',
+        'Cada estante muestra su contenido y el total de prendas. Outfits reúne los guardados. Armar outfit permanece al alcance mientras recorres el clóset.',
+      ],
+      [
+        'compare',
+        'Comparar',
+        'Dos fotos completas. Toca una para ampliarla en el Espejo sin registrar su uso.',
+      ],
+      [
+        'edit',
+        'Cambiar prendas',
+        'Elige una categoría y cambia la selección. Una coincidencia exacta abre la foto guardada. Una combinación nueva requiere revisar el envío.',
+      ],
+    ];
+    const buttons = document.querySelectorAll('nav button');
+    buttons.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          const [key, title, description] = views[i];
+          buttons.forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === button)),
+          );
+          document.querySelector('#pair h2').textContent = title;
+          document.querySelector('#change').textContent = description;
+          document.querySelectorAll('#pair img').forEach((img, n) => {
+            img.parentNode.href = img.src =
+              (n ? 'after' : 'base') + key + '.png';
+            img.alt = title + (n ? ' después' : ' antes');
+          });
+        }),
+    );
+  </script>
+</html>

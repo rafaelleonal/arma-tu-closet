@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tenue · Antes de probarte un outfit</title>
+  <style>
+    :root {
+      color: #19233d;
+      background: #f5f3ed;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(#23325712 1px, transparent 1px) 0 0 /16px 16px;
+    }
+    main {
+      max-width: 1060px;
+      padding: 38px 32px 40px;
+      margin: auto;
+    }
+    header,
+    nav,
+    section,
+    figure,
+    figcaption,
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #dcdad0;
+      padding-bottom: 19px;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: -1.5px;
+      gap: 9px;
+    }
+    .ghost {
+      position: relative;
+      width: 22px;
+      height: 31px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(#1d2d55 50%, transparent);
+    }
+    .ghost::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 9px;
+      width: 3px;
+      height: 5px;
+      background: #fff;
+      border-radius: 100%;
+      box-shadow: 6px 0 white;
+    }
+    header small {
+      font-size: 13px;
+      color: #565f73;
+    }
+    nav {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 22px auto 26px;
+    }
+    button {
+      font: inherit;
+      font-weight: 500;
+      font-size: 14px;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      padding: 0 16px;
+      border-radius: 24px;
+      border: 1px solid transparent;
+      min-height: 44px;
+    }
+    button:hover {
+      border-color: #bcc1ca;
+    }
+    button[aria-pressed='true'] {
+      color: #fff;
+      background: #1a2646;
+    }
+    section {
+      justify-content: center;
+      gap: clamp(24px, 6vw, 64px);
+      align-items: flex-start;
+    }
+    figure {
+      margin: 0;
+      gap: 16px;
+      flex-direction: column;
+      max-width: 100%;
+    }
+    figcaption {
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+    figure a {
+      display: block;
+      max-width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px #19233d14,
+        0 14px 36px #1b243515;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      width: min(320px, 36vh);
+    }
+    p {
+      line-height: 1.5;
+      text-align: center;
+      margin: 28px auto 0;
+      max-width: 620px;
+      color: #4c566c;
+      font-size: 15px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #5b6476;
+      margin: 14px 0;
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      main {
+        padding: 18px 14px;
+      }
+      section {
+        gap: 24px;
+        flex-direction: column;
+        align-items: center;
+      }
+      section figure:last-child {
+        order: -1;
+      }
+      button {
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      nav {
+        margin: 10px auto 18px;
+        gap: 2px;
+      }
+      img {
+        width: min(350px, 90vw);
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="brand"><span class="ghost"></span>Tenue</span
+      ><small>Probador · Confirmación</small>
+    </header>
+    <nav aria-label="Vistas de la confirmación"></nav>
+    <section aria-live="polite">
+      <figure>
+        <figcaption>Antes</figcaption>
+        <a href="antes.png"
+          ><img
+            src="antes.png"
+            alt="Diálogo anterior con la foto atenuada y los nombres de los proveedores"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption id="title">Ahora</figcaption>
+        <a id="zoom" href="ahora.png"
+          ><img
+            id="screen"
+            src="ahora.png"
+            alt="Foto de cuerpo completo y confirmación breve"
+        /></a>
+      </figure>
+    </section>
+    <p id="caption"></p>
+    <footer>
+      Fotos de ejemplo · Toca una captura para verla a tamaño completo.
+    </footer>
+  </main>
+  <script>
+    const views = [
+      [
+        'Comparar',
+        'ahora',
+        'Ahora',
+        'La foto gana espacio. La confirmación muestra cuántas fotos saldrán y cuánto tiempo pueden conservarlas los servicios de IA.',
+      ],
+      [
+        'iPhone',
+        'iphone',
+        'Simulador · iPhone 17 Pro',
+        'En una primera prueba con prendas del clóset, Recordar en este iPhone aparece activado. Cada envío se confirma por separado.',
+      ],
+      [
+        'Privacidad',
+        'privacidad',
+        '¿Quién recibe mis fotos?',
+        'El detalle se abre en la misma pantalla. Indica quién procesa las fotos y cómo borrar las pruebas guardadas en el teléfono.',
+      ],
+      [
+        'Sin guardar',
+        'pausa',
+        'Memoria desactivada',
+        'Tenue recuerda si apagas el interruptor. Las pruebas anteriores siguen disponibles hasta que las borres en Ajustes.',
+      ],
+      [
+        '7 fotos',
+        'compacto',
+        'Dos outfits · 320 × 568',
+        'Una foto base y seis prendas para dos outfits. El botón indica cuántos se van a generar.',
+      ],
+      [
+        'Medianoche',
+        'noche',
+        'Medianoche',
+        'Los controles toman el color del tema. La fotografía conserva sus colores.',
+      ],
+      [
+        'English',
+        'english',
+        'One fitting · English',
+        'The notice reflects the retention period of the selected service. A one-day period is shown here as an example.',
+      ],
+    ];
+    function select(n) {
+      const [, file, title, note] = views[n];
+      document.querySelector('figure').hidden = !!n;
+      document.getElementById('screen').src = file + '.png';
+      document.getElementById('screen').alt = title + '. ' + note;
+      document.getElementById('zoom').href = file + '.png';
+      document.getElementById('title').textContent = title;
+      document.getElementById('caption').textContent = note;
+      document
+        .querySelectorAll('button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+      document.documentElement.lang = n === 6 ? 'en' : 'es-MX';
+    }
+    views.forEach(([label], i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => select(i));
+      document.querySelector('nav').append(b);
+    });
+    select(0);
+  </script>
+</html>

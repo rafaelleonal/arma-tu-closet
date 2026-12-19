@@ -4,6 +4,10 @@ Propuesta del 4 de diciembre de 2026 para la primera beta externa en iPhone. Aud
 
 **Decisión que queremos facilitar.** «Hoy llevo estos jeans. ¿Me pongo la chamarra verde o la de mezclilla?» La persona conserva una foto base, ve dos opciones sobre sí misma y decide qué ponerse. La comparación ilustra combinaciones de color y estilo. El ajuste físico, el largo real y la talla requieren probarse la prenda.
 
+La [revisión de la confirmación](evidence/espejo-simple/index.html) posterior a la build 20 distingue la memoria local, que empieza activada si no hay una pausa guardada, del envío a servicios de IA, que siempre requiere una acción explícita.
+
+Para la build 20, consultar el [flujo actual](diseno-personalizacion.md#el-probador-como-espejo), la [memoria opcional del iPhone](adr/0019-memoria-local-del-espejo.md) y las [capturas](evidence/tenue-20/index.html). Las secciones siguientes conservan la propuesta original.
+
 ## Visor de resultados y ejemplo local
 
 En **Mi clóset → Ver ejemplo del probador** se puede probar el visor aun con el clóset vacío. Las tres fotos de ejemplo vienen en la app y nunca entran al clóset ni al servicio de generación. «Ver animación» recorre las vistas cada 1,6 segundos. Elegir una vista manualmente pausa el recorrido.

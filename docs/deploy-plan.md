@@ -105,3 +105,26 @@ Las condiciones de tiendas y proveedores cambian. Revalidar los enlaces oficiale
 ### TestFlight con fotos propias
 
 El perfil `testflight-photos` fija la URL y la clave publicable de Supabase de `tenue staging` en `eas.json`. Requiere `EXPO_PUBLIC_API_URL` en EAS production. Con esa misma variable en la terminal, ejecutar `pnpm exec node --import tsx scripts/check-testflight.mjs` para validar Apple, las claves de firma y el estado remoto sin enviar imágenes. No sustituye una prueba autenticada en iPhone. El control de configuración detecta valores ausentes. Antes de compilar, comprobar también el acceso a Apple, la conexión a Supabase y que `GET /api/status` anuncia el probador habilitado, sin simulación, con procesadores y retención verificados. La clave de OpenRouter queda exclusivamente en el backend. Usar el perfil de envío `testflight` con el ID explícito de la build verificada.
+
+### Compilar Tenue en la Mac para TestFlight
+
+La [compilación local de Expo](https://docs.expo.dev/build-reference/local-builds/) usa Xcode, CocoaPods, Fastlane y el espacio en disco de la Mac. Expo sigue proporcionando el perfil de firma, la versión remota y el entorno. Este método evita depender del cupo de compilaciones en la nube. Para TestFlight se mantiene el acceso del titular al programa de desarrolladores de Apple.
+
+1. Comprobar la sesión de Expo, la cuenta del proyecto y la configuración de producción. Ejecutar las pruebas de la app. No incluir claves de firma, archivos de sesión ni fotos personales en el proyecto.
+2. Desde la raíz, preparar un destino fuera de la copia de trabajo. El perfil incrementa automáticamente la versión de compilación remota. Si falla después de reservar un número, comprobar el estado antes de volver a intentarlo.
+3. Comprobar la versión del archivo firmado y el identificador `mx.rafaleon.outfit` antes de subir. El último paso se ejecuta solo para el envío autorizado.
+
+```sh
+pnpm dlx eas-cli@28.2.0 whoami
+pnpm dlx eas-cli@28.2.0 env:exec production 'node --import tsx scripts/check-testflight.mjs'
+export TENUE_ARTIFACT_DIR="$(mktemp -d)"
+pnpm dlx eas-cli@28.2.0 env:exec production 'pnpm dlx eas-cli@28.2.0 build --platform ios --profile testflight-photos --local --non-interactive --output "$TENUE_ARTIFACT_DIR/Tenue.ipa"'
+```
+
+Para el [envío a TestFlight](https://docs.expo.dev/submit/ios/) se puede usar el archivo local con el perfil de la app. Con este comando no se solicitan grupos ni invitaciones. Revisar las reglas de distribución automática existentes en App Store Connect antes de ampliar la beta.
+
+```sh
+pnpm dlx eas-cli@28.2.0 submit --platform ios --profile testflight --path "$TENUE_ARTIFACT_DIR/Tenue.ipa" --non-interactive --no-auto-testflight-setup
+```
+
+Si la importación del certificado de distribución falla, comprobar la cadena de certificados y sus fechas. En esta Mac faltaba el intermedio [Apple WWDR G3](https://www.apple.com/certificateauthority/). Se validó con macOS la copia incluida en Xcode y se agregó al llavero de inicio de sesión sin cambiar la confianza. El acceso de firma de Tenue ya estaba configurado en Expo. Una solicitud de acceso de Apple se atiende en la interfaz oficial. No guardar contraseñas, códigos ni la clave privada en el repositorio.

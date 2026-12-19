@@ -253,6 +253,27 @@ em {
   margin-top: 16px;
   font-size: 14px;
 }
+.film {
+  max-width: 1000px;
+  scroll-margin-top: 4vh;
+  margin-bottom: clamp(40px, 6vw, 88px);
+}
+.film video {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #1d2d55;
+  border-radius: clamp(14px, 2vw, 26px);
+}
+.film summary {
+  font-size: 16px;
+  color: var(--muted);
+  padding-block: 14px;
+}
+.film p {
+  max-width: 72ch;
+}
 #steps {
   padding: clamp(58px, 7vw, 108px) 0;
   background: white;

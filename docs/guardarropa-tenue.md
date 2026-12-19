@@ -10,8 +10,8 @@ En el paso de tema del onboarding aparece la camisa de popelina. En **Agregar o 
 
 | Categoría | Opciones ilustradas |
 | --- | --- |
-| Arriba | Playera blanca o negra, sin mangas, camisa, blusa de lazos, sudadera y suéter |
-| Abajo | Falda plisada |
+| Arriba | Playera blanca o negra, sin mangas, camisa, polo, blusa de lazos, sudadera y suéter |
+| Abajo | Falda plisada, jeans, shorts de mezclilla y joggers |
 | Completa | Vestido de lino o camisero de mezclilla |
 | Capa | Chamarra, blazer y chaleco |
 | Accesorio | Bufanda |
@@ -40,7 +40,7 @@ El cuerpo toma `rust` y los ojos toman `paper` de las [paletas](../src/theme/pal
 
 En el selector de temas, mantener la misma camisa para comparar colores. Al añadir ropa, mostrar a Tenue sin vestir hasta que la persona elija un tipo. Si cambia de blusa a vestido, cambiar solo la prenda. Conservar el tema y la expresión. Usar la foto original como vista previa separada. La ilustración representa el tipo de prenda y no predice cómo queda puesta.
 
-El plan para las siguientes etapas abarca las 34 opciones de [prenda](../src/domain/types.ts). El color del personaje no determina género, preferencias ni recomendaciones. Una ilustración por tipo sobre el mismo cuerpo permite cubrir 204 combinaciones.
+El plan para las siguientes etapas abarca las 34 opciones de [prenda](../src/domain/types.ts). El color del personaje no determina género, preferencias ni recomendaciones. Una ilustración por tipo sobre el mismo cuerpo permite cubrir 238 combinaciones en siete temas.
 
 | Tipo | Rasgo que identifica la prenda |
 | --- | --- |
@@ -76,7 +76,7 @@ La propiedad `scene` de `Tenue` combina objetos transparentes con el fantasma de
 - `boxes` aparece al iniciar el clóset con ropa propia.
 - `coffee` identifica «En casa» en el selector de actividades.
 - `rain` y `sun` acompañan la lluvia y el cielo despejado en la tarjeta de clima.
-- `mirror` acompaña la elección de foto y la espera en el probador cuando está habilitado.
+- `mirror` acompaña la elección de foto. La generación tiene su propio [espejo de pie](../src/components/atelier/FittingMirror.tsx), con Tenue y un saco de lino.
 
 [Ver las escenas](tenue-escenas.png) · [Comparar los siete temas](tenue-escenas-temas.png)
 
@@ -94,6 +94,6 @@ Estas ilustraciones son iguales para todas las personas y no afectan las recomen
 
 En **Mi estilo → Tu Tenue** puedes elegir clásico, audífonos, bufanda, matcha, moño, lentes o café. La app guarda la elección en el teléfono. El fantasma aparece junto a los motivos de cada outfit cuando están activados en Hoy.
 
-En la captura de prendas, Tenue usa muestras de color durante el análisis y un gancho al confirmar que la prenda está en el clóset. Las esperas respetan la preferencia de movimiento reducido. [Ver las figuras](tenue-mi-estilo.png).
+En la captura de prendas, Tenue usa muestras de color durante el análisis y un gancho al confirmar una prenda. Para varias prendas se muestra el [perchero](../src/components/atelier/ClothesRack.tsx). Las esperas respetan la preferencia de movimiento reducido. [Ver las figuras](tenue-mi-estilo.png).
 
 Los 34 tipos de prenda disponen de una ilustración genérica para cuando falta la foto. Para registros antiguos, la app consulta el nombre dentro de su categoría. Cuando el tipo es desconocido, muestra un gancho o una etiqueta. [Ver las ilustraciones](tenue-prendas.png).

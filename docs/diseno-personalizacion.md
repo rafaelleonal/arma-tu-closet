@@ -18,21 +18,29 @@ Un estilo es una preferencia declarada, no una propiedad descubierta en una foto
 
 ## Bienvenida y cinco pasos con Tenue
 
-Desde el 9/12/2026 el onboarding lo guía Tenue, el fantasma del icono ([Tenue.tsx](../src/components/Tenue.tsx)). En cada paso comenta en una burbuja y debajo va la pregunta, que es el encabezado para lectores de pantalla. Cambia de expresión según el momento: ojos felices, mirada hacia arriba o un guiño. Tenue toma el acento de cada tema (marino en Niebla, terracota en Lino, lavanda en Medianoche, rosa en Chicle…) y sus ojos el papel; se desvanece hacia abajo. La burbuja se asienta al aparecer y no se mueve con Reducir movimiento.
+Tenue ocupa el centro de [una misma escena](../src/components/onboarding/StoryStage.tsx) durante la bienvenida y los [cinco pasos](../src/components/Onboarding.tsx). La referencia para la continuidad es [el onboarding de Eliza](https://x.com/elizaognyanova1/status/2133285253166874936). El personaje permanece a la vista mientras cambian la pregunta y los controles de abajo. La pregunta es el encabezado para lectores de pantalla. Los cinco indicadores de avance comparten una etiqueta de progreso y el paso actual se distingue por su forma.
 
-Primero va la persona y la app, y al final la ropa ([Onboarding.tsx](../src/components/Onboarding.tsx)):
+En el primer inicio, «Hola, soy Tenue.» presenta al fantasma flotando sobre su sombra. **Empezar** lo acerca al indicador de avance. Si el probador está disponible, sigue el acceso a **Probar con mi ropa** y el aviso de privacidad correspondiente. Reabrir después de avanzar al segundo paso o a uno posterior recupera el paso guardado. Volver a personalizar empieza por el nombre.
 
-1. **Tu nombre.** Opcional; aparece en Hoy junto a la fecha.
-2. **Elige un tema.** Las mismas tarjetas de Ajustes. Al elegir uno, el resto del onboarding cambia en el acto.
-3. **¿Qué haces en una semana normal?** La rutina, desde el 10/12/2026: ocho actividades en una cuadrícula de dos columnas, cada una con Tenue vestido para ella (sudadera para En casa, blazer para Trabajo…). Se eligen todas las que se quieran o ninguna; nada viene marcado. El botón dice «Así es mi semana» con alguna elegida y «Continuar» sin ninguna. La rutina no elige el plan de hoy ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)).
-4. **Tus colores.** El selector de Mi estilo, con cada color como una tarjeta grande de ese color.
-5. **¿Con qué ropa empezamos?** Dos tarjetas: con tu ropa o con el clóset de ejemplo. Al volver a personalizar, este paso termina con **¡Listo!** y no toca la ropa.
+1. **Tu nombre.** Es opcional. Tenue baja la mirada al escribir y sonríe al hacer una pausa. El nombre aparece en Hoy junto a la fecha.
+2. **Elige un tema.** Se usan las tarjetas de Ajustes. Al elegir otro tema, una onda de color desciende desde la esquina superior derecha en 850 ms. El cuerpo de Tenue cambia con la pantalla y la camisa mantiene su color. En Ajustes se usa la misma transición. Se respeta Reducir movimiento y no se reproduce al cargar una preferencia guardada. En iOS, el módulo [ThemeInk](../modules/theme-ink/ios/ThemeInkModule.swift) conserva durante la animación una vista en memoria, sin archivos. En web se usa la transición del navegador cuando está disponible. En Android se conserva el fundido de la bienvenida.
+3. **¿Cómo es tu semana?** Se pueden elegir de cero a ocho actividades. Tenue se viste para la última marcada. Si se quita, vuelve a la anterior. El orden de los toques solo vive en esta sesión. Al reanudar se usa el orden del catálogo. La rutina no decide el plan de hoy ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)).
+4. **Tus colores.** El selector de Mi estilo se presenta en tres columnas. Las muestras de la pestaña activa aparecen alrededor de Tenue y las de **Prefiero evitar** llevan un signo menos. Las tarjetas conservan el nombre y el estado de cada color.
+5. **¿Con qué ropa empezamos?** [Una caja ilustrada](../src/components/onboarding/ClosetBox.tsx) se abre y salen tres dibujos. Solo la elección explícita del ejemplo incorpora ropa de muestra. **Con mi ropa** abre el clóset vacío. Al volver a personalizar, el cierre conserva la ropa, las fotos, los guardados y el historial, sin ofrecer el ejemplo.
 
-Los estilos (Así me visto y Quiero probar) ya no se preguntan aquí: viven en Mi estilo. Tampoco se pregunta qué se complica al vestirse ni la ciudad; el clima automático se activa desde la píldora de Hoy. No se pregunta género: la app no lo usa, y se pediría solo cuando una función lo necesite, diciendo para qué.
+**Atrás** está junto al progreso. **Lo hago después** y la acción principal quedan al pie de los cuatro primeros pasos. La escena deja espacio al teclado y las opciones se pueden desplazar. Con Reducir movimiento se muestran los estados finales sin flotación, desplazamientos ni esperas.
 
-En el primer arranque, antes del paso 1, la bienvenida muestra a Tenue grande y contento, «Qué bueno que llegaste.», una frase de qué hace, **Empezar** y que no hace falta cuenta. No se persiste: si la persona cierra la app a mitad del alta, vuelve al paso guardado sin repetirla. Editar preferencias no la muestra. En el pie, la acción principal es una píldora, **Lo hago después** queda al centro y **Atrás** es un botón redondo con flecha.
+Los estilos (Así me visto y Quiero probar) ya no se preguntan aquí: viven en Mi estilo. Tampoco se pregunta qué se complica al vestirse ni la ciudad; el clima automático viene activado y busca la ciudad al llegar a Hoy. No se pregunta género: la app no lo usa, y se pediría solo cuando una función lo necesite, diciendo para qué.
 
-El [guardarropa de Tenue](guardarropa-tenue.md) incluye 14 variantes de tela para 12 tipos en todos los temas. Tenue lleva camisa al elegir el tema y cambia de ropa en Más detalles según el tipo y, para playera y vestido, el primer color.
+El [guardarropa de Tenue](guardarropa-tenue.md) incluye 18 variantes de tela para 16 tipos en todos los temas. Tenue lleva camisa al elegir el tema y cambia de ropa en Más detalles según el tipo y, para playera y vestido, el primer color.
+
+## Nochebuena
+
+Del 1 al 25 de diciembre, inclusive, Tenue lleva el gorrito en la bienvenida, el saludo y el probador. La temporada usa la [fecha local](../src/hooks/useLocalDay.ts) del plan del día. Se revisa al abrir la app, al regresar y al pasar la medianoche. A partir del 26 vuelve la apariencia elegida. El [tema](../src/theme/christmas.ts) usa rojo y pino en Niebla, canela y pino sobre el fondo arena de Lino, y dorado y verde en Medianoche. Los selectores y la transición usan las mismas paletas que las pantallas. La ropa y las reglas del recomendador se conservan.
+
+En **Mi estilo → Ajustes**, **Navidad automática** controla el tema y las escenas. En las builds compatibles de iPhone, **Ícono Nochebuena** permite vincular también la pantalla de inicio. Requiere activarlo una vez. Al desactivar Navidad, la app restaura el ícono habitual y recuerda si se eligió seguir la temporada para la siguiente activación. iOS muestra su propio aviso. Si Tenue está cerrada, el cambio espera a la próxima apertura. Los [dos íconos](../assets/brand/nochebuena.svg) y [el gorro](../assets/brand/nochebuena-hat.svg) proceden de la propuesta vectorial aprobada. El [plugin de Expo](../scripts/withChristmasIcon.js) registra las variantes del ícono en iOS al regenerar el proyecto.
+
+En Hoy el gorro de Tenue es el único saludo de temporada. El [saludo animado](../src/components/christmas/Greeting.tsx) se puede reproducir en Ajustes. La [nevada](../src/components/christmas/ChristmasLights.tsx) mueve dos grupos y alterna el brillo de diez focos durante 5.4 segundos. Al perder el primer plano, se detiene. Reducir movimiento deja la ilustración estática. El aviso de outfit guardado añade nieve solo después de la escritura. Ver [decisión de persistencia](adr/0018-nochebuena.md).
 
 ## Tono de la app
 
@@ -77,23 +85,34 @@ Todo texto visible vive en los catálogos de [src/i18n](../src/i18n/): `es.ts` e
 
 Separar evidencia de **código**, **tests** y **uso real**. Typecheck o exportación web no prueban reinicio nativo, cámara, contraste visual ni que la persona entienda sus elecciones. Para el piloto, observar si completa el flujo sin ayuda y puede explicar qué cambió; no medir éxito solo por finalizar cuatro pantallas.
 
-## Hoy como mesa de stickers
+## Hoy y Espejo
 
-Las tres pestañas abren directo en su contenido. La barra inferior flota sobre el margen de seguridad y resalta la pestaña activa con el fondo suave del tema. Hoy muestra el número del día local a 18 pt, Mi clóset usa un gancho y Mi estilo lleva el fantasma. Cada icono conserva su etiqueta visible. Hoy abre en el outfit. Arriba van la fecha, el título y una píldora con el clima y la ocasión, que abre el mismo editor y sigue diciendo «manual» cuando lo es. Con clima automático y dato reciente no hay nada más que decir: la app lo renueva sola. Solo cuando falta el dato aparece, bajo las acciones, una línea sin personaje que dice por qué y que se usa el clima manual, con **Actualizar** al lado.
+Las tres pestañas abren directo en su contenido. La barra inferior flota sobre el margen de seguridad y resalta la pestaña activa con el fondo suave del tema. Hoy muestra el número del día local a 18 pt, Mi clóset usa un gancho y Mi estilo lleva el fantasma. Cada icono conserva su etiqueta visible. Hoy abre en el outfit. Arriba van Tenue, el título y un control de clima y ocasión sin marco, que abre el mismo editor y sigue diciendo «manual» cuando lo es. Con clima automático y dato reciente no hay nada más que decir: la app lo renueva sola. Solo cuando falta el dato aparece, bajo las acciones, una línea sin personaje que dice por qué y que se usa el clima manual, con **Actualizar** al lado.
 
 Desde el 12/12/2026, sin prendas se muestra [Abrimos tu clóset](../src/components/today/ClosetStart.tsx), con Tenue y las cajas a todo el ancho disponible hasta 340 pt. **Agregar mi primera prenda** abre la captura con las mismas opciones de cámara, galería y alta sin foto de Mi clóset. Con prendas insuficientes se explica qué falta y se conserva el acceso a Mi clóset y a revisar el estilo o recuperar ideas descartadas.
 
-Con sugerencias, Hoy presenta primero la mesa de prendas. Debajo van los puntos centrados y después Tenue con los motivos y las advertencias de la página activa. Las hojas de detalle y el estilista conservan sus notas arriba.
+Hoy abre con una sugerencia. Entre las ideas del día tienen prioridad la elección de la persona y después una combinación que ya tenga imagen para su foto base. [DayCover](../src/components/today/DayCover.tsx) reutiliza solo coincidencias completas de la memoria local. Cada foto de IA lleva su aviso. Tocar la foto abre esa misma combinación en Espejo. **Ver prendas** y **Ver foto** alternan las vistas. Las flechas y el gesto horizontal cambian de conjunto.
 
-Cada idea ocupa una página: se desliza o se tocan los puntos, sin contador escrito. Las prendas van como stickers sobre un fondo de puntos, un poco giradas y grandes; tocar una abre su cambio y el resultado se queda en esa misma página ([useDeckSwaps.ts](../src/hooks/useDeckSwaps.ts)). Una prenda con foto va sin etiqueta: la foto ya dice cuál es y su nombre sigue en la etiqueta accesible. La etiqueta con nombre y colores queda bajo los dibujos, que no muestran color, y en la prenda fija de Combínala. Debajo hay una sola acción principal, **Hoy me lo puse**, con Guardar y **Prefiero otro** como botones de icono. Los tres actúan sobre la idea que está a la vista.
+Sin una imagen coincidente, [el espejo espera](../src/components/today/MirrorCover.tsx): las prendas en columna, de los hombros a los pies, junto a la foto guardada de la persona, atenuada. La ropa nunca va encima de la persona, porque parecería un resultado. Tocar una prenda permite cambiarla. Debajo, entre las flechas, el nombre del outfit, si ya se probó y su lugar («Aún no te lo pruebas · 1 de 3»). [coverState](../src/components/today/coverState.ts) decide qué se ofrece:
 
-Bajo esas acciones queda lo menos posible, y nada con forma de botón que compita con la principal ([TodayScreen.tsx](../src/screens/TodayScreen.tsx)):
+| Situación | Nota | Acción principal |
+|---|---|---|
+| Prendas y persona con foto | Aún no te lo pruebas | **Ver cómo me queda**, directo a la confirmación |
+| Falta la foto de la persona | Aún no te lo pruebas | **Poner mi foto**; el espejo lleva a Tenue y «Aquí vas tú» |
+| El Espejo no viste todas sus prendas | No todo se puede probar | **Probar en Espejo**, al editor |
+| Ninguna prenda tiene foto (clóset de ejemplo) | Pruébate tu ropa con fotos | **Me pongo este** |
+| Ya probado | Así te queda | **Me pongo este**, con **Ver prendas** |
+| Sin Espejo en el dispositivo | Toca una prenda para cambiarla | **Me pongo este**, sobre la mesa de puntos |
+
+Desde Hoy, la confirmación ofrece **Ahora no** y la flecha vuelve a Hoy; **Editar** abre el editor. Nada se envía sin confirmar. El corazón guarda la combinación en Mi estilo. **Me pongo este** registra el uso tras comprobar las prendas actuales y ofrece **Deshacer** una vez guardado. Las advertencias de clima y abrigo siguen visibles aunque se oculten las explicaciones. El detalle siempre permite consultar los avisos de uso reciente.
+
+[Hoy](../src/screens/TodayScreen.tsx) deja las acciones secundarias debajo del conjunto.
 
 - **Otra vuelta** es una fila con la prenda que la persona quiere usar más como sticker pequeño, su nombre y una flecha; abre Combínala ([WearMoreNudge.tsx](../src/components/today/WearMoreNudge.tsx)). Sin prenda marcada no aparece.
 - **Elegir con IA**, que solo existe en desarrollo, es un enlace de texto. Mientras consulta dice «Consultando…»; si la IA eligió, lo dice en una línea; si falló, también.
 - El aviso de clima descrito arriba, solo cuando falta el dato.
 
-Con clima manual y sin prenda marcada, la pantalla termina en **Hoy me lo puse**.
+La foto aprovecha la altura disponible y conserva el cuerpo completo. La preferencia de tamaño de la composición se aplica a la mesa de prendas. Tocar el [título del outfit](../src/components/today/OutfitSummary.tsx) abre sus prendas, el uso reciente, los motivos si están activos y la opción **Descartar esta idea** cuando corresponde. Para recorrer las ideas sin descartarlas se usan las flechas o el gesto horizontal.
 
 Al aparecer, cada sticker «se pega»: llega un poco más grande y girado, y se asienta en unos 0,3 s ([StickerIn.tsx](../src/components/StickerIn.tsx)). En un grupo caen en orden, uno cada 60 ms. Ocurre una vez, cuando el sticker se muestra por primera vez: al abrir Hoy o una hoja con su mesa, al pedir otras ideas, al cambiar una prenda y al elegir una en Armar outfit. En el álbum solo se mueven los primeros doce, lo que cabe en una pantalla, para que un clóset largo no cueste nada. Deslizar entre ideas no lo repite. Con Reducir movimiento los stickers simplemente están. Solo se mueve el dibujo: el botón que lo rodea no cambia de lugar.
 
@@ -105,7 +124,7 @@ Al aparecer, cada sticker «se pega»: llega un poco más grande y girado, y se 
 
 El papel del sticker es claro en todos los temas, como un sticker real sobre cualquier superficie; por eso el dibujo no se tiñe con el tema en Hoy. Lo único del tema que se escribe sobre ese papel es la marca de un sticker de palabra («✦» o «✓»): usa el rol `stickerMark`, que en los temas claros es su acento y en Medianoche conserva el de Lino, porque un acento pensado para fondo oscuro no se lee sobre papel claro. Un test comprueba ese contraste en los siete temas. En iOS cada sticker se rasteriza (`shouldRasterizeIOS`): se dibuja una vez con su borde y su sombra y se reutiliza al desplazarse, porque la sombra de una vista sin fondo es costosa de calcular en cada cuadro. Los colores de la prenda siguen aparte, en la etiqueta con su nombre.
 
-Los motivos van en una burbuja con la voz de Tenue, como en el onboarding: «Hoy vamos en plan urbano.» en lugar de «Estilo: urbano». El dominio devuelve cada motivo como código ([reasons.ts](../src/domain/reasons.ts)) y [describe.ts](../src/i18n/describe.ts) lo dice en el idioma activo sin añadir afirmaciones; un texto que no reconoce se muestra tal cual. Se dicen hasta dos. Las advertencias no cambian de voz ni se ocultan al desactivar los motivos.
+Los motivos van en una burbuja con la voz de Tenue. Por ejemplo, «Hoy vamos en plan urbano.» en lugar de «Estilo: urbano». El dominio devuelve cada motivo como código ([reasons.ts](../src/domain/reasons.ts)) y [describe.ts](../src/i18n/describe.ts) lo dice en el idioma activo sin añadir afirmaciones; un texto que no reconoce se muestra tal cual. Se dicen hasta dos. Las advertencias no cambian de voz ni se ocultan al desactivar los motivos.
 
 **Algo nuevo** aparece junto al indicador de páginas cuando hay un objetivo de estilo; para lectores de pantalla se llama «Hoy me animo a algo nuevo». El aviso de categorías faltantes solo se muestra con ese modo encendido.
 
@@ -129,9 +148,11 @@ La pantalla termina ahí: estilos, guardados y colores son lo que describe a la 
 
 Un cambio en la hoja se guarda al tocarlo, como antes en la pantalla; no hay botón de aplicar.
 
-## Mi clóset como álbum
+## Mi clóset con Estantes
 
-Desde el 17/12/2026, Mi clóset es una **vitrina** de dos columnas sobre el color del tema, sin fondo de puntos ([ShowcaseGrid.tsx](../src/components/closet/ShowcaseGrid.tsx)). Cada prenda va como sticker, un poco girada, sobre su propia luz: un brillo suave arriba con el color de tarjeta del tema (`white`) y una sombra en el piso con su tinta. Los filtros son pestañas de texto con una línea bajo la elegida ([CategoryTabs.tsx](../src/components/closet/CategoryTabs.tsx)). El nombre ocupa hasta dos líneas y una prenda en lavandería se ve atenuada con su etiqueta. Las hojas siguen usando el álbum de tres columnas.
+[Prendas](../src/components/closet/Shelves.tsx) muestra las categorías con contenido en dos columnas. Cada estante presenta hasta dos stickers, el nombre y el total, incluso si hay ropa en lavandería. Se ordenan por parte de arriba, parte de abajo, capas, calzado, prendas completas y accesorios. Al entrar en un estante se abre la [vitrina](../src/components/closet/ShowcaseGrid.tsx) de esa categoría para consultar o editar cada prenda. Atrás vuelve a los estantes.
+
+**Outfits** abre las combinaciones guardadas, independientemente de si se usaron. **Espejo** abre el probador cuando está disponible. **Agregar** queda arriba y **Armar outfit** se mantiene junto a la navegación al recorrer el clóset propio con prendas. El clóset vacío conserva su invitación a agregar la primera prenda.
 
 Al agregar prendas, cada foto se recorta en el teléfono con el módulo nativo (iOS 17 o posterior); si falla, la prenda conserva su fondo. Para las prendas que ya tenían foto, Mi clóset ofrece **Quitar el fondo a N prendas**, que las recorta una por una sin enviar nada y conserva la foto original.
 
@@ -143,7 +164,13 @@ En desarrollo, abajo a la izquierda hay una etiqueta pequeña «Prueba: Actual»
 
 Con el clóset vacío, Tenue dice el primer paso: agregar una prenda, y que con una de arriba, una de abajo y calzado arma el primer outfit. Debajo van tres huecos punteados con esos dibujos y **+ Agregar prenda**, con un borde que pasa despacio por los colores del tema ([GlowButton.tsx](../src/components/GlowButton.tsx)); con Reducir movimiento se queda quieto en el acento. **Ver el clóset de ejemplo** es un enlace debajo. Mientras está vacío no aparecen el botón de la cabecera ni **Armar outfit**.
 
-Al guardar una prenda con foto, las seis categorías se ven a la vez, cada una con su dibujo, y ninguna viene elegida: así una chamarra no se guarda como parte de arriba por costumbre ([CategoryGrid.tsx](../src/components/capture/CategoryGrid.tsx)). Los rótulos son «¿Qué prenda es?» y «Color»; la prenda ya no habla en esa pantalla.
+Al guardar una prenda con foto, las seis categorías se ven a la vez, cada una con su dibujo, y ninguna viene elegida: así una chamarra no se guarda como parte de arriba por costumbre ([CategoryGrid.tsx](../src/components/capture/CategoryGrid.tsx)). La vista previa muestra la foto completa. Con varias fotos, el [Álbum](../src/components/capture/AlbumReview.tsx) muestra una fila por prenda y solo despliega los controles de la seleccionada. Guardar confirma el lote completo cuando todas las filas tienen categoría y color. **Analizar foto** ofrece una propuesta editable para cada foto pendiente y explica quién recibe las imágenes. Se pide una prenda por foto, sin personas.
+
+### El perchero al guardar varias prendas
+
+Desde dos prendas, el [perchero](../src/components/capture/SavingRack.tsx) acompaña la preparación de las fotos. Los ganchos giran en secuencia y toman color. Las dos o tres prendas dibujadas son ilustraciones. La cuenta debajo indica la foto en preparación, con un punto por foto. Al terminar la preparación todavía falta escribir el documento.
+
+«En tu clóset» aparece después de confirmar esa escritura. Se puede volver de inmediato o esperar el cierre automático. Un fallo devuelve a la revisión con los datos de cada prenda para reintentar. Con una sola foto se conserva la confirmación individual.
 
 ## Las hojas
 
@@ -161,7 +188,7 @@ En iPhone la hoja empieza bajo la barra de estado y su pie deja libre el indicad
 
 El compositor sigue eligiendo por categorías; no es un lienzo para arrastrar prendas. En **Así me visto** y en Cambiar mi estilo los estilos se eligen como en el onboarding: stickers de palabra, hasta tres, y un cuarto se rechaza diciendo por qué ([StylePicker.tsx](../src/components/style/StylePicker.tsx)). La colorimetría no cambia de contenido.
 
-**¿Qué tienes planeado?** (antes Clima y ocasión) pide solo lo que cambia una sugerencia, en el orden en que más se toca: primero el plan de hoy, uno solo, con los de la rutina primero y **Ver todos los planes** para el resto; tocar el elegido lo quita y deja un día ordinario. Después el clima, con dos pestañas. La píldora de Hoy dice el nombre del plan («22° · En casa») o «Día a día» sin plan. El plan dura solo ese día local; al volver otro día, Hoy abre con un día ordinario, o con la única actividad de la rutina si no es Eventos. En **Manual** hay una tarjeta con la temperatura, que se sube o baja con dos botones y sigue cambiando si se mantienen pulsados, y el interruptor de lluvia. En **Automático** va la ciudad en una fila con **Cambiar**, que despliega la búsqueda y **Usar mi ubicación** con su aviso de privacidad, y una línea que dice qué clima manual se usa cuando no hay dato reciente, con **Cambiar** para ajustarlo. **Ver outfits** va al pie. Ya no se preguntan la ciudad en modo manual ni la estación: ninguna sugerencia las usa, y sus valores guardados se conservan. La hoja tampoco nombra al proveedor del clima; su crédito, que la licencia de los datos exige, está una sola vez en Mi estilo → Almacenamiento.
+**¿Qué tienes planeado?** (antes Clima y ocasión) pide solo lo que cambia una sugerencia, en el orden en que más se toca: primero el plan de hoy, uno solo, con los de la rutina primero y **Ver todos los planes** para el resto; tocar el elegido lo quita y deja un día ordinario. Después el clima, con dos pestañas. El control de Hoy dice el nombre del plan («22° · En casa») o «Día a día» sin plan. El plan dura solo ese día local; al volver otro día, Hoy abre con un día ordinario, o con la única actividad de la rutina si no es Eventos. En **Manual** hay una tarjeta con la temperatura, que se sube o baja con dos botones y sigue cambiando si se mantienen pulsados, y el interruptor de lluvia. En **Automático** va la ciudad en una fila con **Cambiar**, que despliega la búsqueda y **Usar mi ubicación** con su aviso de privacidad, y una línea que dice qué clima manual se usa cuando no hay dato reciente, con **Cambiar** para ajustarlo. **Ver outfits** va al pie. Ya no se preguntan la ciudad en modo manual ni la estación: ninguna sugerencia las usa, y sus valores guardados se conservan. La hoja tampoco nombra al proveedor del clima; su crédito, que la licencia de los datos exige, está una sola vez en Mi estilo → Almacenamiento.
 
 ## Agregar prenda
 
@@ -177,12 +204,31 @@ Con una foto elegida, en iOS 17+ con la build de desarrollo aparece **Quitar fon
 
 ## El probador como espejo
 
-El probador es la única parte de la app donde la protagonista es una foto de la persona, así que cambia dos costumbres del resto ([`src/components/try-on/`](../src/components/try-on/)):
+La guía pide una foto propia de cuerpo completo, con ropa y buena luz, sin otras personas ni datos privados.
 
-- **La foto ocupa la pantalla.** Se ve completa, con una copia desenfocada rellenando los lados, y las decisiones van en una bandeja con esquinas redondas sobre ella. Los controles que flotan sobre la foto llevan su propio fondo.
-- **Las prendas son fichas de producto, no stickers.** Rectas, sin borde de papel ni giro: la foto de la prenda llenando la ficha, o su recorte sobre un fondo liso. Dos prendas se comparan mejor si se presentan igual. Fuera del probador siguen siendo stickers.
-- **Una idea por pantalla y una acción principal:** tu foto, elige hasta dos, confirma, espera, compara. Tenue frente al espejo pide la foto y acompaña la espera. El aviso de qué fotos salen y a dónde se dice claro y sin personaje.
-- **Nada simulado pasa por generado.** Un resultado dice «Vista aproximada»; la simulación de desarrollo dice «Simulación».
+- Al elegir una foto nueva en iPhone, [Apple Vision](https://developer.apple.com/documentation/vision/vndetecthumanrectanglesrequest/upperbodyonly) busca una sola persona de cuerpo completo en una copia reducida. El encuadre automático conserva la proporción y deja espacio para cabeza y pies. Con **Ver sin recorte** se puede volver a la foto entera. Si la detección falla o no está disponible, se conserva la foto original. Una foto guardada se abre tal cual y admite **Centrar mi cuerpo** antes de la primera prueba.
+- Desde Hoy, [Espejo](../src/components/try-on/ResultCarousel.tsx) amplía la foto que se tocó. Sin una selección concreta abre la imagen disponible más reciente. Deslizar cambia el outfit completo. Mantener la foto o pulsar **Ver original** permite comparar con la foto inicial. **Comparar** muestra dos resultados. El resultado que tocas se expande desde su lado y vuelve a ocupar el espejo. La cámara abre **Mi foto**, con acceso a cambiarla, revisar **Fotos del Espejo** y consultar otras opciones.
+- **Cambiar prendas** abre el clóset con las partes visibles. Cada categoría muestra sus opciones y permite quitar la prenda o fotografiar otra. Una prenda completa cubre la parte de abajo. El menú **⋯** reúne las acciones secundarias. Mezclar respeta colores excluidos y disponibilidad.
+- **Ver en el espejo** recupera una imagen disponible. Una combinación nueva pasa por la revisión de fotos antes del envío. La memoria opcional en el iPhone conserva hasta 20 imágenes según el [ADR-019](adr/0019-memoria-local-del-espejo.md).
+- El corazón guarda las prendas en Mi estilo. **Ver guardados** recupera los conjuntos. **Me pongo este** registra el uso de un conjunto completo del clóset y vuelve a Hoy. Desde el editor, **Ver prendas en Hoy** vuelve con la selección sin registrar uso ni enviar fotos.
+- **Otra opción** permite preparar hasta tres conjuntos. **Editar** vuelve a las prendas antes de enviar. Mientras se prepara la imagen, un [reflejo](../src/components/try-on/MovingFrame.tsx) recorre la foto y **Cancelar** sigue visible.
+- El perchero y el espejo comparten el ritmo y la firma de la bienvenida. Las ilustraciones usan trazos locales, independientes de las fotos. Con Reducir movimiento se muestra la composición final estática. La animación nunca determina si terminó el trabajo.
+- **Vista aproximada** identifica el resultado de IA. La simulación de desarrollo indica «Simulación». Usar como base permite continuar sobre una imagen generada. Cada nueva prueba vuelve a pedir confirmación.
+
+[Componentes del probador](../src/components/try-on/)
+
+## Cortes en el Espejo
+
+La decisión es qué peinado probar o qué referencia llevar a la estética. **Mi estilo → Cortes y peinados** está disponible con el clóset vacío. **Probar cortes** en Espejo abre el editor con la imagen disponible de la sesión, desde el menú de la foto o las opciones del editor. Cerrar devuelve a la selección de prendas.
+
+1. Tenue se prueba un corte. Tocar o deslizar cambia el peinado del fantasma sin elegir preferencias por la persona. **Elegir mi foto** abre el selector. **Tomar una selfie** solicita cámara frontal. Se puede ensayar con un ejemplo o **Ver ideas sin foto**.
+2. **Ajusta tu foto** conserva la proporción. En Encuadre, tocar acerca y arrastrar mueve la imagen ampliada. También hay botones de ajuste. **Aclarar foto** en Luz modifica la luminosidad de la vista. El brillo medio de la imagen completa orienta la sugerencia cuando está disponible en web e iOS. El ejemplo oscuro lleva una atenuación intencional. **Ver original** conserva los ajustes y **Restablecer** los descarta. El aviso de perfil solo se muestra con el ejemplo de perfil.
+3. La persona decide si quiere cortar o peinar. El largo corresponde al que busca para un corte y al actual para un peinado. Textura y esfuerzo son opcionales. Sin preferencias se identifican las referencias generales. El [catálogo](../src/domain/hair.ts) contiene 18 cortes y 6 peinados. Las dos láminas organizan los recursos y nunca se filtran por género.
+4. **Ajustar la guía facial** es opcional para cortes. Con foto propia se confirman entrecejo y barbilla mediante toque o flechas. En iOS con módulo actualizado **Sugerir puntos en este dispositivo** solicita una propuesta local de Vision. Ante una toma incompatible se conserva el ajuste manual. Los dos ejemplos frontales usan puntos precalculados. La línea gira según los puntos y su altura se ajusta en relación con la distancia entre ambos. Elegir la mirada o la mandíbula y mover la línea cambia el orden de los cortes compatibles. Los peinados usan solo preferencias.
+5. Se muestran hasta dos referencias con efecto, esfuerzo y cómo pedirlas o hacerlas. Si no hay coincidencias se pueden editar los criterios o abrir las 24 referencias. El orden es editorial. La guía permite hablar del largo y no predice cómo caerá el pelo. **Guardar idea** escribe el identificador. **Mis versiones** abre la ficha o quita la referencia. Solo se confirma el éxito tras la escritura. Tenue acompaña la foto, explica el criterio y confirma el guardado. Las esperas corresponden a operaciones reales.
+6. **Probar los tres dibujos** conserva capas, bob y pixie. El montaje sobre una foto propia se mueve y escala. Comparar usa el mismo encuadre. Los dos outfits del ejemplo vienen preparados. Esta prueba y la guía del catálogo son independientes.
+
+[Capturas de la app](evidence/cortes-guia/README.md) · [Exploración previa](exploraciones/cortes/foto/README.md) · [Implementación](../src/components/hair/HairFlow.tsx) · [ADR-020](adr/0020-ideas-de-corte.md).
 
 ## Texto e ilustraciones
 

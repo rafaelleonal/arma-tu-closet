@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tenue · No tengo nada que ponerme</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #f4f2ed;
+      --soft: #a9aebc;
+      --accent: #ff826c;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 2400px;
+      padding: 2.3vw 3vw 2.7vw;
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+      background: #14151a;
+      color: var(--paper);
+    }
+    header,
+    .meta,
+    footer,
+    nav,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header {
+      gap: 22px;
+      padding: 0 0 1.55vw;
+      border-bottom: 1px solid #383940;
+      margin-bottom: 1.7vw;
+    }
+    header b {
+      font:
+        700 clamp(30px, 2.6vw, 58px)/1 'Helvetica Neue',
+        Arial,
+        sans-serif;
+      letter-spacing: -0.065em;
+    }
+    h1 {
+      margin: 0;
+      padding-left: 22px;
+      border-left: 1px solid #62636a;
+      font-size: clamp(17px, 1.36vw, 29px);
+      letter-spacing: -0.03em;
+      font-weight: 400;
+    }
+    .info,
+    time,
+    .meta b,
+    nav,
+    footer span {
+      font:
+        500 clamp(12px, 0.91vw, 18px) Menlo,
+        monospace;
+    }
+    .info {
+      margin-left: auto;
+      color: #c3c6ce;
+      letter-spacing: 0.065em;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.95vw 1.55vw;
+    }
+    button,
+    a {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-decoration: none;
+      padding: 0;
+    }
+    .meta {
+      gap: 0.73em;
+      margin-bottom: 0.66em;
+      font-size: clamp(14px, 1.04vw, 21px);
+      font-weight: 500;
+      letter-spacing: -0.016em;
+    }
+    .meta b {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    time {
+      color: var(--soft);
+      margin-left: auto;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot:hover img {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+    footer {
+      margin-top: 2vw;
+      border-top: 1px solid #383940;
+      padding-top: 1.6vw;
+      justify-content: space-between;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--soft);
+    }
+    footer a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    dialog {
+      background: #14151a;
+      color: inherit;
+      border: 0;
+      width: min(97vw, calc((100dvh - 168px) * 1.7778 + 40px));
+      max-width: 1960px;
+      padding: 15px 20px 20px;
+    }
+    dialog::backdrop {
+      background: rgb(6 7 11/0.96);
+    }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    .bar {
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .bar .meta {
+      flex: 1;
+      max-width: 470px;
+      margin: 0;
+    }
+    nav {
+      margin-left: auto;
+      gap: 8px;
+    }
+    nav button,
+    nav a {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      height: 44px;
+      border: 1px solid #555760;
+      border-radius: 50%;
+      font-size: 22px;
+    }
+    nav a {
+      border: 0;
+      font-size: 14px;
+      padding: 0 10px;
+    }
+    nav button:hover,
+    nav a:hover {
+      color: var(--accent);
+    }
+    p {
+      max-width: 75ch;
+      font-size: 16px;
+      line-height: 1.4;
+      color: #d5d7df;
+      margin: 14px 0 0;
+    }
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 26px;
+      }
+      header {
+        flex-wrap: wrap;
+        padding: 14px 0 20px;
+        margin-bottom: 22px;
+      }
+      .info {
+        font-size: 11px;
+      }
+      footer {
+        flex-wrap: wrap;
+        padding-top: 16px;
+      }
+      .bar {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .bar .meta {
+        min-width: 100%;
+      }
+      dialog {
+        width: 97vw;
+        padding: 12px;
+      }
+    }
+    @media (max-width: 650px) {
+      body {
+        padding: 12px 16px 26px;
+      }
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        gap: 13px;
+      }
+      h1 {
+        padding-left: 12px;
+        font-size: 16px;
+      }
+      .info {
+        width: 100%;
+        margin: 0;
+      }
+      footer {
+        margin-top: 24px;
+      }
+    }
+    @media (max-height: 440px) and (orientation: landscape) {
+      dialog {
+        width: 96vw;
+        max-height: 98dvh;
+      }
+      dialog img {
+        max-height: 71dvh;
+        object-fit: contain;
+      }
+      .bar .meta {
+        min-width: 0;
+      }
+    }
+  </style>
+  <header>
+    <b>Tenue</b>
+    <h1>No tengo nada que ponerme.</h1>
+    <div class="info">
+      PRESENTACIÓN &nbsp; / &nbsp; 00:28 &nbsp; / &nbsp; 16:9 &nbsp; / &nbsp;
+      V.01
+    </div>
+  </header>
+  <main>
+    <button
+      class="shot"
+      data-note="La palabra «nada» lleva la primera pista de color. El trazo es del rojo de los zapatos."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>01</b><span>La frase de siempre</span
+        ><time>00:00 – 00:03</time></span
+      ><img
+        src="frames/01.jpg"
+        alt="No tengo nada que ponerme."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="Tenue mira hacia la frase. Es el primer encuentro con el fantasma, antes de saber cómo se llama."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>02</b><span>La duda</span><time>00:03 – 00:05</time></span
+      ><img
+        src="frames/02.jpg"
+        alt="¿Seguro? Tenue asoma la cabeza."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="La misma ropa que veremos dentro de la app llena el plano. Los zapatos rojos quedan en el centro."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>03</b><span>El clóset</span><time>00:05 – 00:08</time></span
+      ><img
+        src="frames/03.jpg"
+        alt="Los zapatos rojos entre prendas del clóset de ejemplo."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="Tenue lleva la camisa azul de su guardarropa. Dejamos un poco de silencio visual después de tanta ropa."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>04</b><span>La presentación</span><time>00:08 – 00:10</time></span
+      ><img
+        src="frames/04.jpg"
+        alt="Hola, soy Tenue."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="La ropa en los bordes conecta los stickers sueltos con la vitrina de Mi clóset."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>05</b><span>Mi clóset</span><time>00:10 – 00:13</time></span
+      ><img
+        src="frames/05.jpg"
+        alt="Tu clóset, en tu teléfono."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="En la pantalla de Hoy se reconoce el par rojo junto a la camisa de mezclilla y los jeans."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>06</b><span>Hoy</span><time>00:13 – 00:16</time></span
+      ><img
+        src="frames/06.jpg"
+        alt="Una idea para hoy."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="Los zapatos ocupan el lugar del teléfono. La pregunta lleva la atención a una sola prenda."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>07</b><span>Otra posibilidad</span><time>00:16 – 00:18</time></span
+      ><img
+        src="frames/07.jpg"
+        alt="¿Y si probamos algo distinto?"
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="En Mi clóset, la ficha del par rojo permite elegir Combínala. El trazo rojo señala la acción."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>08</b><span>Combínala</span><time>00:18 – 00:20</time></span
+      ><img
+        src="frames/08.jpg"
+        alt="Los zapatos se quedan."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="La primera propuesta de Combínala recupera el conjunto de Hoy. Los zapatos marcan el punto fijo del siguiente corte."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>09</b><span>Primer conjunto</span><time>00:20 – 00:22</time></span
+      ><img src="frames/09.jpg" alt="Con jeans." width="1920" height="1080" />
+    </button>
+    <button
+      class="shot"
+      data-note="El vestido y la chamarra sustituyen a los jeans y la camisa. Los zapatos conservan posición, escala y giro."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>10</b><span>Segundo conjunto</span><time>00:22 – 00:24</time></span
+      ><img
+        src="frames/10.jpg"
+        alt="O con vestido."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="El subrayado de «nada» vuelve bajo «ya tienes». La respuesta usa las mismas prendas del principio."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>11</b><span>La respuesta</span><time>00:24 – 00:26</time></span
+      ><img
+        src="frames/11.jpg"
+        alt="Con la ropa que ya tienes."
+        width="1920"
+        height="1080"
+      />
+    </button>
+    <button
+      class="shot"
+      data-note="El nombre y el guiño cierran sobre el fondo hueso del inicio."
+      aria-haspopup="dialog"
+    >
+      <span class="meta"
+        ><b>12</b><span>El guiño</span><time>00:26 – 00:28</time></span
+      ><img
+        src="frames/12.jpg"
+        alt="Tenue. El fantasma guiña un ojo."
+        width="1920"
+        height="1080"
+      />
+    </button>
+  </main>
+  <footer>
+    <span>12 FOTOGRAMAS &nbsp; · &nbsp; 1920 × 1080</span>
+    <div>
+      Capturas web en un teléfono simulado ·
+      <a href="../../assets/demo/README.md"
+        >Fotos del clóset de ejemplo y créditos</a
+      >
+    </div>
+  </footer>
+  <dialog aria-labelledby="heading" aria-describedby="note">
+    <div class="bar">
+      <div class="meta" id="heading" aria-live="polite"></div>
+      <nav aria-label="Revisar fotogramas">
+        <a id="original" target="_blank" rel="noopener">Abrir JPG</a
+        ><button aria-label="Anterior" id="back">←</button
+        ><button aria-label="Siguiente" id="next">→</button
+        ><button aria-label="Cerrar" id="close">×</button>
+      </nav>
+    </div>
+    <img id="large" alt="" />
+    <p id="note"></p>
+  </dialog>
+  <script>
+    const get = (s) => document.querySelector(s),
+      modal = get('dialog'),
+      list = [...document.querySelectorAll('.shot')];
+    let index = 0;
+    function show(i) {
+      index = (i + list.length) % list.length;
+      const target = list[index],
+        image = target.querySelector('img');
+      get('#heading').replaceChildren(
+        ...target.querySelector('.meta').cloneNode(true).childNodes,
+      );
+      get('#large').src = image.src;
+      get('#large').alt = image.alt;
+      get('#original').href = image.src;
+      get('#note').textContent = target.dataset.note;
+      if (!modal.open) modal.showModal();
+    }
+    list.forEach((item, i) => (item.onclick = () => show(i)));
+    get('#back').onclick = () => show(index - 1);
+    get('#next').onclick = () => show(index + 1);
+    get('#close').onclick = () => modal.close();
+    modal.onkeydown = (e) => {
+      if (e.key === 'ArrowRight') show(index + 1);
+      if (e.key === 'ArrowLeft') show(index - 1);
+    };
+    modal.onclick = (e) => {
+      if (e.target === modal && !modal.matches(':hover')) modal.close();
+    };
+  </script>
+</html>

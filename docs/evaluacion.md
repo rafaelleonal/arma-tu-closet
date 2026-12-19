@@ -1,3 +1,56 @@
+# El espejo espera en Hoy · 19/12/2026
+
+Hoy muestra el outfit sin probar junto al espejo donde se va a ver, según la propuesta A del [lienzo](https://claude.ai/artifact/6TLBsshn6iKcSHV6Sa5RdW). En web se revisaron el clóset de ejemplo y las prendas con foto, a 390 px, y Medianoche en inglés a 320 × 568, sin desbordes. En un iPhone 17 simulado, con fotos sintéticas: sin foto propia, con ella, directo a la confirmación, **Ahora no**, **Editar**, la primera foto desde cero y una prueba ya hecha, que se sembró a mano porque ahí no hay generación. iOS recorta una imagen por fuera del borde; por eso el marco del espejo es una capa propia.
+
+Pasaron 265 pruebas, tipos, lint y formato.
+
+Tenue 1.0.0 (26) se compiló y firmó en la Mac con estos cambios y se envió a App Store Connect ese día. Incluye las correcciones de fotos y el clima automático. Falta probarla en un iPhone físico con una generación real.
+
+# Fotos que no se veían y clima automático · 19/12/2026
+
+Se compiló la app de desarrollo con el código nativo vigente (Expo 58.1.4) en una copia aparte y se recorrió en un iPhone 17 simulado con iOS 26.5, con la persona sintética del repositorio en cuatro formatos: JPEG normal, JPEG de 2688 × 4032, HEIC y JPEG con orientación EXIF.
+
+- **Cortes mostraba la foto como un mosaico borroso, sin aviso.** `react-native-svg` pide en iOS la imagen al tamaño de su caja, que en un `viewBox` de 1 × 1 es un punto, y la carga correcta la anunciaba otra imagen invisible. La foto la pinta ahora la imagen nativa, que es también la que avisa; el SVG queda solo para la guía. Luz, que no tenía efecto en iOS, pasó a una capa de mezcla. Se comprobaron la foto con EXIF, el acercamiento, la luz, la miniatura, el marcado y el borrado de la copia temporal al cerrar.
+- **El Espejo se quedaba en blanco y sin salida al continuar con la primera foto.** Se cerraba una ventana y se abría otra en el mismo instante, y iOS no presenta una mientras cierra la anterior. Hay una sola ventana durante todo el recorrido. El mismo recorrido, repetido desde cero, llega a Cambiar prendas con la foto a la vista.
+- **El clima es automático por defecto** ([ADR-005](adr/0005-ubicacion-para-elegir-ciudad.md)). Un documento con el Manual anterior pasó a Automático, encontró la ciudad de una ubicación ficticia y Hoy mostró el dato de Open-Meteo.
+- Deshacer un uso ya no envía otro `outfit_worn`. El aviso de envío nombra a quien recibe las fotos sin tener que tocarlo. El onboarding ya no se desborda en la web móvil (320 y 390 px). Se retiraron seis archivos que nadie importaba.
+
+Pasaron 262 pruebas, tipos, lint y formato. Agregar una prenda con foto también se comprobó en el simulador. Quedan sin verificar un iPhone físico, la cámara, negar el permiso de ubicación, VoiceOver, Android, el aviso de envío con la ruta real a la vista y una generación real. La build 26 recoge estos cambios.
+
+# Cortes y peinados con guía de altura · 18/12/2026
+
+[Comparativa con la propuesta](evidence/cortes-guia/index.html) · [Recorridos y límites](evidence/cortes-guia/README.md). Se revisaron la entrada desde Mi estilo, el regreso a Espejo simulado, la edición de la foto, los dos puntos manuales, la guía de ejemplo y el guardado de referencias. Se corrigieron el estiramiento de fotos verticales y la lectura de dimensiones en web. Se verificó la recuperación de un fallo de escritura y la convivencia con las tres referencias anteriores.
+
+Pasaron 258 pruebas, tipos, lint, formato y exportaciones de web, Android e iOS. La función de Apple Vision se ejecutó aislada en macOS con tres imágenes sintéticas. Cámara, permisos, detección y renderizado en la app nativa quedan pendientes. No se generó una build de distribución.
+
+# Cortes de cabello · 18/12/2026
+
+[Recorrido y capturas en navegador](evidence/cortes/README.md). Se revisaron la elección, el encuadre con una imagen sintética, la superposición manual, las dos vistas, las prendas de ejemplo, el guardado tras recarga y la reapertura desde el probador. El flujo de cabello no usa un proveedor. [Alcance del almacenamiento](adr/0020-ideas-de-corte.md).
+
+Pasaron 248 pruebas, tipos, lint, formato y exportación de paquetes para web, iOS y Android. No se verificaron dispositivos nativos ni la alternancia entre fotos de outfits generados por un proveedor en una sesión real.
+
+# Confirmación breve y memoria en Ajustes · 18/12/2026
+
+La [comparativa](evidence/espejo-simple/index.html) muestra la revisión de la mañana y la versión simplificada. La foto ocupa más espacio. La memoria sale de la confirmación y se controla desde **Mi estilo → Ajustes → Tus datos**. Guardar un outfit es una acción independiente. Tocar el aviso despliega los destinatarios. El botón muestra **Ver cómo me queda** para una prueba y el número de outfits para varias.
+
+En navegador se revisaron los siete temas, español e inglés, de 320 × 568 a 430 × 932, con 2 a 13 fotos de ejemplo, simulaciones, aviso, error de cuota, editar, cerrar y confirmar. En un iPhone 17 Pro simulado con iOS 26.5 y la versión de desarrollo se abrieron las vistas aisladas de confirmación y del control en Ajustes. En cuatro aperturas se comprobó el valor inicial activo, la pausa sin fotos, el rechazo de escrituras al estar en pausa y la recuperación de un resultado al volver a activar. Las preferencias se cambiaron desde la prueba de almacenamiento. No se enviaron fotos a un proveedor ni se verificaron VoiceOver, un iPhone físico o un gesto sobre el interruptor nativo.
+
+# Confirmación del probador · 18/12/2026
+
+La [comparativa](evidence/confirmacion/index.html) usa imágenes del clóset de ejemplo y controles reales en una pantalla aislada. En navegador, 320 × 568, 375 × 812, 390 × 844 y 430 × 932, se revisaron los siete temas, ambos idiomas, los detalles de privacidad, la pausa, volver a editar, cerrar, el error de cuota y las dos simulaciones. La cantidad de fotos se distingue de la cantidad de outfits en selecciones de 4, 7 y 13 fotos. Se bloquearon las solicitudes a proveedores.
+
+En el simulador de iPhone 17 Pro, iOS 26.5, la versión de desarrollo comprobó el valor inicial, la pausa sin fotos, la migración de la pausa anterior, la escritura y la recuperación de un ejemplo, el borrado, el rechazo de escrituras con la memoria en pausa y la persistencia tras reiniciar. [Captura del simulador](evidence/confirmacion/iphone.png). No se midieron el envío real, VoiceOver ni el uso en dispositivo físico. En desarrollo se observó el aviso existente de dependencia circular entre la sesión y el cambio de base.
+
+Pasaron 236 pruebas de la app, tipos, lint, formato y las exportaciones de iOS, Android y web. Las 500 pruebas de la API incluyen la ampliación temporal, concurrencia, autorización y topes de gasto, con proveedores simulados.
+
+# Espejo y Álbum · 18/12/2026
+
+[Capturas anteriores y actuales](evidence/tenue-20/index.html). El flujo de navegador con imágenes de ejemplo recorrió la edición del lote, un error de escritura con reintento, la generación simulada de dos opciones, el guardado, la vuelta a la misma combinación sin una tercera generación y la apertura del detalle. El historial permaneció igual al guardar dos opciones y aumentó en una entrada para el conjunto elegido tras tocar **Hoy me lo puse**. Se comprobó en 390 × 844 y 320 × 568 con Medianoche y movimiento reducido para el lote compacto.
+
+El simulador iPhone 17 Pro con una aplicación de desarrollo y fotos de ejemplo hizo una llamada a un generador de prueba y cero al reabrir. El control comprobó cambios de foto, categoría y base, la ausencia de una pieza, una adición ajena al resultado, la cota de 20 y el borrado. Una sesión adicional abrió el Espejo de la app desde los archivos privados. No se midió calidad de la IA ni rendimiento en un iPhone físico.
+
+En ambos tamaños también se confirmó el envío simulado de siete fotos de ejemplo, una base y seis prendas en dos combinaciones. Tras cancelar y reintentar, se guardó una opción y el historial permaneció sin usos. No se enviaron fotos a un proveedor. Quedan un aviso del navegador de desarrollo por un atributo SVG en las pestañas y una advertencia de Expo sobre 13 paquetes con versiones distintas a las recomendadas.
+
 # Estilista con IA y descripción de prendas — 14/11/2026
 
 Estado: implementado en el árbol de trabajo, solo para desarrollo con el servidor local ([ADR-013](adr/0013-estilista-con-ia.md)). Tres agentes Claude Opus hicieron atributos de prenda, contrato y servidor, e interfaz; el agente principal puso la base de tipos y esquema, revisó los tres diffs y corrigió dos comportamientos: un tipo de otra categoría ya no invalida toda la sugerencia del análisis, y escribir un look nuevo ya no borra la respuesta en pantalla.
@@ -685,3 +738,96 @@ Implementación de la especificación del titular ([ADR-016](adr/0016-rutina-y-p
 Navegador, Expo web en 8093 con un almacenamiento nuevo de QA, a 390 px en Niebla y español: el paso 3 sin selección ofrece **Continuar**; al marcar En casa, Ejercicio, Pendientes y Salidas cambia a **Así es mi semana** y se guarda la rutina. Con el clóset de ejemplo, Hoy abre en «Día a día»; la hoja muestra los cuatro planes y, al expandir, los ocho; elegir Eventos cambia la píldora y el outfit (vestido), guarda el plan con la fecha de hoy, deja la rutina igual y no registra uso. Al recargar sigue Eventos; con la fecha del plan movida al sábado anterior, Hoy vuelve a «Día a día» sin preguntar. Mi rutina muestra la misma selección. A 320 px en Medianoche e inglés, la hoja y el estado seleccionado se leen bien; cerrar sin guardar no cambia el plan.
 
 Sin verificar: el cambio de día con la app abierta a medianoche y al volver de segundo plano (solo hay pruebas de las funciones puras); el simulador o un iPhone; VoiceOver y texto grande; Android. La burbuja de Hoy («Vamos bien para…») sigue nombrando la ocasión, no el plan.
+
+## 17/12/2026 — Fotos del clóset y aviso del probador
+
+Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, las 204 pruebas de `pnpm test` y `pnpm exec expo export --platform all` (web, iOS y Android). La exportación local no es un build firmado.
+
+En Chromium con Expo web en `localhost:8186`, perfil temporal a 390 × 844, se abrió la [guía para elegir foto](evidence/probador-guia-web-390.png), se eligió una imagen de ejemplo, se ajustó y restableció el encuadre y se abrió el selector de prendas. En [captura por lote](evidence/captura-lote-web-390.png) se seleccionaron dos fotos de ejemplo. No hubo solicitudes de análisis hasta pulsar la acción. Dos respuestas simuladas preseleccionaron nombre, categoría y color. Tras confirmar cada prenda, guardar y recargar, ambas seguían en Mi clóset.
+
+Se montó el componente real de confirmación con imágenes de ejemplo, sesión y ruta ficticias, sin enviar fotos. Se revisaron [dos fotos en Niebla](evidence/probador-aviso-web-390.png) y [el final del aviso en Medianoche](evidence/probador-aviso-medianoche-web-320.png) con 13 fotos a 320 × 568 en inglés. Se comprobó el desplazamiento hasta el botón y la acción de volver.
+
+Sin verificar en esta revisión: iPhone, Android, permisos nativos, lector de pantalla, inicio de sesión con Apple, guardado de la foto base en móvil y generación con proveedores reales. El build 14 de EAS corresponde a `307eb90`, anterior a este ajuste del aviso.
+
+## 17/12/2026 — Estadísticas opcionales para la beta
+
+- Chromium con Expo web en `localhost:8191`, identificador ficticio y peticiones interceptadas. A 390 × 844 se aceptó el [aviso](evidence/posthog-aviso-web-390.png), se completó el onboarding y se registraron las entradas al clóset y a Mi estilo. Tras retirar el permiso y recargar no se recibieron eventos. A 320 × 568 el rechazo produjo cero eventos durante el mismo recorrido. Se activó la opción desde [Ajustes](evidence/posthog-ajustes-web-320.png) y se verificó que persistió al recargar.
+- Prueba de conexión independiente con el adaptador local. En el proyecto Tenue de PostHog aparecieron dos eventos sintéticos `integration_check`. El segundo envío verificó también la respuesta de Capture v1 por identificador. Ninguno contenía datos del clóset.
+- 209 pruebas aprobadas, TypeScript y lint en verde. Exportación local web, iOS y Android con identificador de prueba. Sin compilación firmada ni validación de estas estadísticas en dispositivo o TestFlight.
+
+## 17/12/2026 — Selección de categorías con un gesto
+
+- Expo web en `http://localhost:8198/?closet=worst`, datos de prueba de solo lectura. A 390 × 844 en Niebla, al arrastrar por la derecha desde Parte de arriba hasta Capa exterior y soltar, se mostraron las dos prendas de esa categoría. Al reabrir el menú, la palomita estaba en Capa exterior.
+- A 320 × 568, al soltar fuera de las filas el menú permaneció abierto. Al arrastrar por la izquierda hasta Parte de abajo apareció Jeans rectos. En Medianoche e inglés se revisaron los conteos y se eligió Shoes con Enter. A 568 × 320 se recorrió la lista desplazable y se eligió Accessory.
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y las 216 pruebas de `pnpm test`. Exportación local con `pnpm exec expo export --platform all` para web, Android e iOS.
+- Pendiente comprobar el gesto en un dispositivo, la vibración, Reducir movimiento y lector de pantalla. Las comprobaciones en navegador usaron ratón y teclado.
+
+## 17/12/2026 — Espejo, Clóset y envío con siete fotos
+
+- La [compilación 15 de iOS](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/builds/c80af76c-0864-48f4-b797-118ce8baed2f) se preparó desde una copia de `307eb90` con los cambios de probador, privacidad y estadísticas opcionales. Quedó fuera el trabajo simultáneo del menú de categorías. Se verificaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, las 216 pruebas de `pnpm test` y `pnpm exec expo export --platform all`. La consulta de estado de Supabase y de la ruta del probador pasó sin enviar imágenes.
+- Chromium con Expo web en `localhost:8192`, datos de ejemplo y servicio simulado. Niebla a 390 × 844 y Medianoche a 320 × 568. Se probó deslizar el calzado, pasar de Espejo a [Clóset](evidence/closet-probador-web-15.png), mezclar, volver desde la confirmación, [cancelar la espera](evidence/espera-web-15.png), reintentar y [comparar dos opciones](evidence/comparar-web-15.png). Con siete fotos se guardó una combinación de tres prendas sin registrar uso. También se comprobó que el guardado persiste al recargar.
+- Simulador de iPhone 17 con iOS 26.5 y cliente de desarrollo. [Espejo](evidence/espejo-simulador-15.png) con datos de ejemplo. En una prueba separada del cliente remoto se procesaron JPEG sintéticos de 3024 × 4032 px. Se usaron el decodificador, la recodificación y la escritura en caché nativos, con transporte y respuesta simulados. Se obtuvo una imagen de 1152 × 1536 px y una preparación activa como máximo con 3, 7 (2 × 3 y 3 × 2 prendas más la base) y 13 fotos. No se midió el pico de memoria ni se obtuvo un informe del cierre anterior.
+- EAS marcó el [envío a Apple](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/submissions/7efc9f93-6dc8-4bd8-b78d-6f2fbe53c6cf) como terminado. Quedan por verificar en el iPhone la disponibilidad en TestFlight, el inicio con Apple y la generación real. No se enviaron invitaciones. Android solo se exportó.
+
+## 17/12/2026 — Onboarding con una escena continua
+
+- Expo web de desarrollo en `localhost:8201`, con nombre de prueba y clóset de ejemplo. Se revisaron la bienvenida, la mirada al escribir, la sonrisa tras una pausa y el avance con Enter. A 390 × 844 se probaron los siete temas y la selección de Trabajo, En casa y Ejercicio. Tenue cambió de ropa al elegir y al quitar una actividad. Se eligieron doce colores y se trasladaron dos a Prefiero evitar. Al recargar en el último paso, Atrás permitió comprobar las elecciones anteriores.
+- En pantalla de 320 × 568 se revisaron la caja, la entrada a Hoy con el ejemplo y la edición en inglés desde Ajustes. Al finalizar Volver a personalizar se conservaron las diez prendas de muestra. La edición no ofreció cambiar el clóset.
+- Exportación web en `127.0.0.1:8202`, 320 × 568. Se omitió el nombre, se eligió Lino y se avanzó sin rutina ni colores. Las dos opciones finales quedaron a la vista. Con mi ropa abrió Mi clóset vacío. El enlace a la bienvenida en `localhost:8202` usa un origen separado.
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y 216 pruebas de `pnpm test`. Se exportaron web, iOS y Android con `pnpm exec expo export --platform all`. Sin prueba nativa, teclado móvil, lector de pantalla ni comprobación del ajuste Reducir movimiento en el sistema.
+
+## 17/12/2026 — Prueba integrada de Tenue 1.0.0 (16)
+
+- La [build 16 de iOS](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/builds/4bd1bb0f-4357-4a83-a853-1a89ffcca258) parte de una copia aislada con el probador de la 15, la nueva personalización y el menú de categorías. Los retoques posteriores del texto de los temas y el espaciado en pantallas pequeñas quedan fuera.
+- En la copia enviada pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y las 216 pruebas de `pnpm test`. Se exportaron iOS, Android y web con `pnpm exec expo export --platform all`.
+- Chromium con Expo web en `localhost:8196`, Niebla a 390 × 844 y Medianoche a 320 × 568. Se completaron los cinco pasos de [personalización](evidence/onboarding-web-16.png), se abrió el clóset de ejemplo y se eligió Calzado al deslizar en [Categorías](evidence/categorias-web-16.png). Una segunda prueba con datos locales de ejemplo confirmó que, después de volver a personalizar y recargar, las 11 prendas, el outfit guardado y el historial seguían intactos.
+- Probador simulado en ambos tamaños con una foto base y seis prendas en dos outfits. Se canceló, se reintentó y se guardó un outfit de tres prendas sin registrar uso. Quedan por comprobar la actualización desde TestFlight, los gestos en el iPhone y el envío real con siete fotos.
+- Expo marcó como terminado el [envío de la build 16 a Apple](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/submissions/69188f75-a1b6-4df2-9136-c294b9166aeb). App Store Connect devolvió 401 al consultar el procesamiento. Falta confirmar la disponibilidad en TestFlight. No se añadieron grupos ni se enviaron invitaciones.
+
+## 17/12/2026 — Carrusel de resultados y encuadre tras la build 16
+
+- En Chromium con datos de ejemplo a 390 × 844 y 320 × 568 se simuló la entrega escalonada de dos fotos distintas del catálogo de demostración. Se abrió el primer resultado mientras el segundo seguía pendiente. Al llegar el segundo se mantuvo la selección. Se comprobó una sola imagen del resultado al deslizar sobre el torso y las piernas, volver con las flechas, comparar y guardar sin registrar uso. [Niebla](evidence/carrusel-outfits-web.png) y [Medianoche](evidence/carrusel-outfits-medianoche-web.png).
+- La opción automática mostró una propuesta. La segunda necesitó otra confirmación. En el recorrido manual de siete fotos se probó cancelar y reintentar. No se envió ninguna foto a IA.
+- Pasaron las 218 pruebas, tipos, lint, formato y exportación de iOS, Android y web. Xcode compiló en Debug para simulador iOS. En macOS se probó la función de Vision con dos fotos de ejemplo de cuerpo completo y una de jeans. Devolvió un rectángulo para cada persona y ninguno para los jeans.
+- Pendientes en iPhone físico el recorte en fotos de espejo, los gestos y el envío real. Estos cambios son posteriores a la build 16 de TestFlight.
+
+## 17/12/2026 — Tinta al cambiar de tema y cuatro prendas de Tenue
+
+- Expo web en Chromium con clóset de ejemplo. A 390 × 844 y 320 × 568 se comprobó la transición desde la esquina superior derecha en [onboarding](evidence/tema-tinta-onboarding-web.png) y [Ajustes](evidence/tema-tinta-ajustes-web.png). Con Reducir movimiento se aplicó el tema sin la onda. Al recargar se conservaron las prendas, las preferencias, los guardados y el historial.
+- La primera prueba detectó que el navegador suspendía la animación mientras esperaba un fotograma dentro del cambio. Tras aplicar el nuevo tema de forma síncrona, se verificó la transición activa a los 230 ms y el tema elegido al terminar.
+- Se seleccionaron Polo, Jeans, Shorts y [Joggers](evidence/tenue-joggers-web.png) desde Más detalles en ambos tamaños. El catálogo incluye 18 capas de tela para 16 tipos de prenda. Los 42 originales previos de trabajo se archivaron localmente fuera de la compilación. Los archivos definitivos están en [tenue-vestido](../assets/garments/tenue-vestido/PROMPTS.md).
+- Pasaron tipos, lint, formato, las 218 pruebas y la exportación de iOS, Android y web. Xcode compiló ThemeInk para el simulador de iOS. Expo Doctor señaló 13 versiones de paquetes distintas de las recomendadas. Se conservó el archivo de bloqueo probado. La animación en iPhone físico sigue pendiente.
+- La [compilación local](deploy-plan.md) terminó con Tenue 1.0.0 (17), de unos 20 MB. Se verificaron la firma, el identificador `mx.rafaleon.outfit`, la configuración del probador y las estadísticas, ThemeInk y las cuatro imágenes dentro del archivo de distribución.
+- EAS marcó como terminado el [envío de la build 17 a Apple](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/submissions/5c6f7fec-f3b2-40f6-b38d-195a676fb882). No se crearon grupos ni se enviaron invitaciones. La consulta del procesamiento en App Store Connect devolvió 401 por sesión vencida. Falta confirmar la descarga y [probar en iPhone](beta-cinco-personas.md).
+
+## 17/12/2026 — Nochebuena
+
+- Se verificaron tipos, lint, formato y las 227 pruebas. La suite de servidores simulados necesitó acceso a loopback. Se exportaron iOS, Android y web. Expo Doctor aprobó 19 de 20 comprobaciones y marcó 13 dependencias con versiones diferentes de las recomendadas. No se modificaron para esta entrega.
+- En Chromium, la exportación web mostró [Hoy en Niebla](evidence/nochebuena-hoy-web.png) a 390 × 844 y [Ajustes en Medianoche](evidence/nochebuena-ajustes-web.png) a 320 × 568. Se comprobó el movimiento de la nieve, la versión estática con Reducir movimiento, el saludo manual, la persistencia al apagar y volver a activar, y que no se repite la animación al recargar el mismo día. Una sesión con fecha de enero no mostró el saludo.
+- Se compiló con Xcode en Debug para un simulador aislado de iPhone 17 Pro, iOS 26.5. Se revisaron la [bienvenida](evidence/nochebuena-ios.png), el [aviso del ícono](evidence/nochebuena-icono-ios.png) y la vuelta al tema habitual al arrancar con preferencias sintéticas distintas. Los registros de iOS mostraron el cambio de identificador de ícono a Nochebuena y de vuelta al primario. La rueda azul es del menú de desarrollo. El interruptor de ícono en un teléfono físico sigue pendiente.
+- La prueba web con reloj simulado comprobó el fin de la animación y la retirada de Nochebuena al pasar del 25 al 26 de diciembre sin recargar la pestaña.
+- Memoria orientativa del proceso de desarrollo en el simulador. Ocho arranques con clóset vacío, cuatro por condición, alternando el orden entre dos tandas. Se muestreó RSS cada medio segundo durante unos 10 y 15 segundos respectivamente, mientras Xcode compilaba. Picos en KiB sin Navidad de 440976, 441280, 479200 y 465600. Con Navidad de 485168, 448816, 484000 y 486112. El rango con Navidad llega más alto. Las tandas se solapan y no aíslan el coste de la animación ni predicen el comportamiento de la versión de distribución en el teléfono. Falta medirla con Instruments en el dispositivo.
+- Compilación local 1.0.0 (18) firmada. Se verificaron el identificador, el ícono principal, la variante Nochebuena, las imágenes, el módulo de apariencia y la configuración del probador. [EAS Submit](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/submissions/d9241103-8e98-437b-8c39-a335f259038d) terminó la entrega a Apple sin solicitar grupos ni enviar invitaciones. La consulta posterior de procesamiento en App Store Connect devolvió 401 por sesión vencida. Pendiente confirmar descarga en TestFlight. El consumo de EAS Build siguió en 13 de 15 iOS antes y después.
+
+## 17/12/2026 — Espejo desde el primer resultado
+
+- Pasaron las 230 pruebas, tipos, lint, formato y la exportación para iOS, Android y web. Los casos nuevos cubren el recorrido circular con una y dos combinaciones y el resultado de una segunda petición con una opción anterior lista, tanto en éxito como en error.
+- En Chromium a 390 × 844 y 320 × 568, con el clóset de ejemplo, se comprobó el paso de Clóset a Espejo, la selección de prendas, la confirmación simulada y el cambio con flechas, arrastre horizontal, toques seguidos y miniaturas. Solo en el navegador de prueba se sustituyó la respuesta simulada por dos archivos de ejemplo para verificar la imagen visible y la vuelta a la original. Se guardaron las prendas del segundo resultado sin registrar uso. [Primer resultado](evidence/espejo-primer-outfit-web.png) y [nueva selección en Medianoche](evidence/espejo-nueva-seleccion-web.png).
+- Con la simulación habitual se probó la confirmación de siete fotos, cancelar, reintentar, comparar y guardar. Se cambió entre los siete temas en ambos tamaños y se inspeccionó [Lino en Nochebuena](evidence/lino-nochebuena-web.png) junto con Niebla y Medianoche.
+- No se usaron fotos personales ni se generaron imágenes con un proveedor real. Queda pendiente probar en un iPhone el encuadre de Apple Vision con fotos nuevas, la reversión del recorte, una generación real y el uso de memoria con siete fotos. Android solo se exportó.
+- Xcode compiló y firmó localmente Tenue 1.0.0 (19). Se verificaron firma, versión, íconos, textos del nuevo Espejo, paleta Lino y configuración pública del probador en el archivo de distribución. Expo Doctor volvió a señalar 13 paquetes con versiones diferentes de las recomendadas. [EAS Submit](https://expo.dev/accounts/rafaelleonal/projects/arma-tu-outfit/submissions/67ff6e2b-75df-4763-9268-cec8dc1dbf39) confirmó la entrega a Apple sin crear grupos ni enviar invitaciones. La sesión de App Store Connect venció y quedó pendiente comprobar la disponibilidad en TestFlight.
+
+## 18/12/2026 — Perchero y espejo durante la espera
+
+- Pasaron las 230 pruebas, la revisión de tipos y lint. En el navegador local a 390 × 844 y 320 × 568, con fotos de ejemplo, se revisaron el guardado individual y en lotes de dos y tres, error de escritura provocado con reintento sin duplicados, cierre automático y salida manual. Se recorrieron los siete temas, Nochebuena y movimiento reducido.
+- En el probador simulado se usaron siete fotos, cancelación, reintento y dos respuestas espaciadas para poder abrir la primera. Se comprobó el guardado de una combinación sin registrar uso.
+- En el simulador de iPhone 17 Pro con iOS 26.5 se revisaron ambas pantallas con estados de prueba en la app de desarrollo existente, en el tema claro y en Medianoche. No se comprobó el flujo nativo completo en un dispositivo físico, Android, VoiceOver ni el proveedor de imágenes real. Sin build de distribución.
+
+## 18/12/2026 — Compatibilidad de las 13 dependencias de Tenue con Expo SDK 58
+
+- La comprobación en línea de Expo señaló 13 diferencias en la instalación de la build 21. Se probaron en una copia separada y se aplicaron al [manifiesto](../package.json) y al [archivo de bloqueo](../pnpm-lock.yaml). Expo pasó de 58.0.20 a 58.1.4, React Native de 0.88.0 a 0.88.2 y las áreas seguras de 5.10.1 a 5.11.1. También se actualizaron los módulos de cámara, constantes, cliente de desarrollo, archivos, vibración, procesamiento de imágenes, ubicación, llavero, pantalla de arranque y barra de estado. React se mantiene en 19.3.0.
+- Con Node 24.12.0 y pnpm 10.33.2 pasaron `pnpm install --frozen-lockfile`, `pnpm exec expo install --check` en línea, `pnpm dlx expo-doctor` (20 de 20), `pnpm typecheck`, `pnpm test` (236 de 236), `pnpm lint` y `pnpm format:check`.
+- En la copia con las mismas versiones y fuentes, `pnpm exec expo export --platform all` generó los tres destinos. Se verificaron los 85 recursos de cada plataforma. Xcode compiló en Release para el simulador de iPhone 17 Pro con iOS 26.5. Se comprobó el [arranque de Tenue](evidence/sdk-58-1/arranque-ios.png), las descripciones de permisos y el ícono alternativo.
+- En el mismo simulador se ejecutaron las funciones de almacenamiento y manipulación de imágenes desde una prueba temporal. Se prepararon siete imágenes de ejemplo para el probador, se recortó una imagen y se guardó un resultado simulado. Tras cerrar y volver a abrir la app se recuperaron la foto base, las seis prendas y la prueba. Al cambiar la foto base o la de una prenda se descartó la coincidencia. Se comprobó la pausa y reactivación de la memoria.
+- La primera copia sin firma de Xcode no pudo escribir en el llavero. Se repitió la prueba con la firma habitual del simulador, un valor ficticio y la opción de accesibilidad de la app. El llavero permitió escribir, leer tras reiniciar y borrar el valor. Tras instalar esta segunda copia sobre la anterior se conservaron las seis prendas y el resultado.
+- Quedaron pendientes el iPhone físico, Android nativo, la captura real, los permisos interactivos, el acceso real con Apple y el envío al proveedor. No se envió ninguna foto ni se generó una nueva versión de distribución. La build 21 de TestFlight conserva las versiones anteriores.

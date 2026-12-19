@@ -20,6 +20,10 @@ Estos ADRs documentan las decisiones estructurales ya implementadas en el protot
 | [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío | Aceptada el 6/12/2026; sin ruta verificada todavía, el flujo solo simula y no envía nada |
 | [016](0016-rutina-y-plan-del-dia.md) | Rutina habitual y plan del día separados de la ocasión; el plan solo vale en su fecha local | Aceptada el 10/12/2026 |
 | [015](0015-calzado-opcional.md) | El calzado es opcional en la base de un outfit; si hay, se incluye | Aceptada el 10/12/2026; ajusta la base de ADR-003 |
+| [017](0017-estadisticas-beta.md) | Analítica opcional de la beta por eventos validados y con permiso revocable | Aceptada para la beta de Tenue |
+| [018](0018-nochebuena.md) | Preferencias de Navidad, saludo local e ícono alternativo de iPhone | Aceptada el 17/12/2026 |
+| [019](0019-memoria-local-del-espejo.md) | Reutilizar pruebas en el iPhone bajo control de la persona | Aceptada el 18/12/2026 |
+| [020](0020-ideas-de-corte.md) | Mis versiones guarda referencias de cortes y peinados sin fotos personales | Aceptada para el prototipo local el 18/12/2026 |
 
 ## Cuándo crear un ADR
 

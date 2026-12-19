@@ -21,7 +21,7 @@ function landing(t: typeof es, theme: string) {
 <div class="pitch">
 <h1>${t.hero}<br>${t.second} <em>${t.accent}</em></h1>
 <p class="intro">${t.intro}</p>
-<a class="cta" href="#steps">${t.explore} <span aria-hidden="true">↓</span></a>
+<a class="cta" href="#video"><span aria-hidden="true">▷</span> ${t.watch}</a>
 </div>
 <fieldset class="dress"><legend class="sr">${t.dress}</legend>
 ${looks.map((_, i) => `<input class="sr" type="radio" id="look${i}" name="look" ${i === 0 ? 'checked' : ''}>`).join('')}
@@ -32,6 +32,13 @@ ${looks.map((name) => art(name)).join('')}
 <div class="looks">${looks.map((name, i) => `<label for="look${i}">${art(name, t.looks[i])}</label>`).join('')}</div>
 <div class="hint" aria-hidden="true">${t.dress}</div>
 </fieldset></section>
+<section class="film wrap" id="video" aria-label="${t.watch}">
+<video width="1280" height="720" controls playsinline preload="none" poster="assets/tenue-cover.jpg" aria-label="${t.filmTitle}">
+<source src="assets/tenue-28s.mp4" type="video/mp4">
+<a href="assets/tenue-28s.mp4">${t.watch}</a>
+</video>
+<details><summary>${t.filmText}</summary><p>${t.transcript}</p></details>
+</section>
 <section id="steps"><div class="wrap"><h2>${t.stepsTitle}</h2>
 <div class="steps">${t.steps.map(([heading, body], i) => `<article><div class="scene">${art(scenes[i])}<span>0${i + 1}</span></div><h3>${heading}</h3><p>${body}</p></article>`).join('')}</div>
 </div></section>

@@ -4,18 +4,21 @@ El nombre visible es Tenue desde el 8/12/2026. El identificador de la app es `mx
 
 App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto individual para aprender desarrollo móvil y comprobar si las sugerencias ayudan en el día a día.
 
-**Estado:** prototipo funcional de Expo con datos locales. Sin cuentas ni publicación en tiendas. Incluye un servidor local opcional para analizar prendas. La utilidad del producto y la disposición a pagar todavía no se han validado.
+La [visión de Tenue](docs/vision.md) explica cómo podría crecer a partir del clóset y qué preguntas guían las decisiones de producto y marca.
+
+**Estado:** prototipo funcional de Expo con datos locales. El clóset funciona sin cuenta ni respaldo en la nube. Las versiones con IA remota pueden pedir una sesión de Apple para analizar prendas o usar el probador. También hay un servidor local opcional para analizar prendas. La utilidad del producto y la disposición a pagar todavía no se han validado.
 
 ## Qué puedes hacer
 
-- Ver una bienvenida con Tenue, el fantasma que guía la app, y responder un onboarding de cinco pasos: tu nombre, el tema, para qué te vistes, tus colores y con qué ropa empezar. Todos son opcionales.
+- Conocer a Tenue en la [bienvenida y los cinco pasos](docs/diseno-personalizacion.md#bienvenida-y-cinco-pasos-con-tenue). El fantasma reacciona a tu nombre, cambia con el tema, se viste según tus actividades y muestra tus colores. Puedes omitir las preguntas y elegir con qué ropa empezar.
 - Usar la app en español o en inglés: sigue el idioma del teléfono, o elige uno en **Ajustes → Idioma** ([ADR-012](docs/adr/0012-idiomas-con-catalogos-tipados.md)).
 - Activar o desactivar la vibración en móvil; las transiciones respetan Reducir movimiento.
+- Del 1 al 25 de diciembre aparece [Nochebuena](docs/diseno-personalizacion.md#nochebuena). En **Mi estilo → Ajustes** se puede apagar la temporada y, en iPhone, elegir si el ícono sigue esas fechas.
 - Personalizar la apariencia con los temas Niebla (por defecto), Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
 - Agregar prendas con lo esencial (categoría y colores; foto y nombre opcionales) y ajustar en **Más detalles** tipo, estampado y corte (opcionales; el tipo depende de la categoría), ocasiones, abrigo, lluvia y estilos. Editar también la disponibilidad, o eliminar una prenda: se van con ella los outfits guardados que la usan, y lo avisa antes.
 - Obtener hasta tres sugerencias con clima automático de Open-Meteo o clima manual, y el plan del día (En casa, Ejercicio, Salidas…), que dura solo ese día; cambiar una prenda o pedir otra combinación.
 - Armar conjuntos por categorías, guardarlos y registrar cuándo los usaste. Guardar y usar son acciones distintas.
-- Ver tu ropa en **Mi clóset** como álbum de stickers, igual para el clóset de ejemplo y para la ropa propia.
+- Explorar **Mi clóset** por estantes de prendas, abrir los outfits guardados y pasar al Espejo. [Comparación de las pantallas](docs/evidence/tenue-estantes/index.html).
 - En iOS 17+ con la build de desarrollo, **Quitar fondo** recorta la foto de una prenda en el teléfono y conserva la original ([ADR-006](docs/adr/0006-recorte-de-fondo-en-dispositivo.md)).
 - Conservar el clóset, preferencias, fotos y uso en el dispositivo. Puedes empezar con ropa propia o elegir una demo identificada como ejemplo, con fotos de prendas recortadas ([créditos](assets/demo/README.md)).
 
@@ -25,15 +28,21 @@ Desde **Mi clóset**, abre una prenda guardada y toca **Combínala**. La app pro
 
 Marca **Quiero usarla más** al editar una prenda. Si encaja con el contexto y la rotación, Hoy puede mostrar un acceso para volver a combinarla.
 
+En **Mi estilo → Cortes y peinados** puedes explorar 18 cortes y 6 peinados por largo, textura y esfuerzo diario. Puedes empezar sin foto, elegir una o tomar una selfie. **Probar cortes** en Espejo abre la imagen de la sesión. Ajusta encuadre, luz y giro. Para un corte, la guía opcional permite marcar entrecejo y barbilla y probar la altura del fleco o del corte. En una app iOS con el módulo actualizado puedes pedir sugerencias de puntos y corregirlas. **Mis versiones** conserva solo la referencia. Los tres dibujos siguen en **Probar los tres dibujos**. [Recorrido y límites](docs/diseno-personalizacion.md#cortes-en-el-espejo) · [Capturas](docs/evidence/cortes-guia/README.md).
+
 En **Mi estilo → Quiero probar**, indica cómo te vistes hoy y cómo quieres verte. La **prueba de colorimetría** compara colores junto a tu selfie, como una prueba con telas, y propone tu paleta; la foto no sale del teléfono ni se guarda ([ADR-010](docs/adr/0010-colorimetria-en-el-dispositivo.md)). Hoy muestra entonces **Algo nuevo**: combina hacia ese objetivo con tu ropa y avisa qué categorías no tienen prendas de ese estilo.
 
 En desarrollo, **Elegir con IA** puede priorizar una opción de Hoy entre conjuntos que ya encajan con el contexto. El proxy local admite OpenRouter con Claude Sonnet 5.5 para comparar esa elección con el orden local. [Configuración para iOS](docs/integraciones.md#elección-de-conjunto-en-hoy) · [Criterios](docs/recomendaciones.md#elección-opcional-con-ia).
 
 En desarrollo, con el servidor local, **Mi estilo → Estilista · IA** arma un look pedido con tus palabras («old money», «rock»), y **Combínala** ofrece pedirlo con esa prenda fija. Muestra un resumen, las prendas tuyas que ya lo sostienen, hasta tres looks que pasan las reglas del clóset (puedes cambiar prendas, guardarlos o registrar el uso) y, aparte, lo que te falta, sin enlaces ni compras. Solo se consulta al tocar **Pedir opinión**: se envían nombre y detalles de las prendas disponibles, nunca fotos. El último look pedido se guarda en tu objetivo de estilo. [Criterios](docs/recomendaciones.md#estilista) · [ADR-013](docs/adr/0013-estilista-con-ia.md).
 
-En desarrollo, el **Probador** muestra tu foto a pantalla completa, deja elegir hasta dos chamarras con foto y compararlas, y termina en «Me pongo esta», que abre Combínala. Se entra desde la bienvenida, Hoy o el detalle de la prenda. Sin backend configurado responde una simulación que no genera imágenes ni envía nada, y las builds de TestFlight o tienda no lo muestran. Con backend, pide iniciar sesión con Apple antes del primer envío y manda cada par de fotos al API, que genera la imagen ([probador con cuenta](docs/integraciones.md#probador-con-cuenta)). [Plan y auditoría](docs/plan-probador.md) · [ADR-014](docs/adr/0014-probador-con-foto-de-la-persona.md), aceptada el 6/12/2026, permite enviar tu foto para generar la prueba cuando exista una ruta verificada.
+En **Hoy**, toca la foto de una combinación ya probada para abrirla en **Espejo**. Si aún no la pruebas, verás la ropa junto a tu espejo: toca **Ver cómo me queda**, o **Poner mi foto** la primera vez. Elige una foto de cuerpo completo. El iPhone intenta centrarte. **Cambiar prendas** abre las categorías. Revisa las imágenes antes de confirmar el envío a los servicios de IA. **Editar** vuelve a las prendas. Desliza para ver otros resultados, mantén la foto para ver la original o toca **Comparar** para elegir entre dos. El corazón guarda el conjunto en Mi estilo. **Me pongo este** registra su uso y vuelve a Hoy, donde puedes deshacerlo.
+
+En **Mi estilo → Ajustes → Tus datos**, **Recordar mis pruebas** empieza activado en iPhone para las pruebas compatibles y permite abrir hasta 20 resultados recientes sin reenviar fotos. Si lo apagas, Tenue respeta tu decisión aunque borres las pruebas. [Antes y después de la confirmación](docs/evidence/espejo-simple/index.html). Solo se recuperan con la misma foto base y las mismas prendas disponibles. **Mi estilo → Ajustes → Tus datos** permite borrar las pruebas o la foto junto con ellas. **Guardar outfit** deja la combinación en **Mi estilo**. Para registrar su uso, abre **Ver guardados**, elige el conjunto y toca **Hoy me lo puse**. [Pantallas y comprobaciones](docs/evidence/tenue-20/index.html) · [Probador remoto](docs/integraciones.md#probador-con-cuenta) · [ADR-019](docs/adr/0019-memoria-local-del-espejo.md).
 
 ## Empezar
+
+El perfil `testflight-photos` ofrece [estadísticas opcionales de la beta](docs/beta-cinco-personas.md). Puedes rechazarlas o dejar de compartirlas desde **Mi estilo → Ajustes → Estadísticas de uso**. PostHog recibe eventos de uso con un identificador aleatorio, sin fotos ni grabaciones. El permiso del probador se pide por separado.
 
 Entorno usado en la validación del 27/10/2026: **Node.js 24.12.0 y pnpm 10.33.2**. Es la combinación comprobada, no una declaración de versión mínima. El clóset y Open-Meteo funcionan sin claves. El análisis opcional necesita un servidor local y una clave de OpenAI que nunca se incluye en Expo.
 
@@ -56,7 +65,7 @@ Para probar el flujo: completa el onboarding, elige **Con el clóset de ejemplo*
 
 ## Clima y análisis de fotos
 
-En **Hoy → Cambiar → Automático** , pulsa **Usar mi ubicación** en iOS/Android o busca la ciudad por nombre. El permiso de ubicación se pide solo al pulsar el botón; se guarda la ciudad, no tu posición, y no hay seguimiento en segundo plano. La app actualiza el clima al abrirse y cada 30 minutos mientras está activa; muestra la hora y usa la sensación térmica para ordenar conjuntos. Un dato de tres horas o más deja de usarse: vuelve al clima manual de respaldo. No promete pronóstico para todo el día. [ADR-005](docs/adr/0005-ubicacion-para-elegir-ciudad.md).
+El clima es automático por defecto. La primera vez que se abre **Hoy** en iOS/Android, la app pide la ubicación aproximada una sola vez y encuentra la ciudad; después solo la pide al pulsar **Usar mi ubicación**. Sin permiso, o en web, Hoy ofrece **Elegir ciudad** y mientras usa el clima manual, que también se puede elegir como modo fijo en **Hoy → Cambiar → Manual**. Se guarda la ciudad, no tu posición, y no hay seguimiento en segundo plano. La app actualiza el clima al abrirse y cada 30 minutos mientras está activa; muestra la hora y usa la sensación térmica para ordenar conjuntos. Un dato de tres horas o más deja de usarse: vuelve al clima manual de respaldo. No promete pronóstico para todo el día. [ADR-005](docs/adr/0005-ubicacion-para-elegir-ciudad.md).
 
 Para habilitar el análisis:
 
@@ -70,7 +79,7 @@ pnpm web
 
 El servidor escucha en `127.0.0.1:8787`. En navegador local no hace falta `.env`; [.env.example](.env.example) permite indicar `EXPO_PUBLIC_AI_API_URL`. Nunca coloques una clave en una variable `EXPO_PUBLIC_`. En un dispositivo físico, `127.0.0.1` es el propio teléfono: esta versión requiere un reenvío local de puerto; no está preparada para exponer el servidor públicamente. Detalles y límites en [integraciones](docs/integraciones.md).
 
-En **Agregar prenda**, elige una foto y pulsa **Analizar foto**. La imagen solo sale del dispositivo tras esa acción. Revisa, corrige y confirma los atributos propuestos; después guarda la prenda. El alta manual sigue disponible si no hay servidor, clave o conexión.
+En **Agregar prenda → Elegir fotos**, selecciona hasta 12 fotos, una prenda por foto y sin personas. **Analizar foto** envía solo las fotos pendientes al servicio indicado. Revisa las sugerencias de nombre, categoría y colores, toca cada fila que necesites corregir y confirma el lote completo al guardar. También puedes completar todo a mano.
 
 ## Build de desarrollo (iOS)
 
@@ -144,6 +153,11 @@ Límites actuales que afectan el uso:
 - Sin tendencias, compras, pagos ni aprendizaje de gustos. La IA asiste en nombre, categoría, colores, tipo, estampado y corte de una prenda. En desarrollo también puede elegir entre conjuntos válidos y, como estilista, proponer looks con tu ropa; no conoce tendencias actuales y lo que falta es solo una descripción. Las restricciones de colores aplican a sugerencias e intercambios; el armado manual permite elegir entre las prendas disponibles.
 
 ## Web informativa de Tenue
+
+- [Landing pública](https://tenue-mx.pages.dev/) alojada en Cloudflare Pages. [Cómo actualizarla](website/README.md).
+- [Presentación de 28 segundos](docs/presentacion-tenue/README.md) con el video para YouTube, la portada y la versión web.
+- [Primer mes de difusión](docs/marketing-tenue.md) con canales, calendario y textos propuestos.
+- [Moda circular](docs/moda-circular.md) con una prueba de reventa entre personas antes de implementar transacciones.
 
 `pnpm build:site` genera la portada y los términos en español e inglés en `website/dist/`. Abre `index.html` para revisarlos. Son páginas estáticas, separadas de Expo y del documento del clóset. [Fuentes, imágenes y publicación](website/README.md).
 

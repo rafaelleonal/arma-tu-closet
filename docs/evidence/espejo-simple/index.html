@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tenue · Ver cómo me queda</title>
+  <style>
+    :root {
+      color: #19233d;
+      background: #f5f3ed;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(#23325712 1px, transparent 1px) 0 0 /16px 16px;
+    }
+    main {
+      max-width: 1060px;
+      padding: 38px 32px 40px;
+      margin: auto;
+    }
+    header,
+    nav,
+    section,
+    figure,
+    figcaption,
+    .brand {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #dcdad0;
+      padding-bottom: 19px;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: -1.5px;
+      gap: 9px;
+    }
+    .ghost {
+      position: relative;
+      width: 22px;
+      height: 31px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(#1d2d55 50%, transparent);
+    }
+    .ghost::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 9px;
+      width: 3px;
+      height: 5px;
+      background: #fff;
+      border-radius: 100%;
+      box-shadow: 6px 0 white;
+    }
+    header small {
+      font-size: 13px;
+      color: #565f73;
+    }
+    nav {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 22px auto 26px;
+    }
+    button {
+      font: inherit;
+      font-weight: 500;
+      font-size: 14px;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      padding: 0 16px;
+      border-radius: 24px;
+      border: 1px solid transparent;
+      min-height: 44px;
+    }
+    button:hover {
+      border-color: #bcc1ca;
+    }
+    button[aria-pressed='true'] {
+      color: #fff;
+      background: #1a2646;
+    }
+    section {
+      justify-content: center;
+      gap: clamp(24px, 6vw, 64px);
+      align-items: flex-start;
+    }
+    figure {
+      margin: 0;
+      gap: 16px;
+      flex-direction: column;
+      max-width: 100%;
+    }
+    figcaption {
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+    figure a {
+      display: block;
+      max-width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px #19233d14,
+        0 14px 36px #1b243515;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      width: min(320px, 36vh);
+    }
+    p {
+      line-height: 1.5;
+      text-align: center;
+      margin: 28px auto 0;
+      max-width: 620px;
+      color: #4c566c;
+      font-size: 15px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #5b6476;
+      margin: 14px 0;
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (max-width: 680px) {
+      main {
+        padding: 18px 14px;
+      }
+      section {
+        gap: 24px;
+        flex-direction: column;
+        align-items: center;
+      }
+      section figure:last-child {
+        order: -1;
+      }
+      button {
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      nav {
+        margin: 10px auto 18px;
+        gap: 2px;
+      }
+      img {
+        width: min(350px, 90vw);
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="brand"><span class="ghost"></span>Tenue</span
+      ><small>Probador · Confirmación</small>
+    </header>
+    <nav aria-label="Vistas de la confirmación"></nav>
+    <section aria-live="polite">
+      <figure>
+        <figcaption>Antes</figcaption>
+        <a href="antes.png"
+          ><img
+            src="antes.png"
+            alt="Confirmación con pregunta, enlace de privacidad e interruptor"
+        /></a>
+      </figure>
+      <figure>
+        <figcaption id="title">Ahora</figcaption>
+        <a id="zoom" href="ahora.png"
+          ><img
+            id="screen"
+            src="ahora.png"
+            alt="Foto de cuerpo completo y confirmación breve"
+        /></a>
+      </figure>
+    </section>
+    <p id="caption"></p>
+    <footer>
+      Fotos de ejemplo · Toca una captura para verla a tamaño completo.
+    </footer>
+  </main>
+  <script>
+    const views = [
+      [
+        'Comparar',
+        'ahora',
+        'Ahora',
+        'La foto queda al frente. Edita las prendas o elige «Ver cómo me queda».',
+      ],
+      [
+        'iPhone',
+        'iphone',
+        'Simulador · iPhone 17 Pro',
+        'Cada prueba nueva requiere confirmación. Las que ya tienes en este iPhone se abren sin reenviar fotos.',
+      ],
+      [
+        'Privacidad',
+        'privacidad',
+        'Detalle del envío',
+        'Toca el aviso o el icono de información para consultar quién recibe tus fotos.',
+      ],
+      [
+        'Ajustes',
+        'ajustes',
+        'Recordar mis pruebas',
+        'Detalle de Mi estilo → Ajustes → Tus datos. Puedes ver hasta 20 pruebas recientes sin conexión.',
+      ],
+      [
+        'En pausa',
+        'ajustes-pausa',
+        'Memoria desactivada',
+        'Si apagas esta opción se dejan de guardar las pruebas nuevas. Puedes borrar las anteriores por separado.',
+      ],
+      [
+        '7 fotos',
+        'compacto',
+        'Dos outfits · 320 × 568',
+        'Una foto base y seis prendas. El botón indica que se generarán dos imágenes.',
+      ],
+      [
+        'Medianoche',
+        'noche',
+        'Medianoche',
+        'El fantasma acompaña la acción con el color del tema.',
+      ],
+      [
+        'English',
+        'english',
+        'One fitting · English',
+        'This example shows a one-day retention period.',
+      ],
+    ];
+    function select(n) {
+      const [, file, title, note] = views[n];
+      document.querySelector('figure').hidden = !!n;
+      document.getElementById('screen').src = file + '.png';
+      document.getElementById('screen').alt = title + '. ' + note;
+      document.getElementById('zoom').href = file + '.png';
+      document.getElementById('title').textContent = title;
+      document.getElementById('caption').textContent = note;
+      document
+        .querySelectorAll('button')
+        .forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+      document.documentElement.lang = n === 7 ? 'en' : 'es-MX';
+    }
+    views.forEach(([label], i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => select(i));
+      document.querySelector('nav').append(b);
+    });
+    select(0);
+  </script>
+</html>

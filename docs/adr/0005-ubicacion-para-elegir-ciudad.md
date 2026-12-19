@@ -4,6 +4,7 @@
 - Estado: aceptada para el prototipo local
 - Sustituye: la frase «No pedir GPS» de [ADR-004](0004-servicios-externos-opcionales.md); el resto de ADR-004 sigue vigente
 - Alcance: `expo-location`, permiso en primer plano y selección de ciudad
+- Ampliación del 19/12/2026, pedida por el titular: el clima es **automático por defecto**. Con el clima en Automático y sin ciudad, la primera visita a Hoy abre el permiso del sistema sin pulsar un botón, una sola vez; tras cualquier respuesta, la app solo vuelve a pedirlo desde **Usar mi ubicación**. Con el permiso ya concedido busca la ciudad en silencio. Sustituye «solo al pulsarlo» y la alternativa descartada de pedirlo al abrir la app: aquí se pide en Hoy, donde se usa el dato, y no durante el onboarding. `weather.modeChosen` (opcional en v3) marca el modo elegido por la persona para no cambiar un Manual explícito. Qué se guarda y qué se envía no cambia.
 
 ## Contexto
 
