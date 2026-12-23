@@ -165,7 +165,11 @@ function Shelf({
           {name}
         </Text>
         <Text style={{ color: p.muted, fontSize: short ? 12 : 14 }}>
-          {compact ? items.length : stock}
+          {compact && available !== items.length
+            ? `${available}/${items.length}`
+            : compact
+              ? available
+              : stock}
         </Text>
       </Pressable>
     </Animated.View>

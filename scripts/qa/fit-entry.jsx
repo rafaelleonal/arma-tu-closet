@@ -32,6 +32,9 @@ const store = createFitNoteStore({
     }
     current = value;
   },
+  async removeItem() {
+    current = null;
+  },
 });
 
 const photo = '__QA_PHOTO__';

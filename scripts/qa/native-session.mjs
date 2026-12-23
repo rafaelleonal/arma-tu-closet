@@ -36,9 +36,7 @@ export async function journey(html, opts = {}) {
   async function click(label) {
     const el = find(label);
     assert.notEqual(el.getAttribute('aria-disabled'), 'true', label);
-    const opens =
-      root().matches('[data-testid="native-review"]') &&
-      !label.startsWith('Quitar');
+    const opens = root().matches('[data-testid="native-review"]');
     el.click();
     await settle();
     if (opens) {

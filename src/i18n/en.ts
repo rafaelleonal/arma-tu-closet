@@ -218,6 +218,7 @@ export const en: Copy = {
     manual: 'Manual weather',
     rain: 'Rain',
     dry: 'No rain',
+    waiting: 'Manual until updated',
     apply: 'See outfits',
   },
   occasions: {
@@ -390,7 +391,6 @@ export const en: Copy = {
       'one-piece': 'One-pieces',
       accessory: 'Accessories',
     },
-    itemCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,
     all: 'All',
     edit: (name: string) => `Edit ${name}`,
     title: 'My closet',
@@ -464,7 +464,7 @@ export const en: Copy = {
     wears: (count: number) => `${count} ${count === 1 ? 'wear' : 'wears'}`,
     rotationHint: 'I use what you wore to vary your next outfits.',
     favoriteHint: 'Keep the idea for another day.',
-    wearHint: 'Adds one wear. You can undo it in Today.',
+    wearHint: 'Adds one wear today to each item.',
     understood: 'Got it',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
@@ -531,6 +531,10 @@ export const en: Copy = {
   demo: {
     banner: 'EXAMPLE CLOSET',
     useMine: 'Use my clothes',
+    confirm:
+      'This removes the example items and the saved outfits that use them. Your clothes stay.',
+    keep: 'Keep',
+    leave: 'Remove example',
   },
   outfit: {
     save: 'Save outfit',
@@ -820,7 +824,6 @@ export const en: Copy = {
   saved: {
     title: 'Saved',
     open: (names: string) => `Open saved outfit: ${names}`,
-    byYou: 'Made by you',
     saved: 'Saved',
     items: (count: number) => `${count} items`,
     empty:
@@ -838,9 +841,7 @@ export const en: Copy = {
     save: 'Save styles',
     removeOne: 'Remove one to choose another.',
     current: 'How I dress',
-    currentEmpty: 'Choose your styles',
     goal: 'I want to try',
-    goalEmpty: 'Choose how you want to look',
     edit: 'Edit',
     choose: 'Choose',
     full: 'Up to 3. Remove one to choose another.',
@@ -855,7 +856,6 @@ export const en: Copy = {
   stylist: {
     title: 'Stylist',
     entry: 'Stylist · AI',
-    entryEmpty: 'Ask for a look in your own words',
     ask: 'Ask',
     fromCombine: 'Ask the stylist for a look',
     lookLabel: 'What look are you after?',

@@ -104,10 +104,30 @@ test('a candidate never turns an empty or irrelevant closet into a personal outf
   assert.deepEqual(
     comparePurchase(
       [item('top', 'top')],
-      { category: 'one-piece', color: 'azul' },
+      { category: 'shoes', color: 'azul' },
       context,
     ),
     [],
+  );
+});
+
+test('a dress without shoes to match stands alone and still compares with one owned', () => {
+  const candidate = { category: 'one-piece', color: 'azul' } as const;
+  assert.deepEqual(comparePurchase([item('top', 'top')], candidate, context), [
+    { owned: [] },
+  ]);
+  const [alone] = comparePurchase(
+    [item('dress', 'one-piece')],
+    candidate,
+    context,
+  );
+  assert.deepEqual(alone.owned, []);
+  assert.equal(alone.alternative?.id, 'dress');
+  // With shoes, the outfit with the person's clothes is the only answer.
+  const paired = comparePurchase([item('shoes', 'shoes')], candidate, context);
+  assert.deepEqual(
+    paired.map((look) => look.owned.map((x) => x.id)),
+    [['shoes']],
   );
 });
 

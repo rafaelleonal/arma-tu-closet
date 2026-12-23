@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { seedWardrobe, type Outfit, type WardrobeItem } from '../src/domain';
-import { placeSwap } from '../src/hooks/useDeckSwaps';
+import {
+  fingerprint,
+  seedWardrobe,
+  type Outfit,
+  type WardrobeItem,
+} from '../src/domain';
+import { placeSwap, swapTakesPin } from '../src/hooks/useDeckSwaps';
 import { savedOutfitsWith, withoutItem } from '../src/screens/actions';
 import {
   createLocalData,
@@ -147,4 +152,17 @@ test('a swap that repeats another page, or whose idea is gone, is not placed', (
     null,
   );
   assert.equal(placeSwap(ideas, {}, 'idea-gone', swapped), null);
+});
+
+test('a swap on the outfit chosen before stays on its page after undoing the wear', () => {
+  const [tee, , jeans, shoes] = closet().items;
+  const from = outfit('idea-tee', [tee, jeans, shoes]);
+  const pinned = { ...from, id: fingerprint(from.items) };
+  assert.equal(swapTakesPin(true, from, pinned), true);
+  // Another page keeps its own swap and leaves the chosen outfit first.
+  const other = outfit('idea-other', [tee, jeans]);
+  assert.equal(swapTakesPin(true, other, pinned), false);
+  assert.equal(swapTakesPin(true, from), false);
+  // Without a place on the deck, the swap is shown first so it is not lost.
+  assert.equal(swapTakesPin(false, other, pinned), true);
 });

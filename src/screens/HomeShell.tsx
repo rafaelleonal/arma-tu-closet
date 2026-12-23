@@ -10,7 +10,11 @@ import type { Outfit } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { useWeather } from '../weather/useWeather';
 import type { Autosave } from '../hooks/useAutosave';
-import { useDeckSwaps } from '../hooks/useDeckSwaps';
+import {
+  swapTakesPin,
+  useDeckSwaps,
+  type DeckSwaps,
+} from '../hooks/useDeckSwaps';
 import type { UpdateData } from '../hooks/useLocalData';
 import type { useRecommendations } from '../hooks/useRecommendations';
 import {
@@ -36,7 +40,7 @@ import { HomeFooter } from './HomeFooter';
 import { ClosetScreen } from './ClosetScreen';
 import { StyleScreen } from './StyleScreen';
 import { TodayScreen } from './TodayScreen';
-import { useDailyChoice } from './useDailyChoice';
+import { useDailyChoice, type DailyChoice } from './useDailyChoice';
 import type { TodayIntent } from '../components/try-on/intent';
 
 import { HomeMirror } from './HomeMirror';
@@ -60,7 +64,6 @@ export function HomeShell(props: HomeShellProps) {
   const { palette } = useUI();
   const t = useCopy();
   const contentScroll = useContentScroll(tab);
-  const demoReady = () => autosave.noticeAfterSave(t.notices.demoReady);
   const [editor, setEditor] = useState<Editor>(null);
   const [contextOpen, setContextOpen] = useState<'plan' | 'city'>();
   const [manualOpen, setManualOpen] = useState(false);
@@ -110,10 +113,9 @@ export function HomeShell(props: HomeShellProps) {
                 onTab={onTab}
                 onAdd={() => setEditor('capture')}
                 onEditContext={setContextOpen}
-                onSwap={(swap, outfit) => {
-                  if (!swap.ideaId || !deckSwaps.keep(swap.ideaId, outfit))
-                    choice.focus(outfit, true);
-                }}
+                onSwap={(swap, outfit) =>
+                  landSwap(deckSwaps, choice, swap, outfit)
+                }
                 onCombine={setCombineItemId}
                 choice={choice}
                 covered={!!tryOn}
@@ -132,7 +134,7 @@ export function HomeShell(props: HomeShellProps) {
                 onOpen={setSelectedOutfit}
                 previewCloset={!!qa.items}
                 onTryOn={() => setTryOn({})}
-                onDemoReady={demoReady}
+                autosave={autosave}
               />
             ) : null}
             {tab === 'style' ? (
@@ -256,6 +258,17 @@ export function HomeShell(props: HomeShellProps) {
       ) : null}
     </SafeAreaView>
   );
+}
+
+/** A swap stays on the page it was made on, and in the chosen outfit when that was the page. */
+function landSwap(
+  deck: DeckSwaps,
+  choice: DailyChoice,
+  { ideaId, outfit: from }: SwapTarget,
+  outfit: Outfit,
+) {
+  const kept = !!ideaId && deck.keep(ideaId, outfit);
+  if (swapTakesPin(kept, from, choice.pinned)) choice.focus(outfit, true);
 }
 
 function contentStyle(tab: Tab) {

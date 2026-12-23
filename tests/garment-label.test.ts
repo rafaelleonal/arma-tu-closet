@@ -178,3 +178,43 @@ test('only explicit alternatives become choices, independently of any fit', () =
   ])
     assert.deepEqual(printedSizes(rows), expected);
 });
+
+test('sizes printed in Mexico, by waist and length, in halves or with their region', () => {
+  for (const [row, size] of [
+    ['Talla: CH', 'CH'],
+    ['TALLA G', 'G'],
+    ['Talla: EG', 'EG'],
+    ['Talla: 32x30', '32x30'],
+    ['Size: W32 L30', 'W32 L30'],
+    ['Talla: 26.5', '26.5'],
+    ['TALLA M (38)', 'M'],
+    ['Talla: MEX 28', '28'],
+    ['Size: EUR M', 'M'],
+  ])
+    assert.equal(parseGarmentLabel([row]).size, size, row);
+  // Two systems in one row, or a list of letters, still need the person's answer.
+  for (const row of ['Talla: MEX 28/38', 'Talla: CH M G', 'Size chart'])
+    assert.equal(parseGarmentLabel([row]).size, '', row);
+  assert.equal(
+    parseGarmentLabel(['BRUMA', 'REF. BR-1420', 'EUR M', 'USA M']).size,
+    'M',
+  );
+  assert.deepEqual(printedSizes(['Tallas: CH M G EG']), ['CH', 'M', 'G', 'EG']);
+});
+
+test('store copy and legal notices are not a brand or a model', () => {
+  for (const rows of [
+    ['MODEL WEARS SIZE S'],
+    ['Model', 'wears size S'],
+    ['Model: is wearing a size M'],
+    ['MODEL 178 cm'],
+    ['MARCA REGISTRADA'],
+    ['Marca', 'Registrada'],
+    ['BRAND NEW'],
+  ]) {
+    const { brand, model } = parseGarmentLabel(rows);
+    assert.deepEqual([brand, model], ['', ''], rows.join(' / '));
+  }
+  assert.equal(parseGarmentLabel(['MODELO 1420']).model, '1420');
+  assert.equal(parseGarmentLabel(['Marca Zara']).brand, 'Zara');
+});

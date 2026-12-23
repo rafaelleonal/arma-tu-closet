@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { WardrobeIcon } from '../WardrobeIcon';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { STYLE_IDS, type StyleId } from '../../domain';
 import { useCopy } from '../../i18n';
 import { useFeedback } from '../Feedback';
@@ -48,6 +54,10 @@ export function StylePicker({
               onPress={() => {
                 if (!selected && value.length >= MAX_STYLES) {
                   setFull(true);
+                  // iOS has no live regions: VoiceOver has to be told.
+                  AccessibilityInfo.announceForAccessibility(
+                    grid ? t.styleBoard.removeOne : t.styleBoard.full,
+                  );
                   return;
                 }
                 feedback.selection();

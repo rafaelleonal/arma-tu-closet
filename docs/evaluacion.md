@@ -1,5 +1,14 @@
 # Tenue en tienda · 01 E
 
+## Correcciones a la build 28 · 22 de diciembre de 2026
+
+La build 28 (etiqueta `build-28`) se auditó sin cambios y Rafael la probó en su iPhone. Guardó una idea y no la encontró. Después de corregir:
+
+- **Automático:** 345 pruebas, tipos, lint, formato, `qa:docs`, `qa:app`, `qa:fit`, `qa:review` y `qa:release`. Cubren ideas que sobreviven al cierre y a un cambio de carpeta, fallos de escritura, datos dañados, límite y borrado.
+- **Simulador iPhone 17 (iOS 26.5),** con la build de desarrollo del 19/12 y el código nuevo: elegir foto, guardar la idea, cerrar la app por completo, reabrirla, encontrar la idea con su foto en **Para después**, abrirla y dejarla pasar. El archivo de la foto se borró y el clóset no cambió.
+- **Web a 375 px:** en Niebla, **Mis tallas** sin tallas, confirmación del clóset de ejemplo, guardar y reabrir una idea en memoria. En Medianoche, **Para después**, la combinación y las opciones de cambio en Hoy.
+- **Sin verificar:** iPhone físico, recorte y lector de etiquetas (esa build no los incluye), el paso de la hoja de compra al Espejo dentro de la misma ventana y VoiceOver.
+
 ## Mis tallas en desarrollo
 
 ### De la foto a la combinación · 22 de diciembre de 2026

@@ -17,6 +17,10 @@ import type { FitSetup } from './FitScope';
 
 type Props = {
   setup: FitSetup;
+  /** Nothing saved yet: says what the sizes are for. */
+  first: boolean;
+  /** Only with clothes of the person's own to choose from. */
+  onCloset?: () => void;
   onRead: (label: GarmentLabel, options: string[]) => void;
   onManual: () => void;
 };
@@ -41,7 +45,13 @@ async function extract(
     : undefined;
 }
 
-export function LabelSource({ onRead, onManual, setup }: Props) {
+export function LabelSource({
+  onRead,
+  onManual,
+  onCloset,
+  first,
+  setup,
+}: Props) {
   const c = useFitCopy();
   const copy = useCopy().purchase;
   const { palette: p, s } = useUI();
@@ -89,7 +99,16 @@ export function LabelSource({ onRead, onManual, setup }: Props) {
       >
         {c.lead}
       </Text>
+      {first && <Text style={s.subtitle}>{c.why}</Text>}
       <View style={{ gap: 2 }}>
+        {onCloset && (
+          <Action
+            icon="hanger"
+            label={c.owned}
+            disabled={photo.busy}
+            onPress={onCloset}
+          />
+        )}
         {available && (
           <>
             <Action
@@ -118,7 +137,7 @@ export function LabelSource({ onRead, onManual, setup }: Props) {
           {copy[photo.error]}
         </Text>
       )}
-      <Text style={s.subtitle}>{disclosure}</Text>
+      <Text style={s.subtitle}>{available ? disclosure : c.device}</Text>
     </View>
   );
 }

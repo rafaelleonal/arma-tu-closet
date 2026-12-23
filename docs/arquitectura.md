@@ -23,7 +23,7 @@ La disponibilidad y los colores excluidos son restricciones. Clima, ocasión y r
 
 ## Mis tallas en desarrollo
 
-La [hoja privada](../src/components/fit-notes/FitEntry.tsx) consume un almacén local independiente del documento del clóset. El adaptador del lector usa Vision solo si está disponible en iOS Debug. El dominio interpreta texto sin red y la persona confirma cada referencia. La app no infiere medidas ni cambia los conjuntos sugeridos. Ver [ADR-021](adr/0021-referencias-de-talla.md).
+La [hoja privada](../src/components/fit-notes/FitEntry.tsx) consume un almacén local independiente del documento del clóset. El adaptador del lector usa Vision en iOS Debug y en la beta `testflight-shop`. Las ideas de compra tienen otro almacén con sus fotos ([ADR-023](adr/0023-ideas-de-compra-guardadas.md)). El dominio interpreta texto sin red y la persona confirma cada referencia. La app no infiere medidas ni cambia los conjuntos sugeridos. Ver [ADR-021](adr/0021-referencias-de-talla.md).
 
 ## Servicios opcionales
 

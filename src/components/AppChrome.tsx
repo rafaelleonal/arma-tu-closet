@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -181,26 +181,47 @@ export function FloatingNotice({
   );
 }
 
+/** Leaving the example deletes the saved outfits that use it, so it asks once. */
 export function DemoBanner({ onStart }: { onStart: () => void }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
+  const [asking, setAsking] = useState(false);
   const t = useCopy();
-  return (
-    <View style={styles.demo}>
-      <Text
-        style={{ color: palette.green, flex: 1, fontSize: 11, lineHeight: 17 }}
-      >
-        {t.demo.banner}
+  const action = (label: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{ minHeight: 44, justifyContent: 'center' }}
+    >
+      <Text style={{ fontSize: 13, color: palette.rust, fontWeight: '600' }}>
+        {label}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onStart}
-        style={{ padding: 10 }}
+    </Pressable>
+  );
+  return (
+    <View style={[styles.demo, asking && { flexWrap: 'wrap', columnGap: 24 }]}>
+      <Text
+        accessibilityRole={asking ? 'alert' : undefined}
+        style={[
+          { color: palette.green, flex: 1, fontSize: 12, lineHeight: 17 },
+          asking && {
+            flexBasis: '100%',
+            paddingTop: 10,
+            color: palette.ink,
+            fontSize: 13,
+          },
+        ]}
       >
-        <Text style={{ fontSize: 11, color: palette.rust, fontWeight: '600' }}>
-          {t.demo.useMine}
-        </Text>
-      </Pressable>
+        {asking ? t.demo.confirm : t.demo.banner}
+      </Text>
+      {asking ? (
+        <>
+          {action(t.demo.keep, () => setAsking(false))}
+          {action(t.demo.leave, onStart)}
+        </>
+      ) : (
+        action(t.demo.useMine, () => setAsking(true))
+      )}
     </View>
   );
 }
@@ -263,8 +284,7 @@ const createStyles = (palette: Palette) =>
     },
     demo: {
       backgroundColor: palette.wash,
-      paddingLeft: 14,
-      paddingRight: 4,
+      paddingHorizontal: 14,
       paddingVertical: 4,
       flexDirection: 'row',
       alignItems: 'center',

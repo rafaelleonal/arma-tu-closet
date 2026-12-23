@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 import type { LocalData } from '../storage/local';
 import type { UpdateData } from '../hooks/useLocalData';
 import { AccountSettings } from '../components/AccountSettings';
@@ -14,6 +14,16 @@ import { useTryOnRoute } from '../hooks/useAccount';
 import { useGarmentAnalysis } from '../hooks/useGarmentAnalysis';
 import { useStylistAvailable } from '../hooks/useStylist';
 import { useCopy } from '../i18n';
+
+/* eslint-disable @typescript-eslint/no-require-imports -- Same rule as Mi clóset: other builds must not carry this flow. */
+const ShoppingDataSetting =
+  __DEV__ ||
+  (process.env.EXPO_PUBLIC_TENUE_SHOPPING_BETA === '1' && Platform.OS === 'ios')
+    ? (
+        require('../components/fit-notes/ShoppingDataSetting') as typeof import('../components/fit-notes/ShoppingDataSetting')
+      ).ShoppingDataSetting
+    : null;
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 const ROTATION_DAYS = [0, 3, 7, 14];
 
@@ -106,6 +116,7 @@ export function SettingsSheet({
           <Text style={note}>{t.settings.dataPrivacyTryOn}</Text>
         ) : null}
         <SavedPhotoSetting />
+        {ShoppingDataSetting && <ShoppingDataSetting />}
         <WearCount
           own={data.items.filter((item) => !item.isDemo).length}
           count={data.wearHistory.length}

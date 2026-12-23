@@ -1,45 +1,50 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import type { Context, WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
+import {
+  createMemoryIdeaStore,
+  type Idea,
+  type IdeaStore,
+} from '../../storage/purchaseIdeas';
 import { WardrobeIcon } from '../WardrobeIcon';
 import { useUI } from '../ui';
+import { IdeaStrip } from './IdeaStrip';
 import { PurchaseSheet } from './PurchaseSheet';
 import type { PurchaseDraft } from './purchaseDraft';
-import { discardSessionPhotos } from '../../storage/sessionPhotos';
+import { useIdeas } from './useIdeas';
 
 export type ClosetSnapshot = { items: WardrobeItem[]; context: Context };
+type Props = ClosetSnapshot & {
+  /** Without one, ideas last only while this screen is open. */
+  store?: IdeaStore;
+  onNotice?: (message: string) => void;
+};
 
 /** Read-only by construction: this flow never receives an updater or an outfit action. */
-export function PurchaseEntry(props: ClosetSnapshot) {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<PurchaseDraft>();
-  const [restoring, setRestoring] = useState(false);
-  const saved = useRef<PurchaseDraft | undefined>(undefined);
-  useEffect(
-    () => () => {
-      if (saved.current?.uri) void discardSessionPhotos([saved.current.uri]);
-    },
-    [],
-  );
-  function save(next?: PurchaseDraft) {
-    const previous = saved.current;
-    if (previous?.uri && previous.uri !== next?.uri)
-      void discardSessionPhotos([previous.uri]);
-    saved.current = next;
-    setDraft(next);
-  }
+export function PurchaseEntry({ store, onNotice, ...closet }: Props) {
+  const [ideaStore] = useState(() => store ?? createMemoryIdeaStore());
+  const saved = useIdeas(ideaStore);
+  const [open, setOpen] = useState<{ draft?: PurchaseDraft }>();
   const { palette: p, s } = useUI();
   const copy = useCopy();
   const t = copy.purchase;
+  async function save(draft: PurchaseDraft) {
+    await saved.save(draft, draft.id);
+    onNotice?.(t.ideaSaved);
+  }
+  async function remove(id: string) {
+    try {
+      await saved.remove(id);
+    } catch {
+      onNotice?.(t.ideaNotRemoved);
+    }
+  }
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        onPress={() => {
-          setRestoring(false);
-          setOpen(true);
-        }}
+        onPress={() => setOpen({})}
         style={({ pressed }) => [
           s.row,
           {
@@ -73,62 +78,39 @@ export function PurchaseEntry(props: ClosetSnapshot) {
         </View>
         <WardrobeIcon name="next" size={17} color={p.muted} />
       </Pressable>
-      {draft && (
+      {saved.status === 'failed' && (
         <View style={[s.row, { marginBottom: 16, gap: 12 }]}>
+          <Text accessibilityRole="alert" style={[s.subtitle, { flex: 1 }]}>
+            {t.ideasUnavailable}
+          </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => {
-              setRestoring(true);
-              setOpen(true);
-            }}
-            style={({ pressed }) => [
-              s.row,
-              { flex: 1, minHeight: 56, gap: 12, opacity: pressed ? 0.65 : 1 },
-            ]}
+            onPress={saved.retry}
+            style={{ minHeight: 44, justifyContent: 'center' }}
           >
-            {draft.listing ? (
-              <Image
-                source={require('../../../assets/demo/chamarra-mezclilla.png')}
-                style={{ width: 42, height: 48 }}
-                resizeMode="contain"
-                accessible={false}
-              />
-            ) : (
-              <WardrobeIcon name="hanger" color={p.ink} size={26} />
-            )}
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ color: p.muted, fontSize: 13 }}>{t.forLater}</Text>
-              <Text style={{ color: p.ink, fontSize: 15, fontWeight: '500' }}>
-                {draft.listing
-                  ? copy.listing.shortTitle
-                  : (draft.name ?? copy.categories[draft.candidate.category])}
-              </Text>
-            </View>
-            <WardrobeIcon name="next" color={p.muted} size={16} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => save()}
-            style={{
-              minHeight: 44,
-              justifyContent: 'center',
-              paddingHorizontal: 8,
-            }}
-          >
-            <Text style={{ color: p.muted, fontSize: 14 }}>
-              {t.removeDraft}
+            <Text style={{ color: p.rust, fontSize: 15 }}>
+              {copy.common.retry}
             </Text>
           </Pressable>
         </View>
       )}
+      <IdeaStrip
+        ideas={saved.ideas}
+        onOpen={(idea: Idea) =>
+          void saved.open(idea).then((draft) => setOpen({ draft }))
+        }
+      />
       {open && (
         <PurchaseSheet
-          {...props}
-          initialDraft={restoring ? draft : undefined}
-          replacing={!!draft && !restoring}
+          {...closet}
+          initialDraft={open.draft}
+          keepsIdeas={ideaStore.persistent}
           onSaveDraft={save}
-          onDiscardDraft={() => save()}
-          onClose={() => setOpen(false)}
+          onDiscardDraft={(id) => void remove(id)}
+          onClose={() => {
+            setOpen(undefined);
+            saved.release();
+          }}
         />
       )}
     </>

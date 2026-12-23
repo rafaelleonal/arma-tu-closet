@@ -1,6 +1,7 @@
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Outfit, WardrobeItem, Context } from '../domain';
+import type { Autosave } from '../hooks/useAutosave';
 import type { UpdateData } from '../hooks/useLocalData';
 import { DemoBanner } from '../components/AppChrome';
 import { Shelves } from '../components/closet/Shelves';
@@ -37,7 +38,7 @@ export function ClosetScreen({
   onOpen,
   onTryOn,
   previewCloset,
-  onDemoReady,
+  autosave,
 }: {
   items: WardrobeItem[];
   context: Context;
@@ -48,7 +49,7 @@ export function ClosetScreen({
   onOpen: (o: Outfit) => void;
   onTryOn: () => void;
   previewCloset: boolean;
-  onDemoReady: () => void;
+  autosave: Pick<Autosave, 'setNotice' | 'noticeAfterSave'>;
 }) {
   const { palette: p } = useUI();
   const tryOnAvailable = useTryOnAvailable();
@@ -107,6 +108,7 @@ export function ClosetScreen({
           items={items}
           context={context}
           previewCloset={previewCloset}
+          onNotice={autosave.setNotice}
         />
       )}
       {!items.length && <MirrorDemo />}
@@ -118,7 +120,7 @@ export function ClosetScreen({
             update((current) =>
               current.items.length ? current : withDemo(current, t.demoNames),
             );
-            onDemoReady();
+            autosave.noticeAfterSave(t.notices.demoReady);
           }}
         />
       ) : (
@@ -128,6 +130,7 @@ export function ClosetScreen({
             saved={previewCloset ? [] : saved}
             onOpen={onOpen}
             onEdit={onEdit}
+            onAdd={onAdd}
             onTryOn={tryOnAvailable && !previewCloset ? onTryOn : undefined}
           />
           {cutout.pending || cutout.progress ? (

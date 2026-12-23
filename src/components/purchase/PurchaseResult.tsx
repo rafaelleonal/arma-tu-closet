@@ -37,7 +37,11 @@ type Props = ClosetSnapshot & {
   onPass: () => void;
   onFit: (owned: WardrobeItem[]) => void;
   onSave?: (owned: WardrobeItem[]) => void;
-  replacing?: boolean;
+  /** How saving stands: restored idea, in progress, failed. */
+  idea: Pick<
+    React.ComponentProps<typeof PurchaseActions>,
+    'restored' | 'keeps' | 'saving' | 'error'
+  >;
 };
 
 export function PurchaseResult({
@@ -61,7 +65,7 @@ export function PurchaseResult({
   onPass,
   onFit,
   onSave,
-  replacing,
+  idea,
 }: Props) {
   const t = useCopy(),
     c = t.purchase;
@@ -112,7 +116,9 @@ export function PurchaseResult({
     ? () => setSide(showOwned ? 'external' : 'closet')
     : undefined;
   const { title, caption } = pieceInfo(t, listing, candidate, active, name);
-  const contextLabel = sourceText(c, isSample, listing, showOwned, uri);
+  const contextLabel = owned.length
+    ? sourceText(c, isSample, listing, showOwned, uri)
+    : c.alone;
   const portrait = portraitFor(owned);
   const tried = <Tried onTried={onTried} receipt={receipt} />;
   const actions = onSave && (
@@ -120,7 +126,7 @@ export function PurchaseResult({
       link={link}
       onSave={() => onSave(owned)}
       onPass={onPass}
-      replacing={replacing}
+      {...idea}
       onFit={
         showFit(canFit(owned), isSample, showOwned)
           ? () => onFit(owned)

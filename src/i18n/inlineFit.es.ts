@@ -22,6 +22,7 @@ export const inlineFit = {
   review: 'Revisa los datos leídos antes de guardar.',
   save: 'Guardar en mis tallas',
   saving: 'Guardando…',
-  update: 'Actualizar prueba guardada',
-  duplicate: 'Ya tienes esta prenda y talla. Puedes actualizar cómo te quedó.',
+  update: 'Es la misma, actualizar',
+  another: 'Es otra prenda',
+  duplicate: 'Ya guardaste una prenda con este nombre y talla. ¿Es la misma?',
 };

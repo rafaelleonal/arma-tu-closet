@@ -21,6 +21,7 @@ export const inlineFit = {
   review: 'Review the scanned details before saving.',
   save: 'Save to my sizes',
   saving: 'Saving…',
-  update: 'Update saved fitting',
-  duplicate: 'You already saved this item and size. You can update how it fit.',
+  update: 'It’s the same, update',
+  another: 'It’s another item',
+  duplicate: 'You already saved an item with this name and size. Same one?',
 };

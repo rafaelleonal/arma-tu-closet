@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUI } from './ui';
 import type { Palette } from '../theme/ThemeProvider';
-import { useFeedback } from './Feedback';
+import { ModalScreen } from './ModalHost';
 import { useCopy } from '../i18n';
 
 /** Horizontal padding of a sheet, the same as a screen's, so full-width pieces bleed alike. */
@@ -80,17 +79,12 @@ export function Sheet({
 }) {
   const { palette } = useUI();
   const t = useCopy();
-  const { reduceMotion } = useFeedback();
   const styles = useMemo(() => createStyles(palette), [palette]);
   // Read here, outside the modal: inside it there is no provider, so a SafeAreaView reports none.
   const insets = useSafeAreaInsets();
   const keyboardUp = useKeyboardUp();
   return (
-    <Modal
-      animationType={reduceMotion ? 'none' : 'slide'}
-      transparent
-      onRequestClose={onClose}
-    >
+    <ModalScreen animation="slide" transparent onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
@@ -164,7 +158,7 @@ export function Sheet({
           ) : null}
         </View>
       </KeyboardAvoidingView>
-    </Modal>
+    </ModalScreen>
   );
 }
 const createStyles = (palette: Palette) =>

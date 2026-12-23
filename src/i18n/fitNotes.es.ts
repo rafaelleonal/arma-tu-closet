@@ -1,17 +1,14 @@
 export const fitNotes = {
   title: 'Mis tallas',
-  empty: 'Aquí puedes recordar las prendas que te has probado.',
-  emptyCloset: 'Todavía no hay prendas propias para elegir.',
-  add: 'Agregar una prenda',
+  why: 'Guarda la talla que te queda y la tendrás a la mano cuando vayas a comprar.',
   addOther: 'Agregar otra prenda',
-  lead: '¿Qué prenda te has probado?',
+  lead: '¿Qué prenda te queda bien?',
   camera: 'Leer etiqueta con la cámara',
   gallery: 'Leer desde una foto',
   tried: 'Ya me la probé',
   owned: 'Elegir de mi clóset',
   return: 'Volver a la prenda',
   manual: 'Escribir a mano',
-  noData: 'No se ve la talla en esta foto. Puedes usar la etiqueta.',
   preview: 'Fotos y lectura simuladas · Solo esta sesión',
   device: 'Solo se guardan los datos que confirmes en este dispositivo.',
   local: 'Solo en este dispositivo',
@@ -49,6 +46,7 @@ export const fitNotes = {
   remove: 'Sí, olvidar',
   saved: 'Talla guardada',
   forgotten: 'Talla eliminada',
+  another: 'Es otra prenda, guardarla',
   busy: 'Guardando…',
   loading: 'Cargando…',
   errors: {
@@ -56,7 +54,7 @@ export const fitNotes = {
     'invalid-data':
       'No se pudieron cargar tus tallas. No se cambió ningún dato.',
     duplicate:
-      'Ya guardaste esta talla del mismo modelo. Puedes editarla en Mis tallas.',
+      'Ya guardaste una prenda con este nombre y talla. Si es la misma, edítala en Mis tallas.',
     'not-found':
       'Esta prenda ya no está en Mis tallas. Vuelve a abrir la lista.',
     limit: 'Puedes guardar hasta 100 tallas. Olvida una para agregar otra.',

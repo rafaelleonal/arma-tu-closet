@@ -153,6 +153,12 @@ export function InlineFit({
             />
           )}
 
+          {/* Said here too: without a size there is no save section to say it. */}
+          {!!flow.hint && (
+            <Text accessibilityLiveRegion="polite" style={s.subtitle}>
+              {flow.hint}
+            </Text>
+          )}
           <RememberFit flow={flow} c={c} />
         </>
       </View>
@@ -203,16 +209,11 @@ function Details({ flow, c }: PartProps) {
   );
 }
 function InlineSave({ flow, c }: PartProps) {
-  const { hint, duplicate, busy, image, label, fit, save } = flow;
+  const { duplicate, busy, image, label, fit, save } = flow;
   const { s } = useUI();
   const labelSave = flow.editing ? c.saveEdit : c.save;
   return (
     <>
-      {!!hint && (
-        <Text accessibilityLiveRegion="polite" style={s.subtitle}>
-          {hint}
-        </Text>
-      )}
       {duplicate && (
         <Text accessibilityLiveRegion="polite" style={s.subtitle}>
           {c.duplicate}
@@ -231,6 +232,14 @@ function InlineSave({ flow, c }: PartProps) {
         disabled={busy || image.busy || !label.size.trim() || !fit}
         onPress={() => void save()}
       />
+      {duplicate && (
+        <Button
+          secondary
+          label={c.another}
+          disabled={busy || !fit}
+          onPress={() => void save(true)}
+        />
+      )}
     </>
   );
 }

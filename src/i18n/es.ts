@@ -242,6 +242,7 @@ export const es = {
     manual: 'Clima manual',
     rain: 'Con lluvia',
     dry: 'Sin lluvia',
+    waiting: 'Manual hasta actualizar',
     apply: 'Ver outfits',
   },
   occasions: {
@@ -417,8 +418,6 @@ export const es = {
       'one-piece': 'Enteras',
       accessory: 'Accesorios',
     },
-    itemCount: (count: number) =>
-      `${count} ${count === 1 ? 'prenda' : 'prendas'}`,
     all: 'Todo',
     edit: (name: string) => `Editar ${name}`,
     title: 'Mi clóset',
@@ -494,7 +493,7 @@ export const es = {
     rotationHint:
       'Tomo en cuenta lo que usaste para variar tus próximos outfits.',
     favoriteHint: 'Conserva la idea para otro día.',
-    wearHint: 'Suma un uso. Puedes deshacerlo en Hoy.',
+    wearHint: 'Suma un uso de hoy a cada prenda.',
     understood: 'Entendido',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'prenda propia' : 'prendas propias'} · ${worn} ${worn === 1 ? 'uso registrado' : 'usos registrados'}`,
@@ -547,7 +546,7 @@ export const es = {
     compact: 'Compacta',
     reasons: 'Explicaciones',
     warningsStay: 'Las advertencias siguen visibles.',
-    reasonsToggle: 'Mostrar explicaciones de conjuntos',
+    reasonsToggle: 'Mostrar explicaciones de outfits',
     haptics: 'Vibración',
     themeLabel: (name: string) => `Tema ${name}`,
   },
@@ -563,6 +562,10 @@ export const es = {
   demo: {
     banner: 'CLÓSET DE EJEMPLO',
     useMine: 'Usar mi ropa',
+    confirm:
+      'Se quitan las prendas de ejemplo y los outfits guardados que las usan. Tu ropa se queda.',
+    keep: 'Conservar',
+    leave: 'Quitar ejemplo',
   },
   outfit: {
     save: 'Guardar outfit',
@@ -852,7 +855,6 @@ export const es = {
   saved: {
     title: 'Guardados',
     open: (names: string) => `Ver outfit guardado: ${names}`,
-    byYou: 'Creado por ti',
     saved: 'Guardado',
     items: (count: number) => `${count} prendas`,
     empty:
@@ -865,14 +867,12 @@ export const es = {
     stylist: 'Estilista',
     request: 'Pedir un look',
     outfits: (count: number) =>
-      `${count} ${count === 1 ? 'conjunto' : 'conjuntos'}`,
+      `${count} ${count === 1 ? 'outfit' : 'outfits'}`,
     counter: (count: number, max: number) => `${count} de ${max}`,
     save: 'Guardar estilos',
     removeOne: 'Quita uno para elegir otro.',
     current: 'Así me visto',
-    currentEmpty: 'Elige tus estilos',
     goal: 'Quiero probar',
-    goalEmpty: 'Elige cómo quieres verte',
     edit: 'Editar',
     choose: 'Elegir',
     full: 'Máximo 3. Quita uno para elegir otro.',
@@ -887,7 +887,6 @@ export const es = {
   stylist: {
     title: 'Estilista',
     entry: 'Estilista · IA',
-    entryEmpty: 'Pide un look con tus palabras',
     ask: 'Pedir',
     fromCombine: 'Pedir un look al estilista',
     lookLabel: '¿Qué look buscas?',

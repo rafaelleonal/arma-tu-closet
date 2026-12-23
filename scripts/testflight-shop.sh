@@ -5,6 +5,13 @@ eas=(pnpm --config.dlx-cache-max-age=10080 dlx eas-cli@28.2.0)
 unset APP_VARIANT EXPO_PUBLIC_TRY_ON_EXAMPLE EXPO_PUBLIC_SHOW_COMING_SOON
 export EXPO_NO_DOTENV=1
 
+# A build must be reproducible: its number points to one commit.
+if [[ -n $(git status --porcelain) ]]; then
+  echo "Hay cambios sin commit. Confírmalos antes de compilar para TestFlight."
+  exit 1
+fi
+commit=$(git rev-parse HEAD)
+
 echo "Comprobando el entorno del Espejo antes de reservar una build…"
 "${eas[@]}" env:exec production 'node --import tsx scripts/check-testflight.mjs' --non-interactive
 pnpm test
@@ -51,4 +58,5 @@ if ! "${submit[@]}"; then
   exit 1
 fi
 rm -f "$ipa"
+git tag -a "build-$build" "$commit" -m "Tenue $(plist CFBundleShortVersionString) ($build), perfil testflight-shop"
 echo "Envío completado. Comprueba el procesamiento y el acceso a la build $build en TestFlight."

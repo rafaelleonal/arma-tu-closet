@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cloudConfig } from '../../account/config';
 import type { WardrobeItem } from '../../domain';
@@ -8,7 +8,7 @@ import { useAccount, useTryOnRoute } from '../../hooks/useAccount';
 import { generatorFor, useTryOn } from '../../hooks/useTryOn';
 import { useTryOnSignIn } from '../../hooks/useTryOnSignIn';
 import { useCopy } from '../../i18n';
-import { useFeedback } from '../Feedback';
+import { ModalScreen } from '../ModalHost';
 import { Button, useUI } from '../ui';
 import { ConfirmStage } from '../try-on/ConfirmStage';
 import { LookViewer } from '../try-on/LookViewer';
@@ -29,7 +29,7 @@ export type PurchaseFittingProps = {
   onSaveForLater?: () => void;
 };
 
-/** The parent's purchase sheet must be unmounted while this one Modal is shown. */
+/** A screen of the purchase window: it takes the sheet's place, never a second window. */
 export function PurchaseFitting(props: PurchaseFittingProps) {
   const t = useCopy();
   const c = t.purchaseFitting;
@@ -60,8 +60,7 @@ function FittingSession({
   const t = useCopy();
   const c = t.purchaseFitting;
   const insets = useSafeAreaInsets();
-  const { s } = useUI();
-  const { reduceMotion } = useFeedback();
+  const { palette, s } = useUI();
   const { signedIn } = useAccount();
   const { signing, signInFailed, signIn } = useTryOnSignIn();
   const [generate] = useState(() => generatorFor(route));
@@ -82,8 +81,9 @@ function FittingSession({
     dispatch({ type: 'continue' });
   }
   return (
-    <Modal
-      animationType={reduceMotion ? 'none' : 'fade'}
+    <ModalScreen
+      animation="fade"
+      background={palette.paper}
       onRequestClose={onClose}
     >
       {fitting.opening ? (
@@ -175,7 +175,7 @@ function FittingSession({
           <Text style={s.subtitle}>{c.temporary}</Text>
         </Mirror>
       )}
-    </Modal>
+    </ModalScreen>
   );
 }
 
@@ -188,10 +188,10 @@ function FittingUnavailable({
 }) {
   const { palette, s } = useUI();
   const c = useCopy().purchaseFitting;
-  const { reduceMotion } = useFeedback();
   return (
-    <Modal
-      animationType={reduceMotion ? 'none' : 'fade'}
+    <ModalScreen
+      animation="fade"
+      background={palette.paper}
       onRequestClose={onClose}
     >
       <View
@@ -208,6 +208,6 @@ function FittingUnavailable({
         </Text>
         <Button label={c.back} onPress={onClose} />
       </View>
-    </Modal>
+    </ModalScreen>
   );
 }

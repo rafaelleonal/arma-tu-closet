@@ -26,6 +26,7 @@ Estos ADRs documentan las decisiones estructurales aceptadas y su estado de impl
 | [020](0020-ideas-de-corte.md) | Mis versiones guarda referencias de cortes y peinados sin fotos personales | Aceptada para el prototipo local el 18/12/2026 |
 | [021](0021-referencias-de-talla.md) | Mis tallas con lectura local en iOS y referencias separadas del clóset | Aceptada el 22/12/2026. Distribución revisada en ADR-022 |
 | [022](0022-beta-tienda-ios.md) | Compra y tallas con un perfil específico de TestFlight | Aceptada para la beta de iPhone el 22/12/2026 |
+| [023](0023-ideas-de-compra-guardadas.md) | Ideas de compra con su foto guardadas en el dispositivo | Aceptada para la beta de iPhone el 22/12/2026 |
 
 ## Cuándo crear un ADR
 

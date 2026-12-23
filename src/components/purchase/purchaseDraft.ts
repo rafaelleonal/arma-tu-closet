@@ -1,23 +1,9 @@
-import type {
-  PurchaseCandidate,
-  PurchaseComparison,
-} from '../../domain/purchase';
-
+import type { PurchaseComparison } from '../../domain/purchase';
 import type { WardrobeItem } from '../../domain';
+import type { IdeaDraft } from '../../storage/purchaseIdeas';
 
-export type PurchaseDraft = {
-  uri?: string;
-  camera?: boolean;
-  fitId?: string;
-  name?: string;
-  specific?: boolean;
-  link?: string;
-  candidate: PurchaseCandidate;
-  listing: boolean;
-  ownedIds: string[];
-  sample: boolean;
-  side: 'external' | 'closet';
-};
+/** `id` is set when it comes from a saved idea; saving then updates that one. */
+export type PurchaseDraft = IdeaDraft & { id?: string };
 
 const outfits = [
   ['demo2-dress-white', 'demo2-shoes-red'],

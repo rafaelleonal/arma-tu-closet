@@ -1,0 +1,22 @@
+# ADR-023 · Ideas de compra guardadas en el dispositivo
+
+22 de diciembre de 2026. Aceptada para la beta de compra en iPhone. Sustituye la conservación en memoria de la idea que describían el [ADR-021](0021-referencias-de-talla.md) y la [guía de compra](../marketplace/README.md).
+
+## Contexto
+
+Al probar la build 28, Rafael guardó una idea y después no la encontró. Vivía en memoria: al cambiar de pestaña desaparecía. Un botón que dice **Guardar idea** promete encontrarla otro día, a menudo de vuelta en la tienda.
+
+## Decisión
+
+- Un [almacén propio](../../src/storage/purchaseIdeas.ts) en AsyncStorage, clave `@tenue/purchase-ideas/v1`, versión 1, con hasta 30 ideas. El documento del clóset conserva su versión 3 y su clave. Una idea no es una prenda: no entra en Hoy, en la rotación ni en los outfits.
+- Se conservan categoría, colores, nombre, enlace, las prendas propias de la combinación, la vista elegida, la referencia de talla y la fecha. La [foto y el recorte](../../src/storage/purchaseIdeaFiles.ts) se copian a `purchase-ideas/` en los documentos privados de la app, solo al tocar **Guardar idea**. En el documento va el nombre del archivo, no la ruta: iOS mueve la carpeta de la app al actualizarla.
+- Los archivos se escriben antes que el documento y los anteriores se borran después. Si algo falla, quedan las ideas y fotos previas y la hoja sigue abierta con el aviso. Un documento inválido o de otra versión se informa y no se sobrescribe. Al cargar se borran los archivos que ninguna idea menciona.
+- Todas las ideas aparecen en **Mi clóset → Para después**. Abrir una y guardar la actualiza; cambiar su foto la convierte en otra idea. **Dejar pasar** la quita al salir y permite deshacer antes.
+- **Ajustes** permite borrar todas las ideas con sus fotos, y todas las tallas, tras confirmar. Funciona también si los datos no se pueden leer.
+- En la web y en los clósets de prueba las ideas viven en memoria y la hoja lo dice.
+
+## Alternativas y consecuencias
+
+Guardarlas en el documento del clóset obligaría a migrarlo por una función en beta. Guardar solo los datos, sin foto, dejaría un dibujo genérico en lugar de lo que la persona vio. El costo es otra carpeta de fotos que mantener; por eso el límite y el borrado en Ajustes. No hay copia en la nube ni envío por esta ruta: la foto solo sale si se confirma una prueba en el Espejo.
+
+Revisar si una idea pasa a ser prenda al comprarla, si se amplía el límite o si se retira la beta. Las reglas están en las [pruebas del almacén](../../tests/purchase-ideas.test.ts).

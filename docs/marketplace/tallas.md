@@ -8,7 +8,7 @@ Con una captura o foto suficiente se pasa directo a **Tu combinación**. Si falt
 
 **Me la probé en tienda** es opcional. Si la primera foto de cámara incluía una talla explícita y única, se puede responder directamente cómo quedó. Si falta, se puede tocar la talla o usar **Leer etiqueta con la cámara**. Al aceptar la foto comienza la lectura local. **Corregir talla** permite cambiar la propuesta y volver a responder. **Guardar en mis tallas** confirma el ajuste. Al recuperar una idea temporal, la app busca esa referencia por identificador y respeta si ya se olvidó.
 
-Pendiente de [validación en iPhone](../prueba-iphone.md#compra-y-tallas-en-testflight). Desde **Mi clóset → ¿Lo compro?** se puede comparar antes de aportar una talla. La referencia voluntaria se completa en la misma vista después de una prueba física; la marca es opcional. **¿Lo compro? → Tallas guardadas** reúne el historial para corregir u olvidar referencias. No hay una entrada independiente de Mis tallas en el clóset.
+Pendiente de [validación en iPhone](../prueba-iphone.md#compra-y-tallas-en-testflight). Desde **Mi clóset → ¿Lo compro?** se puede comparar antes de aportar una talla. La referencia voluntaria se completa en la misma vista después de una prueba física; la marca es opcional. **¿Lo compro? → Mis tallas** reúne el historial para corregir u olvidar referencias. Sin tallas guardadas abre directamente la pregunta para agregar la primera, y solo ofrece elegir del clóset si hay prendas propias. Dos prendas con el mismo nombre y talla se pueden guardar por separado con **Es otra prenda**. **Ajustes** permite borrarlas todas. No hay una entrada independiente de Mis tallas en el clóset.
 
 | Dato o imagen | Origen y límite |
 |---|---|

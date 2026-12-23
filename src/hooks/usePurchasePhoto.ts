@@ -93,13 +93,7 @@ export function usePurchasePhoto(
     }
   }
 
-  /** Transfer an adopted cache file to the temporary draft owner before closing. */
-  function transfer() {
-    current.current = undefined;
-    return uri;
-  }
-
-  return { uri, source, busy, error, pick, clear, transfer };
+  return { uri, source, busy, error, pick, clear };
 }
 
 async function adoptPicked(

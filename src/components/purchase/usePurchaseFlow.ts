@@ -10,6 +10,8 @@ import { FitScope } from '../fit-notes/FitScope';
 import { useDraft } from './usePurchaseDraft';
 import { usePurchaseVisual } from './usePurchaseVisual';
 import { useShopCopy } from './useShopCopy';
+import { ideaErrorCode } from './useIdeas';
+import type { IdeaErrorCode } from '../../storage/purchaseIdeas';
 type Entry = 'title' | 'sale';
 export type Step =
   | Entry
@@ -39,9 +41,11 @@ export type Props = ClosetSnapshot & {
   entry?: Entry;
   sampleReview?: boolean;
   initialDraft?: PurchaseDraft;
-  onSaveDraft?: (draft: PurchaseDraft) => void;
-  replacing?: boolean;
-  onDiscardDraft?: () => void;
+  /** Rejects when the idea could not be saved. */
+  onSaveDraft?: (draft: PurchaseDraft) => Promise<void>;
+  /** Whether a saved idea outlives the app. */
+  keepsIdeas?: boolean;
+  onDiscardDraft?: (id: string) => void;
 };
 
 export function usePurchaseFlow({
@@ -58,7 +62,10 @@ export function usePurchaseFlow({
     useContext(FitScope)?.picker,
   );
   const [step, setStep] = useState<Step>(initialDraft ? 'result' : entry);
-  const restoring = useRef(!!initialDraft);
+  // The saved idea on screen. Another photo makes it a different piece.
+  const [ideaId, setIdeaId] = useState(initialDraft?.id);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<IdeaErrorCode>();
   const draft = useDraft(initialDraft, sampleReview);
   const [fitting, setFitting] = useState<WardrobeItem[]>();
   const scroll = useRef<ScrollViewInstance>(null);
@@ -76,7 +83,7 @@ export function usePurchaseFlow({
     setStep(to);
   }
   function restart() {
-    restoring.current = false;
+    setIdeaId(undefined);
     photo.clear();
     visual.clear();
     draft.clear();
@@ -93,20 +100,28 @@ export function usePurchaseFlow({
     const accepted = await photo.pick(source);
     if (accepted === undefined) return;
     if (accepted) {
-      restoring.current = false;
+      setIdeaId(undefined);
+      // «Cambiar foto» is still about the same store page.
+      const { link } = draft;
       draft.clear();
+      if (changing) draft.setLink(link);
       go('title');
     }
     setChanging(false);
   }
   function finish() {
-    if (stage === 'pass' && restoring.current) onDiscardDraft?.();
+    if (saving) return;
+    if (stage === 'pass' && ideaId) onDiscardDraft?.(ideaId);
     onClose();
   }
-  function save(owned: WardrobeItem[], fitId?: string) {
-    if (!candidate || !onSaveDraft) return;
-    onSaveDraft({
-      uri: photo.transfer(),
+  async function save(owned: WardrobeItem[], fitId?: string) {
+    if (!candidate || !onSaveDraft || saving) return;
+    setSaving(true);
+    setSaveError(undefined);
+    const idea: PurchaseDraft = {
+      id: ideaId,
+      uri: photo.uri,
+      art: visual.art,
       name,
       specific: draft.specific || (!draft.category && visual.reading.jacket),
       fitId,
@@ -118,8 +133,15 @@ export function usePurchaseFlow({
       ownedIds: owned.map((i) => i.id),
       sample: draft.sample,
       side: draft.side,
-    });
-    onClose();
+    };
+    try {
+      await onSaveDraft(idea);
+      onClose();
+    } catch (error) {
+      setSaveError(ideaErrorCode(error));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return {
@@ -143,6 +165,9 @@ export function usePurchaseFlow({
     finish,
     setFitting,
     save: onSaveDraft ? save : undefined,
+    saving,
+    saveError,
+    restored: !!ideaId,
     go,
     resetScroll,
     back,

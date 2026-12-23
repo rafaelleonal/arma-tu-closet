@@ -96,7 +96,6 @@ function Content({ flow, setup }: { setup: FitSetup; flow: Flow }) {
     case 'list':
       return (
         <View>
-          {!notes.length && <Text style={s.subtitle}>{c.empty}</Text>}
           {notes.map((note) => (
             <Pressable
               key={note.id}
@@ -112,7 +111,6 @@ function Content({ flow, setup }: { setup: FitSetup; flow: Flow }) {
               <Summary label={note} fit={note.fit} />
             </Pressable>
           ))}
-          <Action label={c.addOther} onPress={flow.addOther} />
           <Text style={[s.subtitle, { marginTop: 12 }]}>
             {preview ? c.preview : c.local}
           </Text>
@@ -120,14 +118,20 @@ function Content({ flow, setup }: { setup: FitSetup; flow: Flow }) {
       );
     case 'add':
       return (
-        <LabelSource setup={setup} onRead={flow.read} onManual={flow.manual} />
+        <LabelSource
+          setup={setup}
+          first={!notes.length}
+          onCloset={
+            setup.items.some((item) => !item.isDemo)
+              ? () => flow.go('closet')
+              : undefined
+          }
+          onRead={flow.read}
+          onManual={flow.manual}
+        />
       );
     case 'closet':
-      return setup.items.some((item) => !item.isDemo) ? (
-        <ClosetChoices items={setup.items} onPick={flow.choose} />
-      ) : (
-        <Text style={s.subtitle}>{c.emptyCloset}</Text>
-      );
+      return <ClosetChoices items={setup.items} onPick={flow.choose} />;
     case 'inline':
       return null;
     case 'edit':
@@ -159,7 +163,7 @@ function Content({ flow, setup }: { setup: FitSetup; flow: Flow }) {
 }
 function Footer({ flow }: { flow: Flow }) {
   const c = useFitCopy();
-  const { stage, draft, busy } = flow;
+  const { stage, draft, busy, error } = flow;
   if (stage === 'edit')
     return (
       <Button
@@ -169,7 +173,7 @@ function Footer({ flow }: { flow: Flow }) {
       />
     );
   if (stage === 'list')
-    return <Button label={c.owned} onPress={() => flow.go('closet')} />;
+    return <Button label={c.addOther} onPress={flow.addOther} />;
   if (stage === 'forget')
     return (
       <View>
@@ -182,11 +186,13 @@ function Footer({ flow }: { flow: Flow }) {
       </View>
     );
   const label = draft.id ? c.saveEdit : c.save;
+  // Trying again would fail the same way. The person knows if it is a different piece.
+  const another = error === 'duplicate';
   return (
     <Button
       disabled={busy || !draft.fit}
-      label={busy ? c.busy : label}
-      onPress={() => void flow.write(false)}
+      label={busy ? c.busy : another ? c.another : label}
+      onPress={() => void flow.write(false, another)}
     />
   );
 }

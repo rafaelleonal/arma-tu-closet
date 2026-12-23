@@ -66,18 +66,7 @@ export function comparePurchase(
     (item) =>
       item.category === candidate.category && isItemEligible(item, context),
   );
-  const result: PurchaseComparison[] = [];
-  for (const proposal of proposals) {
-    const owned = proposal.items.filter((item) => item.id !== id);
-    if (!owned.length) continue;
-    // Changing only a layer/accessory does not represent another use of the piece.
-    const core = fingerprint(
-      owned.filter(
-        (item) => item.category !== 'accessory' && item.category !== 'layer',
-      ),
-    );
-    if (seen.has(core)) continue;
-    seen.add(core);
+  const compare = (owned: WardrobeItem[]): PurchaseComparison => {
     const alternative = alternatives
       .map((item) => ({
         item,
@@ -95,8 +84,24 @@ export function comparePurchase(
           (b.score ?? -Infinity) - (a.score ?? -Infinity) ||
           (a.item.id < b.item.id ? -1 : a.item.id > b.item.id ? 1 : 0),
       )[0]?.item;
-    result.push({ owned, ...(alternative ? { alternative } : {}) });
+    return { owned, ...(alternative ? { alternative } : {}) };
+  };
+  const result: PurchaseComparison[] = [];
+  for (const proposal of proposals) {
+    const owned = proposal.items.filter((item) => item.id !== id);
+    if (!owned.length) continue;
+    // Changing only a layer/accessory does not represent another use of the piece.
+    const core = fingerprint(
+      owned.filter(
+        (item) => item.category !== 'accessory' && item.category !== 'layer',
+      ),
+    );
+    if (seen.has(core)) continue;
+    seen.add(core);
+    result.push(compare(owned));
     if (result.length === 3) break;
   }
-  return result;
+  // A dress is a complete outfit on its own: a closet without shoes must not turn it down.
+  // `owned` stays empty, so nothing presents it as worn with the person's clothes.
+  return result.length || !proposals.length ? result : [compare([])];
 }

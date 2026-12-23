@@ -3,7 +3,7 @@ export const purchaseFittingEn = {
   result: 'With the store piece',
   temporary: 'This fitting is not saved in your closet or recent fittings.',
   photoPrivacy:
-    'Your photo is used only during this fitting. It is not saved as your Mirror photo.',
+    'Adults only. Make sure no other people or private details are visible. Choosing the photo does not send it. It is used only in this fitting and is not saved.',
   unavailableRoute:
     'The real Mirror is unavailable in this version. No photos were sent.',
   photos:

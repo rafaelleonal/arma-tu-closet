@@ -4,7 +4,7 @@ export const purchaseFittingEs = {
   temporary:
     'Esta prueba no se guarda en tu clóset ni en tus pruebas recientes.',
   photoPrivacy:
-    'Tu foto se usa solo durante esta prueba. No se guarda como tu foto del Espejo.',
+    'Solo para mayores de edad. Asegúrate de que no se vean otras personas ni datos privados. Elegir la foto no la envía. Se usa solo en esta prueba y no se guarda.',
   unavailableRoute:
     'El Espejo real no está disponible en esta versión. No se enviaron fotos.',
   photos:

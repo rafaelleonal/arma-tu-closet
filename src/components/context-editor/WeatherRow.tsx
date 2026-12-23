@@ -6,8 +6,45 @@ import { useI18n } from '../../i18n';
 import { useUI } from '../ui';
 import { WardrobeIcon } from '../WardrobeIcon';
 
-function weatherIcon(raining: boolean, code?: number) {
+function weatherIcon(
+  raining: boolean,
+  code?: number,
+): 'rain' | 'sun' | 'thermometer' {
   return raining ? 'rain' : code === 0 ? 'sun' : 'thermometer';
+}
+
+/** What the row says: the place, the degrees in use and whether they are manual. */
+function useSummary(
+  settings: WeatherSettings,
+  manual: { temperatureC: number; raining: boolean },
+) {
+  const { t, locale } = useI18n();
+  const { source } = getEffectiveWeatherContext(
+    manual,
+    settings,
+    new Date().toISOString(),
+  );
+  const city =
+    settings.mode === 'automatic' ? settings.location?.name : undefined;
+  const snap = source === 'automatic' ? settings.snapshot : undefined;
+  const { raining, temperatureC } = snap ?? manual;
+  // With a city chosen and no forecast yet, the city shows and the degrees say they are manual.
+  const notes = snap
+    ? [
+        t.weather.automatic,
+        new Date(snap.fetchedAt).toLocaleTimeString(locale, {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+        raining && t.plans.rain,
+      ]
+    : [city && t.plans.waiting, raining ? t.plans.rain : t.plans.dry];
+  return {
+    icon: weatherIcon(raining, snap?.weatherCode),
+    degrees: Math.round(temperatureC),
+    title: city ?? t.plans.manual,
+    subtitle: notes.filter(Boolean).join(' · '),
+  };
 }
 
 export function WeatherRow({
@@ -21,29 +58,8 @@ export function WeatherRow({
   expanded: boolean;
   toggle: () => void;
 }) {
-  const { t, locale } = useI18n();
   const { palette: p } = useUI();
-  const { source } = getEffectiveWeatherContext(
-    manual,
-    settings,
-    new Date().toISOString(),
-  );
-  const snap = source === 'automatic' ? settings.snapshot : undefined;
-  const raining = snap?.raining ?? manual.raining;
-  const degrees = Math.round(snap?.temperatureC ?? manual.temperatureC);
-  const title = snap ? settings.location?.name : t.plans.manual;
-  const conditions = raining ? t.plans.rain : t.plans.dry;
-  const time = snap
-    ? new Date(snap.fetchedAt).toLocaleTimeString(locale, {
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : '';
-  const subtitle = snap
-    ? [t.weather.automatic, time, raining ? t.plans.rain : null]
-        .filter(Boolean)
-        .join(' · ')
-    : conditions;
+  const { icon, degrees, title, subtitle } = useSummary(settings, manual);
   return (
     <Pressable
       accessibilityRole="button"
@@ -59,11 +75,7 @@ export function WeatherRow({
         alignItems: 'center',
       }}
     >
-      <WardrobeIcon
-        name={weatherIcon(raining, snap?.weatherCode)}
-        size={27}
-        color={p.ink}
-      />
+      <WardrobeIcon name={icon} size={27} color={p.ink} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={{ fontWeight: '600', color: p.ink, fontSize: 18 }}>
           {degrees}° · {title}

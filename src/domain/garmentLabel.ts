@@ -16,8 +16,18 @@ const recognizableBrands =
   /^(?:BRUMA|ZARA|MANGO|UNIQLO|H&M|LEVI'S|LEVI’S|NIKE|ADIDAS)$/i;
 const unsafe =
   /[@€$£]|https?:|\b(?:precio|price|lavar|wash|chest|bust|waist|hip|pecho|busto|cintura|cadera|body|corporal)\b/i;
+// Mexican labels use CH, M, G and EG next to the international letters.
 const sizeValue =
-  /^(?:[2-6]?X[SL]|XX[SL]|[SML]|\d{1,3}|ONE SIZE|TALLA ÚNICA|TALLA UNICA)$/i;
+  /^(?:[2-6]?X[SLG]|X{2,3}[SLG]|XX?CH|CH|E?EG|[SMLG]|\d{1,3}(?:[.,]5)?|\d{2}\s?x\s?\d{2}|W\s?\d{2}[\s/]*L\s?\d{2}|ONE SIZE|UNITALLA|TALLA ÚNICA|TALLA UNICA)$/i;
+const region = /^(?:MEX|MX|EUR|EU|USA|US|UK|INT)\b\.?\s*:?\s*(?=\S)/i;
+/** «EUR M» and «M (38)» print one size with extra context. «28/38» prints two. */
+function readSize(value: string): string {
+  const text = value
+    .trim()
+    .replace(region, '')
+    .replace(/^(\S+)\s*\([^()]{1,12}\)$/, '$1');
+  return sizeValue.test(text) ? text : '';
+}
 const fiber =
   '(?:algod[oó]n|cotton|poli[eé]ster|polyester|elastano|elastane|spandex|lana|wool|lino|linen|viscosa|viscose|nylon|poliamida|polyamide|seda|silk|acr[ií]lico|acrylic|lyocell|modal)';
 const compositionValue = new RegExp(
@@ -25,7 +35,19 @@ const compositionValue = new RegExp(
   'i',
 );
 const fieldLine =
-  /^(marca|brand|modelo|model|ref(?:erencia)?\.?|reference|talla|size|composici[oó]n|composition|material(?:es|s)?)(?=\s|:|$)\s*(?::|[-–])?\s*(.*)$/i;
+  /^(marca|brand|modelo|model|ref(?:erencia)?\.?|reference|talla|size|composici[oó]n|composition|material(?:es|s)?)(?=\s|:|$)\s*(:|[-–])?\s*(.*)$/i;
+
+// «MODEL WEARS SIZE S» describes the photo; «MARCA REGISTRADA» is a legal notice.
+const notAName =
+  /\b(?:wears?|wearing|is|usa|viste|lleva|mide|height|altura|estatura|talla|size)\b|^(?:registrad[ao]|new|nueva)$/i;
+/** Without a colon only a code or a known brand can follow the word. */
+function namesField(key: string, separated: boolean, value: string) {
+  if (notAName.test(value)) return false;
+  if (separated || key.startsWith('ref')) return true;
+  return /^(?:marca|brand)$/.test(key)
+    ? recognizableBrands.test(value)
+    : /^[\p{L}\d._/-]*\d[\p{L}\d._/-]*$/u.test(value);
+}
 
 function unique(values: string[]): string {
   const distinct = new Map(values.map((value) => [value.toUpperCase(), value]));
@@ -44,8 +66,8 @@ function resolveSize(
   const selection = /^(?:talla seleccionada|selected size)\s*:\s*(.*)$/i;
   const selected = lines.filter((line) => selection.test(line));
   if (selected.length) {
-    const values = selected.map((line) => selection.exec(line)![1]);
-    return values.every((value) => sizeValue.test(value)) ? unique(values) : '';
+    const values = selected.map((line) => readSize(selection.exec(line)![1]));
+    return values.every(Boolean) ? unique(values) : '';
   }
   // A list on a store page is never a selection, even when OCR splits rows.
   if (
@@ -55,8 +77,10 @@ function resolveSize(
   )
     return '';
   if (
-    labelled.some((value) => /^\d+$/.test(value)) &&
-    lines.some((line) => /^\d{1,3}$/.test(line) && !labelled.includes(line))
+    labelled.some((value) => /^\d/.test(value)) &&
+    lines.some(
+      (line) => /^\d{1,3}(?:[.,]5)?$/.test(line) && !labelled.includes(line),
+    )
   )
     return '';
   const hasOptions = lines.some((line) => {
@@ -67,9 +91,7 @@ function resolveSize(
   });
   if (hasOptions) return '';
   // Bare numbers may be prices or washing codes. Only named sizes corroborate a label.
-  const bare = lines.filter(
-    (line) => sizeValue.test(line) && !/^\d/.test(line),
-  );
+  const bare = lines.map(readSize).filter((size) => size && !/^\d/.test(size));
   if (!labelled.length && !hasReference) return '';
   return unique([...labelled, ...bare]);
 }
@@ -92,18 +114,22 @@ export function parseGarmentLabel(lines: readonly string[]): GarmentLabel {
     const explicit = fieldLine.exec(line);
     if (explicit) {
       const key = explicit[1].toLowerCase();
-      const value = explicit[2] || normalized[index + 1] || '';
+      const value = explicit[3] || normalized[index + 1] || '';
       if (fieldLine.test(value)) continue;
+      const named = namesField(key, !!explicit[2] || !explicit[3], value);
       if (/^(marca|brand)$/.test(key)) {
         if (
+          named &&
           validText(value, GARMENT_LABEL_LIMITS.brand) &&
           /^[\p{L}][\p{L}\d &'’.-]*$/u.test(value)
         )
           candidates.brand.push(value);
       } else if (/^(talla|size)$/.test(key)) {
-        if (sizeValue.test(value)) candidates.size.push(value);
+        const size = readSize(value);
+        if (size) candidates.size.push(size);
       } else if (/^(modelo|model|ref|reference)/.test(key)) {
         if (
+          named &&
           validText(value, GARMENT_LABEL_LIMITS.model) &&
           /^[\p{L}\d][\p{L}\d ._'’/-]*$/u.test(value)
         )
@@ -163,4 +189,10 @@ export function printedSizes(lines: readonly string[]): string[] {
     if (tokens.length > 1) break;
   }
   return choices.size < 2 ? [] : [...choices];
+}
+
+/** A row such as «Talla: CH» that prints exactly one size. */
+export function printsSize(row: string): boolean {
+  const match = /^(?:talla|size)\s*(?::|[-–])?\s*(\S.*)$/i.exec(row.trim());
+  return !!match && !!readSize(match[1]);
 }

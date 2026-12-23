@@ -1,6 +1,6 @@
 # ADR-021 · Referencias de talla en el dispositivo
 
-22 de diciembre de 2026. Aceptada para desarrollo privado de las etapas 02 A y 02 B. El [ADR-022](0022-beta-tienda-ios.md) sustituye solo la restricción a Debug para la beta de iPhone.
+22 de diciembre de 2026. Aceptada para desarrollo privado de las etapas 02 A y 02 B. El [ADR-022](0022-beta-tienda-ios.md) sustituye solo la restricción a Debug para la beta de iPhone. El [ADR-023](0023-ideas-de-compra-guardadas.md) guarda las ideas de compra, que aquí eran temporales. La entrada se llama ahora **Mis tallas**.
 
 ## Contexto
 

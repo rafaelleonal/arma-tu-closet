@@ -32,7 +32,7 @@ const start = '¿Lo compro?',
   choose = 'Usar esta foto',
   see = 'Ver con mi ropa',
   tried = 'Me la probé en tienda',
-  list = 'Tallas guardadas',
+  list = 'Mis tallas',
   inlineLabel = 'Leer etiqueta con la cámara',
   edit = 'Editar prenda',
   good = 'Como me gusta',
@@ -229,7 +229,7 @@ await test(
   'Lectura de etiqueta fallida y reintento sin perder la foto',
   { fault: 'reader' },
   async (s) => {
-    await click(s, start, list, other, inlineLabel, choose, 'Reintentar');
+    await click(s, start, list, inlineLabel, choose, 'Reintentar');
     s.expect('¿Cómo te quedó?');
   },
 );
@@ -248,14 +248,14 @@ await test(
     await click(s, start, list);
     s.expect('No se pudieron abrir tus tallas');
     await s.click('Reintentar');
-    s.find(other);
+    s.expect('¿Qué prenda te queda bien?');
   },
 );
 await test(
   'Entrada manual, fallo de escritura, reintento y duplicado',
   { fault: 'write' },
   async (s) => {
-    await click(s, start, list, other, 'Escribir a mano');
+    await click(s, start, list, 'Escribir a mano');
     disabled(s, 'Continuar');
     await s.type('BRUMA');
     await s.type('BR-1420', 1);
@@ -266,9 +266,29 @@ await test(
     await s.click('Guardar en');
     s.expect('Talla guardada');
     await click(s, other, inlineLabel, choose, 'Más amplia', 'Guardar en');
-    s.expect('Ya guardaste esta talla');
-    await click(s, 'Cerrar', list, 'MBRUMA');
+    s.expect('Ya guardaste una prenda con este nombre');
+    await click(s, 'Es otra prenda');
+    s.find('MBRUMABR-1420 · 2');
+    await click(s, 'Cerrar', list, 'MBRUMABR-1420');
     checked(s, good);
+  },
+);
+await test(
+  'Dos prendas de tienda sin nombre propio conservan cada una su ajuste',
+  { fault: 'reader' },
+  async (s) => {
+    for (const [fit, again] of [
+      [good, false],
+      ['Más justa', true],
+    ]) {
+      await click(s, start, camera, choose, tried, 'M', fit, 'Guardar en');
+      if (again) await s.click('Es otra prenda');
+      await s.click('Cerrar');
+    }
+    await click(s, start, list);
+    s.expect('Como me gusta');
+    s.expect('Más justa');
+    s.expect(' · 2');
   },
 );
 await test(
@@ -292,8 +312,9 @@ await test(
       'Más amplia',
       'Guardar en',
     );
-    s.expect('Ya tienes esta prenda');
-    await s.click('Actualizar prueba');
+    s.expect('Ya guardaste una prenda con este nombre y talla');
+    s.find('Es otra prenda');
+    await s.click('Es la misma, actualizar');
     s.find('M · Más amplia');
   },
 );
@@ -411,10 +432,10 @@ await test(
   },
 );
 await test(
-  'Galería desde Tallas guardadas reutiliza el título y deja las tres tallas libres',
+  'Galería desde Mis tallas reutiliza el título y deja las tres tallas libres',
   {},
   async (s) => {
-    await click(s, start, list, other, 'Leer desde una foto', choose);
+    await click(s, start, list, 'Leer desde una foto', choose);
     s.expect('Chamarra Índigo');
     s.expect('BR-1420');
     s.expect('¿Qué talla te probaste?');

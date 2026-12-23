@@ -65,8 +65,10 @@ await test(
     s.expect('Para después');
     await s.click('Para después');
     s.expect('Dibujo de referencia');
-    await s.click('Cerrar');
-    await s.click('Quitar');
+    s.find('Guardar cambios');
+    await s.click('Dejar pasar');
+    s.expect('se quita de Para después');
+    await s.click('Volver a mi clóset');
     assert(!s.root().textContent.includes('Para después'));
   },
 );
@@ -165,7 +167,7 @@ await test(
     await s.click('Para después');
     s.portrait(1, true);
     await s.click('Sin chamarra');
-    await s.click('Guardar idea');
+    await s.click('Guardar cambios');
     await s.click('Para después');
     s.portrait(1, false);
     await s.click('Dejar pasar');
@@ -187,6 +189,30 @@ await test(
     assert(!s.root().textContent.includes('Probar en el Espejo'));
     await s.click('Atrás');
     s.expect('Tomar una foto');
+  },
+);
+await test(
+  'Varias ideas conviven y cada una abre la suya',
+  { fixtures: true },
+  async (s) => {
+    for (const [kind, color] of [
+      ['Bolsa', 'Negro'],
+      ['Chamarra', 'Azul'],
+    ]) {
+      await s.click('¿Lo compro?');
+      await s.click('Tomar una foto');
+      await s.pick('camera');
+      await s.click(kind);
+      await s.click(color);
+      await s.click('Guardar idea');
+    }
+    s.expect('Para después 2');
+    await s.click('Para después: Bolsa');
+    s.expect('Negro');
+    await s.click('Dejar pasar');
+    await s.click('Volver a mi clóset');
+    s.expect('Para después 1');
+    s.find('Para después: Chamarra');
   },
 );
 await test(

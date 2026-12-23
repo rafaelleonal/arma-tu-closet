@@ -3,6 +3,7 @@ import { Keyboard } from 'react-native';
 import type { WardrobeItem } from '../../domain';
 import type { GarmentLabel } from '../../domain/garmentLabel';
 import {
+  anotherModel,
   FitNoteError,
   type FitNote,
   type FitNoteStore,
@@ -56,7 +57,8 @@ export function useFitNotes(store: FitNoteStore, close: () => void) {
       .then((stored) => {
         if (!live) return;
         setNotes(stored);
-        setStage('list');
+        // An empty list has nothing to show: it starts at the question itself.
+        setStage(stored.length ? 'list' : 'add');
       })
       .catch((e) => {
         if (!live) return;
@@ -89,6 +91,8 @@ export function useFitNotes(store: FitNoteStore, close: () => void) {
       return go('review');
     }
     if (['list', 'failed'].includes(stage)) return exit();
+    if (stage === 'add' && !notes.length) return exit();
+    if (stage === 'closet') return go('add');
     if (stage === 'review' && !draft.id && usedEditor) return go('edit');
     setDraft(fresh());
     go(!draft.id && (stage === 'edit' || stage === 'review') ? 'add' : 'list');
@@ -113,7 +117,8 @@ export function useFitNotes(store: FitNoteStore, close: () => void) {
     setDraft({ label: copyLabel(note), fit: note.fit, id: note.id });
     go('review');
   }
-  async function write(remove: boolean) {
+  /** `another`: the piece already saved under this name is a different one. */
+  async function write(remove: boolean, another = false) {
     if (
       lock.current ||
       !draft.fit ||
@@ -125,16 +130,15 @@ export function useFitNotes(store: FitNoteStore, close: () => void) {
     lock.current = true;
     setError(undefined);
     try {
+      const note = { ...copyLabel(draft.label), fit: draft.fit };
+      if (another) note.model = anotherModel(await store.load(), note);
       const next =
         remove && draft.id
           ? await store.remove(draft.id)
-          : await store.save(
-              { ...copyLabel(draft.label), fit: draft.fit },
-              draft.id,
-            );
+          : await store.save(note, draft.id);
       setNotes(next);
       setDraft(fresh());
-      go('list');
+      go(next.length ? 'list' : 'add');
       setReceipt(remove ? 'forgotten' : 'saved');
     } catch (e) {
       setError(e instanceof FitNoteError ? e.code : 'storage');

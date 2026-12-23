@@ -6,7 +6,11 @@ import {
   type GarmentLabel,
 } from '../../domain/garmentLabel';
 import { usePurchasePhoto } from '../../hooks/usePurchasePhoto';
-import { FitNoteError, type FitNote } from '../../storage/fitNotes';
+import {
+  anotherModel,
+  FitNoteError,
+  type FitNote,
+} from '../../storage/fitNotes';
 import type { FitSetup } from './FitScope';
 import { useFitCopy } from './useFitCopy';
 import { inlineFit } from '../../i18n/inlineFit.en';
@@ -103,37 +107,31 @@ export function useInlineFit(
       setActivity(false);
     }
   }
-  async function save() {
+  /** `another`: the person said that the piece already saved is a different one. */
+  async function save(another = false) {
     if (pending.current || !fit || !label.size.trim()) return;
     setActivity(true);
     try {
-      const note = {
-        brand: label.brand.trim(),
-        model: storedModel,
-        size: label.size.trim(),
-        composition: label.composition.trim(),
-        fit,
-      };
-      const existing = (await setup.store.load()).find((saved) =>
-        [saved.brand, saved.model, saved.size].every(
-          (value, index) =>
-            value.toLowerCase() ===
-            [note.brand, note.model, note.size][index].toLowerCase(),
-        ),
-      );
+      const note = noteFrom(label, storedModel, fit);
+      const notes = await setup.store.load();
+      const existing = prior ? undefined : sameNote(notes, note);
       if (!alive.current) return;
-      if (!prior && existing && duplicate !== existing.id) {
+      if (existing && !another && duplicate !== existing.id) {
         setDuplicate(existing.id);
         return;
       }
-      const result = await persist(setup, note, prior ?? existing);
+      const result = another
+        ? await persist(setup, { ...note, model: anotherModel(notes, note) })
+        : await persist(setup, note, prior ?? existing);
       if (alive.current) onDone(result);
     } catch (e) {
-      if (alive.current)
-        setError(shared.errors[e instanceof FitNoteError ? e.code : 'storage']);
+      fail(e);
     } finally {
       setActivity(false);
     }
+  }
+  function fail(e: unknown) {
+    if (alive.current) setError(shared.errors[noteErrorCode(e)]);
   }
   return {
     label,
@@ -155,6 +153,31 @@ export function useInlineFit(
     recognize,
     save,
   };
+}
+
+const noteErrorCode = (error: unknown) =>
+  error instanceof FitNoteError ? error.code : 'storage';
+
+function noteFrom(
+  label: GarmentLabel,
+  model: string,
+  fit: FitNote['fit'],
+): Omit<FitNote, 'id'> {
+  return {
+    brand: label.brand.trim(),
+    model,
+    size: label.size.trim(),
+    composition: label.composition.trim(),
+    fit,
+  };
+}
+
+function sameNote(notes: FitNote[], note: Omit<FitNote, 'id'>) {
+  return notes.find((saved) =>
+    (['brand', 'model', 'size'] as const).every(
+      (key) => saved[key].toLowerCase() === note[key].toLowerCase(),
+    ),
+  );
 }
 
 async function persist(

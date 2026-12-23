@@ -86,3 +86,40 @@ test('only explicit unambiguous colors and sizes help to skip work', () => {
     assert.equal(purchaseReading(rows).tagSize, '');
   }
 });
+test('the garment is the last English noun and the first Spanish one', () => {
+  for (const [title, category] of [
+    ['Dress shirt', 'top'],
+    ['Shirt dress', 'one-piece'],
+    ['Cap sleeve dress', 'one-piece'],
+    ['T-shirt dress', 'one-piece'],
+    ['Black jacket with belt', 'layer'],
+    ['Camisa de vestir', 'top'],
+    ['Vestido tipo camisa', 'one-piece'],
+    ['Top de tirantes', 'top'],
+    ['Bolsa de piel', 'accessory'],
+  ])
+    assert.equal(purchaseReading([title]).category, category, title);
+});
+test('shop furniture is not a garment and does not hide the real title', () => {
+  for (const row of ['Top ventas', 'Bolsa', 'Mi bolsa', 'Bag', 'Top sellers']) {
+    assert.equal(purchaseReading([row]).category, undefined, row);
+    assert.equal(
+      purchaseReading([row, 'Vestido rojo']).name,
+      'Vestido rojo',
+      row,
+    );
+  }
+});
+test('plural colors in a title are read', () => {
+  for (const [title, color] of [
+    ['Zapatos negros', 'negro'],
+    ['Pantalones azules', 'azul'],
+    ['Botas marrones', 'cafe'],
+    ['Tenis grises', 'gris'],
+  ])
+    assert.deepEqual(purchaseReading([title]).colors, [color], title);
+});
+test('a Mexican size on the tag skips the second photo', () => {
+  assert.equal(purchaseReading(['Vestido', 'Talla: CH']).tagSize, 'CH');
+  assert.equal(purchaseReading(['Vestido', 'Size chart']).tagSize, '');
+});

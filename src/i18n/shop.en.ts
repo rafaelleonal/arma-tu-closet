@@ -17,8 +17,33 @@ export const shop: typeof es = {
   whichColor: 'What color is it?',
   read: 'Preparing the item…',
   reference: 'I couldn’t isolate this item. You’ll see a reference drawing.',
-  sizes: 'Saved sizes',
+  sizes: 'My sizes',
+  data: {
+    clear: { sizes: 'Delete my sizes', ideas: 'Delete my shopping ideas' },
+    confirm: {
+      sizes: (count) =>
+        `This deletes ${count === undefined ? 'all your saved sizes' : count === 1 ? '1 saved size' : `${count} saved sizes`}. It can’t be undone.`,
+      ideas: (count) =>
+        `This deletes ${count === undefined ? 'all your ideas and their photos' : count === 1 ? '1 idea and its photo' : `${count} ideas and their photos`}. It can’t be undone.`,
+    },
+    keep: 'Keep',
+    remove: 'Delete',
+    done: {
+      sizes: 'Your sizes were deleted.',
+      ideas: 'Your ideas and their photos were deleted.',
+    },
+    failed: 'It couldn’t be deleted. Try again.',
+  },
   save: 'Save idea',
+  saveChanges: 'Save changes',
+  saving: 'Saving…',
+  keeps: 'The idea and its photo are saved only on this device.',
+  saveErrors: {
+    storage: 'The idea couldn’t be saved. Try again.',
+    limit: 'You already have 30 ideas. Remove one to save this one.',
+    'invalid-data':
+      'Your ideas couldn’t be opened, so this one wasn’t saved. None were deleted.',
+  },
   tried: 'I tried it in store',
   adjust: 'Edit',
   privacy:

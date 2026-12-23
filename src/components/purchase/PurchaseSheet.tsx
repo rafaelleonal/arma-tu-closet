@@ -6,6 +6,7 @@ import { useStoreFit } from '../fit-notes/useStoreFit';
 import { useCopy, type Copy } from '../../i18n';
 import { Button, useUI } from '../ui';
 import { Passed } from './PurchaseActions';
+import { ModalHost } from '../ModalHost';
 import { Sheet } from '../Sheet';
 
 import { PurchaseResult } from './PurchaseResult';
@@ -29,7 +30,16 @@ function footerLabel(stage: Step, t: Copy, loading: boolean) {
   return label;
 }
 
+/** Sheet, sizes and Mirror share one window; only the screen inside it changes. */
 export function PurchaseSheet(props: Props) {
+  return (
+    <ModalHost>
+      <PurchaseScreens {...props} />
+    </ModalHost>
+  );
+}
+
+function PurchaseScreens(props: Props) {
   const flow = usePurchaseFlow(props);
   const { photo, visual, name, draft, fitting, setFitting, save } = flow;
   const note = useStoreFit(photo, visual, name, draft, props.initialDraft);
@@ -41,7 +51,11 @@ export function PurchaseSheet(props: Props) {
       <PurchaseFitting
         {...fitting}
         onClose={() => setFitting(undefined)}
-        onSaveForLater={() => store?.(fitting.owned)}
+        onSaveForLater={() => {
+          // Back to the sheet, where a failure to save can be read and retried.
+          setFitting(undefined);
+          void store?.(fitting.owned);
+        }}
       />
     );
   }
@@ -59,7 +73,7 @@ type ComparisonProps = {
 };
 
 function ComparisonSheet({ props, flow, note, store }: ComparisonProps) {
-  const { items, context, replacing } = props;
+  const { items, context, keepsIdeas } = props;
   const { entry, sampleReview } = entryOptions(props);
   const t = useCopy();
   const c = t.purchase;
@@ -147,7 +161,11 @@ function ComparisonSheet({ props, flow, note, store }: ComparisonProps) {
               if (value !== category) draft.resetOutfit();
               draft.setCategory(value, exact);
             }}
-            onColors={draft.setColors}
+            onColors={(values) => {
+              // Other colors bring other outfits; the one on screen may not be there.
+              draft.resetOutfit();
+              draft.setColors(values);
+            }}
             onTried={note.tried}
             onReplacePhoto={changePhoto}
           />
@@ -175,7 +193,12 @@ function ComparisonSheet({ props, flow, note, store }: ComparisonProps) {
             link={draft.link}
             onDetails={draft.listing ? () => go('details') : undefined}
             onSave={store}
-            replacing={replacing}
+            idea={{
+              restored: flow.restored,
+              keeps: keepsIdeas,
+              saving: flow.saving,
+              error: flow.saveError,
+            }}
             onPass={() => go('pass')}
             onFit={(owned) => {
               draft.setIds(owned.map((i) => i.id));
@@ -185,7 +208,13 @@ function ComparisonSheet({ props, flow, note, store }: ComparisonProps) {
           />
         )}
 
-        {stage === 'pass' && <Passed onUndo={flow.back} onClose={onClose} />}
+        {stage === 'pass' && (
+          <Passed
+            restored={flow.restored}
+            onUndo={flow.back}
+            onClose={onClose}
+          />
+        )}
       </View>
     </Sheet>
   );

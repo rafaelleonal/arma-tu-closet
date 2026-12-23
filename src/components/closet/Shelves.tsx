@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import type { Category, Outfit, WardrobeItem } from '../../domain';
 import { useCopy } from '../../i18n';
-import { useUI } from '../ui';
+import { Button, useUI } from '../ui';
 import { ShelfGrid } from './ShelfGrid';
 import { WardrobeIcon } from '../WardrobeIcon';
 import { ShowcaseGrid } from './ShowcaseGrid';
@@ -16,8 +16,16 @@ type Props = {
   onOpen: (outfit: Outfit) => void;
   onEdit: (item: WardrobeItem) => void;
   onTryOn?: () => void;
+  onAdd: () => void;
 };
-export function Shelves({ items, saved, onOpen, onEdit, onTryOn }: Props) {
+export function Shelves({
+  items,
+  saved,
+  onOpen,
+  onEdit,
+  onTryOn,
+  onAdd,
+}: Props) {
   const t = useCopy(),
     c = t.closet;
   const { palette: p, s } = useUI();
@@ -44,7 +52,12 @@ export function Shelves({ items, saved, onOpen, onEdit, onTryOn }: Props) {
             {t.categories[category.category]} · {category.items.length}
           </Text>
         </Pressable>
-        {!category.items.length && <Text style={s.subtitle}>{c.noItems}</Text>}
+        {!category.items.length && (
+          <View style={{ gap: 16 }}>
+            <Text style={s.subtitle}>{c.noItems}</Text>
+            <Button label={c.add} onPress={onAdd} />
+          </View>
+        )}
         <ShowcaseGrid
           items={category.items}
           labelFor={(i) => c.edit(i.name)}

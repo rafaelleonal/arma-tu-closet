@@ -11,11 +11,14 @@ export type FitNoteStore = {
   load: () => Promise<FitNote[]>;
   save: (note: Omit<FitNote, 'id'>, id?: string) => Promise<FitNote[]>;
   remove: (id: string) => Promise<FitNote[]>;
+  /** Deletes every size, also when the saved data can no longer be read. */
+  clear: () => Promise<void>;
 };
 
 type Storage = {
   getItem: (key: string) => Promise<string | null>;
   setItem: (key: string, value: string) => Promise<void>;
+  removeItem: (key: string) => Promise<void>;
 };
 
 export const FIT_NOTES_KEY = '@tenue/fit-notes/v1';
@@ -86,6 +89,24 @@ function identity(note: Omit<FitNote, 'id'>): string {
   return JSON.stringify(
     [note.brand, note.model, note.size].map((part) => part.toLowerCase()),
   );
+}
+
+/**
+ * A store piece often has only a generic name, so two different ones can share name and size.
+ * When the person says it is another piece, it gets a number: «Playera · 2».
+ */
+export function anotherModel(
+  notes: FitNote[],
+  note: Omit<FitNote, 'id'>,
+): string {
+  const taken = new Set(notes.map(identity));
+  for (let number = 2; ; number += 1) {
+    const suffix = ` · ${number}`;
+    const model =
+      note.model.slice(0, FIT_NOTE_LIMITS.model - suffix.length).trim() +
+      suffix;
+    if (!taken.has(identity({ ...note, model }))) return model;
+  }
 }
 
 function decode(raw: string | null): FitNote[] {
@@ -185,6 +206,14 @@ export function createFitNoteStore(storage: Storage): FitNoteStore {
         if (!notes.some((note) => note.id === id))
           throw new FitNoteError('not-found');
         return write(notes.filter((note) => note.id !== id));
+      }),
+    clear: () =>
+      enqueue(async () => {
+        try {
+          await storage.removeItem(FIT_NOTES_KEY);
+        } catch {
+          throw new FitNoteError('storage');
+        }
       }),
   };
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  anotherModel,
   createFitNoteStore,
   FIT_NOTE_LIMITS,
   FIT_NOTES_KEY,
@@ -33,6 +34,11 @@ function memory(initial: string | null = null) {
       if (failWrite) throw Error('full');
       writes++;
       raw = value;
+    },
+    async removeItem(key: string) {
+      assert.equal(key, FIT_NOTES_KEY);
+      if (failWrite) throw Error('full');
+      raw = null;
     },
   };
   return {
@@ -279,4 +285,36 @@ test('a real trial can be remembered without inventing a brand', async () => {
     store.save({ ...confirmed, brand: '', model: '' }),
     code('invalid-note'),
   );
+});
+
+test('two store pieces with the same generic name and size are both kept', async () => {
+  const device = memory();
+  const store = createFitNoteStore(device.storage);
+  const generic = { ...confirmed, brand: '', model: 'Playera' };
+  const [first] = await store.save(generic);
+  await assert.rejects(
+    store.save({ ...generic, fit: 'tight' }),
+    code('duplicate'),
+  );
+  for (const number of [2, 3]) {
+    const model = anotherModel(await store.load(), generic);
+    assert.equal(model, `Playera · ${number}`);
+    await store.save({ ...generic, model, fit: 'tight' });
+  }
+  const notes = await createFitNoteStore(device.storage).load();
+  assert.deepEqual(notes[0], first);
+  assert.equal(notes.length, 3);
+  const long = { ...generic, model: 'x'.repeat(FIT_NOTE_LIMITS.model) };
+  await store.save(long);
+  const next = anotherModel(await store.load(), long);
+  assert.equal(next.length, FIT_NOTE_LIMITS.model);
+  await store.save({ ...long, model: next });
+});
+
+test('deleting every size also recovers from data that cannot be read', async () => {
+  const device = memory('{"version":9}');
+  const store = createFitNoteStore(device.storage);
+  await assert.rejects(store.load(), code('invalid-data'));
+  await store.clear();
+  assert.deepEqual(await store.load(), []);
 });

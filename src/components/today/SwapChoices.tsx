@@ -6,8 +6,8 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 import type { WardrobeItem } from '../../domain';
-import { useCopy } from '../../i18n';
-import { Sticker } from '../Sticker';
+import { colorName, useCopy } from '../../i18n';
+import { Sticker, STICKER_PAPER } from '../Sticker';
 import { stickerArt } from '../StickerAlbum';
 import { WardrobeIcon } from '../WardrobeIcon';
 import { useUI } from '../ui';
@@ -59,18 +59,21 @@ export function SwapChoices({
             accessibilityRole="button"
             aria-pressed={selected}
             accessibilityState={{ selected }}
-            accessibilityLabel={
-              t.swap.swapFor(item.name) + '. ' + stickerArt(t, item)
-            }
+            accessibilityLabel={[
+              t.swap.swapFor(item.name),
+              t.list(item.colors.map((id) => colorName(t, id))),
+              stickerArt(t, item),
+            ].join('. ')}
             style={{
               width: cell,
               height,
               borderRadius: 16,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: p.white,
+              // Light on every theme: at this size a sticker has no border of its own.
+              backgroundColor: STICKER_PAPER,
               borderWidth: 2,
-              borderColor: selected ? p.rust : p.white,
+              borderColor: selected ? p.rust : STICKER_PAPER,
             }}
           >
             <Sticker

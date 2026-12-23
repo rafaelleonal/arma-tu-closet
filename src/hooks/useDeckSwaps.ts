@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Outfit, WardrobeItem } from '../domain';
+import { fingerprint, type Outfit, type WardrobeItem } from '../domain';
 
 /**
  * Where a swap made on Hoy lands: in place of the idea it came from. Returns the swaps with this
@@ -40,6 +40,19 @@ export function useDeckSwaps(ideas: Outfit[], closet: WardrobeItem[]) {
       return !!next;
     },
   };
+}
+
+/**
+ * Whether the swapped outfit has to be fixed as the first page. An outfit chosen earlier stays
+ * fixed after undoing it; without this, its page would keep the old garments and the swap would
+ * show up as one more idea.
+ */
+export function swapTakesPin(
+  kept: boolean,
+  from: Outfit,
+  pinned?: Outfit,
+): boolean {
+  return !kept || pinned?.id === fingerprint(from.items);
 }
 
 export type DeckSwaps = ReturnType<typeof useDeckSwaps>;

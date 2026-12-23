@@ -15,7 +15,7 @@ import {
   type Outfit,
   type WardrobeItem,
 } from '../../domain';
-import { useCopy } from '../../i18n';
+import { colorName, useCopy } from '../../i18n';
 import { useFeedback } from '../Feedback';
 import type { SwapTarget } from '../OutfitSheets';
 import { SwapChoices } from './SwapChoices';
@@ -163,18 +163,29 @@ function SwapTray({
                 minHeight: 44,
               }}
             >
-              <Text
-                accessibilityRole="header"
-                style={{
-                  flex: 1,
-                  fontSize: 20,
-                  letterSpacing: -0.55,
-                  fontWeight: '600',
-                  color: p.ink,
-                }}
-              >
-                {t.categories[slot]}
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text
+                  accessibilityRole="header"
+                  style={{
+                    fontSize: 20,
+                    letterSpacing: -0.55,
+                    fontWeight: '600',
+                    color: p.ink,
+                  }}
+                >
+                  {t.categories[slot]}
+                </Text>
+                {current && (
+                  <Text
+                    numberOfLines={1}
+                    accessibilityLiveRegion="polite"
+                    style={{ fontSize: 14, lineHeight: 20, color: p.muted }}
+                  >
+                    {current.name} ·{' '}
+                    {t.list(current.colors.map((id) => colorName(t, id)))}
+                  </Text>
+                )}
+              </View>
               {history.length > 0 && (
                 <Pressable
                   accessibilityRole="button"

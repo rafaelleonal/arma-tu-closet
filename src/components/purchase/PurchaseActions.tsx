@@ -4,19 +4,28 @@ import { Pressable, Text, View } from 'react-native';
 import { useCopy } from '../../i18n';
 import { Button, useUI } from '../ui';
 import { StoreLink } from './PurchaseLink';
+import type { IdeaErrorCode } from '../../storage/purchaseIdeas';
 
 type Props = {
   onSave: () => void;
   onPass: () => void;
   onFit?: () => void;
-  replacing?: boolean;
+  /** Opened from a saved idea, so saving updates it. */
+  restored?: boolean;
+  /** Whether the idea is still there after closing the app. */
+  keeps?: boolean;
+  saving?: boolean;
+  error?: IdeaErrorCode;
   link?: string;
 };
 export function PurchaseActions({
   onSave,
   onPass,
   onFit,
-  replacing,
+  restored,
+  keeps,
+  saving = false,
+  error,
   link,
 }: Props) {
   const c = useCopy().marketReview,
@@ -30,7 +39,10 @@ export function PurchaseActions({
         <View style={{ flex: 1 }}>
           <Button
             secondary={!!onFit}
-            label={replacing ? c.replace : shop.save}
+            label={
+              saving ? shop.saving : restored ? shop.saveChanges : shop.save
+            }
+            disabled={saving}
             onPress={onSave}
           />
         </View>
@@ -49,14 +61,15 @@ export function PurchaseActions({
         </Pressable>
       </View>
       <Text
+        accessibilityRole={error ? 'alert' : undefined}
         style={{
-          color: p.muted,
+          color: error ? p.ink : p.muted,
           textAlign: 'center',
           fontSize: 13,
           lineHeight: 18,
         }}
       >
-        {c.sessionOnly}
+        {error ? shop.saveErrors[error] : keeps ? shop.keeps : c.sessionOnly}
       </Text>
     </View>
   );
@@ -65,7 +78,9 @@ export function PurchaseActions({
 export function Passed({
   onUndo,
   onClose,
+  restored,
 }: {
+  restored: boolean;
   onUndo: () => void;
   onClose: () => void;
 }) {
@@ -74,7 +89,7 @@ export function Passed({
   return (
     <View style={{ gap: 12 }}>
       <Text style={s.subtitle} accessibilityLiveRegion="polite">
-        {c.pass}
+        {restored ? c.passSaved : c.pass}
       </Text>
       <Button label={c.backToCloset} onPress={onClose} />
       <Button secondary label={c.undo} onPress={onUndo} />

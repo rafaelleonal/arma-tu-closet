@@ -22,7 +22,7 @@ El 22 de diciembre de 2026 Rafael autorizó integrar la fase 01 en desarrollo. L
 | En una tienda en línea | Hacer una captura, abrir Tenue y elegirla de la galería. Se puede agregar un enlace HTTPS y abrir la tienda al tocar el dominio. | Sin extensión Compartir, extracción de producto ni lectura automática de la URL. |
 | Comparar | Ver la combinación directamente si hay categoría y color, o elegir únicamente lo que falte. **Editar** permite corregir, cambiar la foto o añadir el enlace. Cancelar el selector conserva la combinación anterior. La combinación usa el recorte temporal o un dibujo identificado; nunca la captura entera. Se usan prendas disponibles y se respetan las exclusiones. Las muestras requieren una decisión explícita. | La ficha de mezclilla tiene medidas y dos fotos comparativas preparadas. Estas imágenes solo aparecen con sus conjuntos exactos de ejemplo. |
 | Probar con foto | La entrada al [Espejo](../../src/components/purchase/PurchaseFitting.tsx) usa la ruta existente de prueba. La pieza externa cuenta dentro del máximo de cuatro prendas con foto. | Hace falta cuenta, ruta real y consentimiento por envío. Sin ruta disponible se puede comparar la ropa y decidir sin abrir el Espejo. Esta sesión no guarda resultados ni reemplaza la foto personal guardada. |
-| Decidir | **Guardar idea** conserva una idea en memoria mientras siga abierta la pestaña. Se recuperan las mismas prendas, el nombre, la vista elegida y el ajuste si sigue guardado. Si falta alguna, Tenue avisa y ofrece otras combinaciones. Dejar pasar admite deshacer antes de salir. | Al cambiar de pestaña se libera la idea y su copia temporal. No se añaden prendas al clóset, historial ni rotación. |
+| Decidir | **Guardar idea** la conserva con su foto en el iPhone, en **Mi clóset → Para después**, hasta 30 ([ADR-023](../adr/0023-ideas-de-compra-guardadas.md)). Se recuperan las mismas prendas, el nombre, la vista elegida y el ajuste si sigue guardado. Si falta alguna, Tenue avisa y ofrece otras combinaciones. Dejar pasar admite deshacer antes de salir. | En la web y en los clósets de prueba la idea vive en memoria. No se añaden prendas al clóset, historial ni rotación. |
 
 El backend actual del Espejo recibe las fotos al confirmar. La prueba de desarrollo no incluye catálogo de vendedores, órdenes, cobros ni conciliación. Las siguientes decisiones requieren comprobar primero el [recorrido en iPhone](../evaluacion.md#integración-de-la-fase-01-en-desarrollo).
 
@@ -45,7 +45,7 @@ Abre `output/marketplace/tenue-espejo.html`. Es una propuesta local y aislada. L
 
 La modelo y las cuatro vistas del espejo son [imágenes sintéticas preparadas](../../assets/demo/README.md). La demo no pide cuenta, usa fotos personales ni predice el ajuste. El recorrido acaba en la decisión sobre esa prenda. No hay cobro ni publicación.
 
-En la app de desarrollo, **Mi clóset → ¿Lo compro?** sigue abriendo el selector. El historial de referencias está en **¿Lo compro? → Tallas guardadas**; la talla voluntaria se completa en la vista de compra. **Mi estilo → Ajustes** reúne tema e idioma. El HTML aísla las pruebas de foto y reventa en `?demo=photo` y `?demo=sale`. Para revisar Medianoche en inglés se usa `?theme=midnight&lang=en` en la dirección.
+En la app de desarrollo, **Mi clóset → ¿Lo compro?** sigue abriendo el selector. El historial de referencias está en **¿Lo compro? → Mis tallas**; la talla voluntaria se completa en la vista de compra. **Mi estilo → Ajustes** reúne tema e idioma. El HTML aísla las pruebas de foto y reventa en `?demo=photo` y `?demo=sale`. Para revisar Medianoche en inglés se usa `?theme=midnight&lang=en` en la dirección.
 
 [Revisión 01 C](tenue-01c.png) · [Revisión 01 B](comparacion-01b.png) · [Primera entrega](entrega-01.png) · [Referencias de diseño](referencias.md)
 
@@ -67,7 +67,7 @@ Estos umbrales son criterios para otra ronda exploratoria. **Todavía no hay ent
 - La prenda externa queda fuera de Hoy, del historial, de los conjuntos guardados y de la rotación. Si falta ropa, se ofrece un ejemplo explícito. Si se excluyó algún color, se explica el motivo.
 - La ficha de compra muestra $350 más $70 de envío ficticio. El borrador de venta usa otra simulación con precio sin envío y ubicación ilustrativa en Comitán. Las dos pantallas no se envían información entre sí.
 - Para tiendas en línea, la siguiente hipótesis es recibir una captura desde Compartir. Para tiendas físicas, reducir pasos entre tomar una foto y reconocer una combinación. El reconocimiento asistido requeriría elección y confirmación de la persona. La revisión web usa fotos de ejemplo y no llama a la API.
-- Se mantienen los límites de [la visión del producto](../vision.md) y [Otra vuelta](../moda-circular.md). La antigua variable `EXPO_PUBLIC_PURCHASE_PREVIEW` ya no activa la interfaz. Solo se muestra en desarrollo. No se publicó una versión.
+- Se mantienen los límites de [la visión del producto](../vision.md) y [Otra vuelta](../moda-circular.md). La antigua variable `EXPO_PUBLIC_PURCHASE_PREVIEW` ya no activa la interfaz. Se muestra en desarrollo y en el perfil `testflight-shop` ([ADR-022](../adr/0022-beta-tienda-ios.md)).
 
 ## Registro de decisiones
 
