@@ -4,24 +4,20 @@ import {
   garmentFromItem,
   lookFrom,
   ORIGINAL,
+  type TryOnGarment,
   type TryOnSession,
 } from '../try-on/session';
 
-/** No fallback drawing may stand in for one of the photos that will leave. */
-export function purchaseFittingProblem(uri: string, owned: WardrobeItem[]) {
-  if (!uri || owned.some((item) => !item.photoUri)) return 'photos';
-  if (owned.length + 1 > 4) return 'limit';
-  if (owned.some((item) => !item.available)) return 'unavailable';
-  return undefined;
-}
+/** A picture to make: the piece with some of the person's clothes, or with what they wear in the photo. */
+export type Worn = { owned: WardrobeItem[]; look: TryOnGarment };
 
 /** The external photo is borrowed from the parent session, never a closet item. */
-export function purchaseFittingSession(
+export function wornWith(
   uri: string,
   candidate: PurchaseCandidate,
   owned: WardrobeItem[],
   name: string,
-): TryOnSession {
+): Worn {
   const external = {
     key: `purchase:${uri}`,
     name,
@@ -29,11 +25,31 @@ export function purchaseFittingSession(
     category: candidate.category,
     colors: [candidate.color, ...(candidate.otherColors ?? [])],
   };
-  const look = lookFrom([external, ...owned.map(garmentFromItem)], name);
+  return {
+    owned,
+    look: lookFrom([external, ...owned.map(garmentFromItem)], name),
+  };
+}
+
+/** Two outfits from the closet and one with nothing else changed; the rest wait for «Con otra ropa». */
+export function wornRounds(outfits: Worn[], alone: Worn): Worn[][] {
+  const rounds = [[...outfits.slice(0, 2), alone]];
+  for (let from = 2; from < outfits.length; from += 3)
+    rounds.push(outfits.slice(from, from + 3));
+  return rounds;
+}
+
+export function purchaseFittingSession(
+  first: Worn[],
+  person?: string,
+): TryOnSession {
+  const garments = first.map(({ look }) => look);
   return {
     stage: 'photo',
-    garments: [look],
-    selectedKeys: [look.key],
+    personUri: person,
+    originalUri: person,
+    garments,
+    selectedKeys: garments.map(({ key }) => key),
     variants: {},
     view: ORIGINAL,
   };

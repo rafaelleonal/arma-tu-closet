@@ -247,7 +247,7 @@ Con 100 personas, Sonnet cabe en el tope de 20 USD y Opus no. Elegir entre 2 y 5
 
 Ninguna foto de una persona llega al backend ni a un proveedor. La [política de uso de OpenAI](https://openai.com/es-419/policies/usage-policies/), en vigor desde el 20/11/2026, prohíbe la clasificación de personas por características personales, así que la colorimetría se hace en el teléfono y la decide la persona ([ADR-010](adr/0010-colorimetria-en-el-dispositivo.md)). `/api/person-style` se retiró.
 
-Desde el 6/12/2026 hay una excepción aceptada y todavía sin construir: el probador puede enviar una foto de la persona, con confirmación en cada envío, por una ruta verificada y sin que el servidor la guarde ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). El endpoint y el cambio de las reglas 1 y 8 del AGENTS del backend son la entrega 3 del [plan del probador](plan-probador.md).
+Desde el 6/12/2026 hay una excepción aceptada y todavía sin construir: el probador puede enviar una foto de la persona, con confirmación en cada envío (en ¿Lo compro?, con un [permiso único](adr/0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro) desde el 22/12/2026), por una ruta verificada y sin que el servidor la guarde ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). El endpoint y el cambio de las reglas 1 y 8 del AGENTS del backend son la entrega 3 del [plan del probador](plan-probador.md).
 
 ### Recorrido de la foto
 
@@ -273,7 +273,7 @@ Lista cerrada: ruta, estado, código de error interno, duración, estado del pro
 |---|---|---|
 | Foto de prenda | Aviso visible sin permiso aparte. | Permiso explícito la primera vez, revocable. |
 | Elegir con IA | Solo en desarrollo. | Permiso que nombre al proveedor y diga qué se envía. |
-| Probador | Simulación en desarrollo; no envía nada. | Confirmación en cada envío, con las fotos que salen, quién las procesa y cuánto las conserva ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). |
+| Probador | Simulación en desarrollo; no envía nada. | Confirmación en cada envío, o una sola vez en ¿Lo compro?, con las fotos que salen, quién las procesa y cuánto las conserva ([ADR-014](adr/0014-probador-con-foto-de-la-persona.md)). |
 | Textos | «Tus datos se quedan en tu teléfono». | Cambiarlo al activar la IA: deja de ser exacto para las fotos de prendas y, con el probador, para la foto de la persona. |
 
 | Dato | App Privacy (Apple) | Data safety (Google) |

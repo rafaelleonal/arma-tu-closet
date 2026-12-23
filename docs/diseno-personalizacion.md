@@ -89,9 +89,11 @@ Separar evidencia de **código**, **tests** y **uso real**. Typecheck o exportac
 
 ## Hoy y Espejo
 
-Las tres pestañas abren directo en su contenido. La barra inferior flota sobre el margen de seguridad y resalta la pestaña activa con el fondo suave del tema. Hoy muestra el número del día local a 18 pt, Mi clóset usa un gancho y Mi estilo lleva el fantasma. Cada icono conserva su etiqueta visible. Hoy abre en el outfit. Arriba van Tenue, el título y un control de clima y ocasión sin marco, que abre el mismo editor y sigue diciendo «manual» cuando lo es. Con clima automático y dato reciente no hay nada más que decir: la app lo renueva sola. Solo cuando falta el dato aparece, bajo las acciones, una línea sin personaje que dice por qué y que se usa el clima manual, con **Actualizar** al lado.
+Las pestañas abren directo en su contenido. Son tres, y cuatro en desarrollo y en la beta de compra, con **¿Lo compro?** junto a Hoy. La barra inferior flota sobre el margen de seguridad y resalta la pestaña activa con el fondo suave del tema. Hoy muestra el número del día local a 18 pt, Mi clóset usa un gancho y Mi estilo lleva el fantasma. Cada icono conserva su etiqueta visible. Hoy abre en el outfit. Arriba van Tenue, el título y un control de clima y ocasión sin marco, que abre el mismo editor y sigue diciendo «manual» cuando lo es. Con clima automático y dato reciente no hay nada más que decir: la app lo renueva sola. Solo cuando falta el dato aparece, bajo las acciones, una línea sin personaje que dice por qué y que se usa el clima manual, con **Actualizar** al lado.
 
 Desde el 12/12/2026, sin prendas se muestra [Abrimos tu clóset](../src/components/today/ClosetStart.tsx), con Tenue y las cajas a todo el ancho disponible hasta 340 pt. **Agregar mi primera prenda** abre la captura con las mismas opciones de cámara, galería y alta sin foto de Mi clóset. Con prendas insuficientes se explica qué falta y se conserva el acceso a Mi clóset y a revisar el estilo o recuperar ideas descartadas.
+
+**¿Lo compro?** responde con la persona, no con una ficha. La foto ocupa casi toda la pantalla; debajo, Tenue dice con qué se combina en una frase corta y la ropa usada aparece en miniatura. El Tenue de todo el recorrido es el que la persona eligió en Mi estilo, con su café, sus lentes o su ropa. No hay ficha previa, confirmación aparte ni botón por foto: las vistas llegan juntas y se deslizan. Las dudas y los fallos se dicen en una línea, con una sola acción. Código: [ShoppingFlow](../src/components/purchase/ShoppingFlow.tsx), [WornViews](../src/components/purchase/WornViews.tsx) e [IdeaPage](../src/components/purchase/IdeaPage.tsx).
 
 Hoy abre con una sugerencia. Entre las ideas del día tienen prioridad la elección de la persona y después una combinación que ya tenga imagen para su foto base. [DayCover](../src/components/today/DayCover.tsx) reutiliza solo coincidencias completas de la memoria local. Cada foto de IA lleva su aviso. Tocar la foto abre esa misma combinación en Espejo. **Ver prendas** y **Ver foto** alternan las vistas. Las flechas y el gesto horizontal cambian de conjunto.
 
@@ -142,11 +144,12 @@ Cada fila abre una sola tarea. **Así me visto** muestra los estilos elegidos, *
 
 Lo que solo cambia cómo se ve o se comporta la app va en la hoja **Ajustes** ([SettingsSheet.tsx](../src/screens/SettingsSheet.tsx)), que se abre con el botón redondo junto al título:
 
-- **Tema**: los temas en una fila que se desliza; cada tarjeta es una mini pantalla de Hoy con su paleta y los stickers. La fila abre en el tema en uso, con un poco del anterior a la vista.
-- **Vista**, **Explicaciones** y, en el teléfono, **Vibración**.
-- **Esperar para repetir una prenda**: Nada, 3, 7 o 14 días. La etiqueta sustituye al párrafo que lo explicaba.
-- **Volver a personalizar**: abre los cuatro pasos del inicio; conserva prendas, fotos, guardados e historial.
-- **Tus datos** conserva los avisos de privacidad y el crédito de Open-Meteo. Tocar el recuento abre [el detalle de usos](../src/components/style/WearCount.tsx). Cuenta las entradas de historial que se conservan en el dispositivo. Guardar un conjunto y registrar que se usó son acciones independientes.
+Rediseñada el 22/12/2026 a petición de Rafael. Cabe en una pantalla: cada [fila](../src/components/settings/rows.tsx) dice lo elegido y sus opciones se abren debajo al tocarla. Una opción nueva es una fila más, sin párrafo; si necesita explicarse, el texto va dentro de la fila.
+
+- **Tema**: Tenue sobre el papel de cada tema, en una fila que se desliza. El onboarding conserva la mini pantalla de Hoy.
+- **Idioma**, **Repetir una prenda** (sin esperar, 3, 7 o 14 días), **Vista**, **Explicaciones**, **Vibración** en el teléfono y **Navidad**. Ocultar explicaciones no oculta advertencias.
+- **Volver a personalizar**: abre los pasos del inicio; conserva prendas, fotos, guardados e historial.
+- **Tus datos** es una [página de la misma hoja](../src/components/settings/DataSettings.tsx), con flecha para volver. Dice dónde vive el clóset y reúne **Recordar mis pruebas**, **Fotos en ¿Lo compro?**, **Estadísticas de uso**, **Qué se envía**, cada [borrado](../src/components/settings/DeleteRow.tsx) con su confirmación, la cuenta y el crédito de Open-Meteo. Solo aparece lo que existe en esa build y lo que hay por borrar. **Usos registrados** abre [el detalle de usos](../src/components/style/WearCount.tsx). Cuenta las entradas de historial que se conservan en el dispositivo. Guardar un conjunto y registrar que se usó son acciones independientes.
 
 Un cambio en la hoja se guarda al tocarlo, como antes en la pantalla; no hay botón de aplicar.
 

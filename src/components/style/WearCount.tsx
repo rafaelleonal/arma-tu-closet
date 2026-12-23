@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useCopy } from '../../i18n';
 import { WardrobeIcon } from '../WardrobeIcon';
 import { Tenue } from '../Tenue';
+import { Row } from '../settings/rows';
 import { Sheet } from '../Sheet';
 import { Button, useUI } from '../ui';
 
-export function WearCount({ own, count }: { own: number; count: number }) {
+export function WearCount({ count }: { count: number }) {
   const [open, set] = useState(false);
   const close = () => set(false);
   const { palette: p } = useUI();
@@ -14,24 +15,11 @@ export function WearCount({ own, count }: { own: number; count: number }) {
   const c = t.settings;
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={c.dataCounts(own, count)}
+      <Row
+        title={c.wearsTitle}
+        value={String(count)}
         onPress={() => set(true)}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          minHeight: 44,
-          gap: 6,
-        }}
-      >
-        <Text
-          style={{ fontSize: 13, lineHeight: 19, color: p.rust, flexShrink: 1 }}
-        >
-          {c.dataCounts(own, count)}
-        </Text>
-        <WardrobeIcon name="next" size={14} color={p.rust} />
-      </Pressable>
+      />
       {open && (
         <Sheet
           title={c.wears(count)}

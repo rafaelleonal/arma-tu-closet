@@ -47,6 +47,7 @@ export function useTryOn(
   generate?: TryOnGenerator,
   itemId?: string,
   intent?: import('../components/try-on/intent').TodayIntent,
+  /** `ephemeral` neither recalls nor remembers results; the person's photo is still kept. */
   options?: { ephemeral?: boolean; protectedUris?: string[] },
 ) {
   const [session, setSession] = useState(initial);

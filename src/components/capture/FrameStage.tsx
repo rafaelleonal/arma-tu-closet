@@ -134,7 +134,8 @@ export function FrameStage({
   );
 }
 
-function NoCamera({
+/** Also used by ¿Lo compro?, whose camera asks for the same permission. */
+export function NoCamera({
   insets,
   blocked,
   waiting,

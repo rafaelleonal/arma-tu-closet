@@ -17,7 +17,7 @@ Estos ADRs documentan las decisiones estructurales aceptadas y su estado de impl
 | [011](0011-backend-publico-con-cuentas-opcionales.md) | Backend público en NestJS con cuentas opcionales, en un repositorio aparte | Aceptada; cuenta integrada en el cliente para IA remota, sin respaldo ni sincronización del clóset; verificar el despliegue por separado |
 | [012](0012-idiomas-con-catalogos-tipados.md) | Español e inglés con catálogos tipados; el dominio y los adaptadores devuelven códigos | Aceptada para el prototipo local |
 | [013](0013-estilista-con-ia.md) | Estilista con IA: compone looks con índices de la ropa propia que el cliente valida | Aceptada para evaluación en desarrollo |
-| [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío | Aceptada el 6/12/2026; cliente remoto implementado, requiere ruta configurada y verificada; sin ella solo simula en desarrollo |
+| [014](0014-probador-con-foto-de-la-persona.md) | Probador: una foto de la persona sale del dispositivo solo para generar la prueba, con confirmación en cada envío y permiso único en ¿Lo compro? | Aceptada el 6/12/2026; cliente remoto implementado, requiere ruta configurada y verificada; sin ella solo simula en desarrollo |
 | [016](0016-rutina-y-plan-del-dia.md) | Rutina habitual y plan del día separados de la ocasión; el plan solo vale en su fecha local | Aceptada el 10/12/2026 |
 | [015](0015-calzado-opcional.md) | El calzado es opcional en la base de un outfit; si hay, se incluye | Aceptada el 10/12/2026; ajusta la base de ADR-003 |
 | [017](0017-estadisticas-beta.md) | Analítica opcional de la beta por eventos validados y con permiso revocable | Aceptada para la beta de Tenue |
@@ -26,7 +26,7 @@ Estos ADRs documentan las decisiones estructurales aceptadas y su estado de impl
 | [020](0020-ideas-de-corte.md) | Mis versiones guarda referencias de cortes y peinados sin fotos personales | Aceptada para el prototipo local el 18/12/2026 |
 | [021](0021-referencias-de-talla.md) | Mis tallas con lectura local en iOS y referencias separadas del clóset | Aceptada el 22/12/2026. Distribución revisada en ADR-022 |
 | [022](0022-beta-tienda-ios.md) | Compra y tallas con un perfil específico de TestFlight | Aceptada para la beta de iPhone el 22/12/2026 |
-| [023](0023-ideas-de-compra-guardadas.md) | Ideas de compra con su foto guardadas en el dispositivo | Aceptada para la beta de iPhone el 22/12/2026 |
+| [023](0023-ideas-de-compra-guardadas.md) | Ideas de compra con su foto y sus vistas guardadas en el dispositivo | Aceptada para la beta de iPhone el 22/12/2026 |
 
 ## Cuándo crear un ADR
 

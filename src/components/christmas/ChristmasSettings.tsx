@@ -15,7 +15,7 @@ export function ChristmasSettings({
   const c = useCopy().christmas;
   const enabled = value.christmasEnabled !== false;
   return (
-    <View style={{ marginTop: 20 }}>
+    <View>
       {christmas && <Greeting />}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>

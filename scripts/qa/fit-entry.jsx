@@ -8,7 +8,11 @@ import { FeedbackProvider } from '../../src/components/Feedback';
 import { Button, useUI } from '../../src/components/ui';
 import { createDefaultContext } from '../../src/domain';
 import { seedWardrobe } from '../../src/domain/seed';
-import { PurchaseEntry } from '../../src/components/purchase/PurchaseEntry';
+import { ShoppingHome } from '../../src/components/purchase/ShoppingHome';
+import { CompanionScope } from '../../src/components/Companion';
+import { TryOnError } from '../../src/ai/tryOn';
+import { createPurchaseConsent } from '../../src/storage/purchaseConsent';
+import { createMemoryIdeaStore } from '../../src/storage/purchaseIdeas';
 import { FitScope } from '../../src/components/fit-notes/FitScope';
 
 import { createFitNoteStore } from '../../src/storage/fitNotes';
@@ -44,6 +48,11 @@ const label = '__QA_LABEL__';
 const photos = {
   'demo2-dress-white': '__QA_DRESS__',
   'demo2-shoes-red': '__QA_SHOES__',
+  // Two outfits need another base; the size review keeps its two pieces.
+  ...(params.get('worn') && {
+    'demo2-tee-white': '__QA_TEE__',
+    'demo2-jeans-blue': '__QA_JEANS__',
+  }),
 };
 const context = createDefaultContext();
 const items = seedWardrobe
@@ -134,7 +143,52 @@ function PickerPanel({ pick }) {
     </Modal>
   );
 }
+/** Prepared pictures in place of the service: nothing here is generated or sent. */
+const consentData = new Map(
+  params.get('worn') === 'known' ? [['@tenue/purchase-consent/v1', '']] : [],
+);
+const consent = createPurchaseConsent({
+  getItem: async (key) => consentData.get(key) ?? null,
+  setItem: async (key, value) => void consentData.set(key, value),
+  removeItem: async (key) => void consentData.delete(key),
+});
+const route = {
+  simulated: false,
+  sends: true,
+  processors: ['OpenRouter', 'Google'],
+  retentionDays: 90,
+};
+if (consentData.size) void consent.give(route);
+window.__qaSent = [];
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const fitting = {
+  route,
+  consent,
+  person: fail === 'person' ? undefined : '__QA_PERSON__',
+  async generate({ personUri, garmentUris = [] }, signal) {
+    const fault = fail;
+    // Only the first round loses the connection.
+    if (fault === 'network' && window.__qaSent.length === 2) fail = null;
+    window.__qaSent.push([personUri, ...garmentUris]);
+    const dress = garmentUris.includes(photos['demo2-dress-white']);
+    const jeans = garmentUris.includes(photos['demo2-jeans-blue']);
+    await wait((dress ? 1 : jeans ? 2 : 3) * Number(params.get('pace') || 60));
+    if (signal.aborted) throw new TryOnError('aborted');
+    if (fault === 'quota' || fault === 'network') throw new TryOnError(fault);
+    if (fault === 'partial' && !dress) throw new TryOnError('server');
+    return {
+      simulated: false,
+      imageUri: dress
+        ? '__QA_WORN_DRESS__'
+        : jeans
+          ? '__QA_WORN_JEANS__'
+          : '__QA_WORN_ALONE__',
+    };
+  },
+};
+const ideas = createMemoryIdeaStore();
 const setup = {
+  fitting: params.get('worn') ? fitting : undefined,
   items,
   store,
   preview: true,
@@ -201,6 +255,39 @@ const setup = {
     throw new Error('Unexpected fixture');
   },
 };
+/** The closet lives here only to see that a bought piece reaches it. */
+// A class, like the picker: a hook here would use the React of scripts/qa, not the app's.
+class Shop extends React.Component {
+  state = { added: [], message: '' };
+  render() {
+    const { added, message } = this.state;
+    const say = (value) => this.setState({ message: value });
+    return (
+      <CompanionScope.Provider value={params.get('look') || 'classic'}>
+        <ShoppingHome
+          items={[...added, ...items]}
+          context={context}
+          store={ideas}
+          onNotice={say}
+          onAdd={async (item) => {
+            if (fail === 'add') {
+              fail = null;
+              throw new Error('QA closet write failure');
+            }
+            this.setState(({ added: all }) => ({ added: [item, ...all] }));
+          }}
+          onCombine={({ name }) => say('Combinar: ' + name)}
+        />
+        {!!message && <Text testID="notice">{message}</Text>}
+        {added.map(({ id, name }) => (
+          <Text key={id} testID="added">
+            {name}
+          </Text>
+        ))}
+      </CompanionScope.Provider>
+    );
+  }
+}
 function Closet() {
   const { palette: p } = useUI();
   const t = useCopy();
@@ -231,7 +318,7 @@ function Closet() {
           {t.closet.title}
         </Text>
         <FitScope.Provider value={setup}>
-          <PurchaseEntry items={items} context={context} />
+          <Shop />
         </FitScope.Provider>
         <View
           style={{

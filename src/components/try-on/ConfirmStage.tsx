@@ -27,6 +27,8 @@ export function ConfirmStage({
   personUri,
   garments,
   error,
+  extra,
+  backLabel,
   signedIn,
   signing,
   signInFailed,
@@ -40,6 +42,9 @@ export function ConfirmStage({
   /** The garments this confirmation sends; one already made is not sent again. */
   garments: TryOnGarment[];
   error?: TryOnErrorCode;
+  /** What else this confirmation covers, when it is more than one sending. */
+  extra?: string;
+  backLabel?: string;
   /** False when this route sends photos and there is no session yet: sign in comes first. */
   signedIn: boolean;
   signing: boolean;
@@ -63,8 +68,13 @@ export function ConfirmStage({
       }}
       contentContainerStyle={{ gap: 16 }}
     >
-      <ConfirmSelection photos={photos} onBack={onBack} />
+      <ConfirmSelection photos={photos} backLabel={backLabel} onBack={onBack} />
       <PhotoNotice route={route} count={photos.length} />
+      {extra ? (
+        <Text style={{ color: palette.ink, fontSize: 14, lineHeight: 20 }}>
+          {extra}
+        </Text>
+      ) : null}
       {error || signInFailed ? (
         <Text
           accessibilityRole="alert"

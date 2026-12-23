@@ -6,6 +6,9 @@ import {
 } from '../domain/types';
 import type { PurchaseCandidate } from '../domain/purchase';
 
+/** The person wearing the piece, and which of their garments went with it. */
+export type IdeaView = { uri: string; ownedIds: string[] };
+
 /** What the person saved from ¿Lo compro?: a piece that is not theirs, and how they saw it. */
 export type IdeaDraft = {
   uri?: string;
@@ -21,6 +24,8 @@ export type IdeaDraft = {
   ownedIds: string[];
   sample: boolean;
   side: 'external' | 'closet';
+  /** Pictures made in the Mirror for this piece. They show the person, so they leave with it. */
+  views?: IdeaView[];
 };
 export type Idea = IdeaDraft & { id: string; savedAt: string };
 
@@ -55,6 +60,7 @@ export type IdeaFiles = {
 
 export const IDEAS_KEY = '@tenue/purchase-ideas/v1';
 export const IDEAS_LIMIT = 30;
+export const VIEWS_LIMIT = 9;
 export type IdeaErrorCode = 'invalid-data' | 'limit' | 'storage';
 export class IdeaError extends Error {
   constructor(public readonly code: IdeaErrorCode) {
@@ -63,11 +69,13 @@ export class IdeaError extends Error {
   }
 }
 
-type Stored = Omit<IdeaDraft, 'uri' | 'art'> & {
+type StoredView = { file: string; ownedIds: string[] };
+type Stored = Omit<IdeaDraft, 'uri' | 'art' | 'views'> & {
   id: string;
   savedAt: string;
   photo?: string;
   cutout?: string;
+  views?: StoredView[];
 };
 const idPattern = /^idea-[a-z0-9]+-[a-z0-9]+$/;
 const filePattern = /^idea-[a-z0-9]+-[a-z0-9]+\.(?:jpg|png)$/;
@@ -101,15 +109,33 @@ function candidateOf(value: unknown): PurchaseCandidate {
   };
 }
 
+function idsOf(value: unknown): string[] {
+  check(
+    Array.isArray(value) &&
+      value.length <= 10 &&
+      value.every((id) => typeof id === 'string' && id.length <= 200),
+  );
+  return value as string[];
+}
+/** Absent in ideas saved before the Mirror's pictures were kept. */
+function viewsOf(value: unknown): StoredView[] | undefined {
+  if (value === undefined) return undefined;
+  check(Array.isArray(value) && value.length <= VIEWS_LIMIT);
+  return value.map((entry: unknown) => {
+    check(typeof entry === 'object' && entry !== null);
+    const { file, ownedIds } = entry as Record<string, unknown>;
+    const name = optional(file, 80, filePattern);
+    check(name);
+    return { file: name, ownedIds: idsOf(ownedIds) };
+  });
+}
+
 function validate(value: unknown): Stored {
   check(typeof value === 'object' && value !== null && !Array.isArray(value));
   const v = value as Record<string, unknown>;
   check(typeof v.savedAt === 'string' && !Number.isNaN(Date.parse(v.savedAt)));
-  check(
-    Array.isArray(v.ownedIds) &&
-      v.ownedIds.length <= 10 &&
-      v.ownedIds.every((id) => typeof id === 'string' && id.length <= 200),
-  );
+  const ownedIds = idsOf(v.ownedIds);
+  const views = viewsOf(v.views);
   check(typeof v.listing === 'boolean' && typeof v.sample === 'boolean');
   check(v.side === 'external' || v.side === 'closet');
   const id = optional(v.id, 60, idPattern);
@@ -126,9 +152,10 @@ function validate(value: unknown): Stored {
     link: optional(v.link, 4096, /^https:\/\//),
     candidate: candidateOf(v.candidate),
     listing: v.listing,
-    ownedIds: v.ownedIds as string[],
+    ownedIds,
     sample: v.sample,
     side: v.side,
+    ...(views ? { views } : {}),
   };
 }
 
@@ -146,7 +173,9 @@ function decode(raw: string | null): Stored[] {
   }
 }
 const filesOf = (ideas: Stored[]) =>
-  ideas.flatMap(({ photo, cutout }) => [photo ?? [], cutout ?? []].flat());
+  ideas.flatMap(({ photo, cutout, views = [] }) =>
+    [photo ?? [], cutout ?? [], views.map(({ file }) => file)].flat(),
+  );
 
 /** Ideas live apart from the closet document: a piece that is not owned never joins it. */
 export function createIdeaStore(
@@ -165,8 +194,16 @@ export function createIdeaStore(
   const write = (ideas: Stored[]) =>
     storage.setItem(IDEAS_KEY, JSON.stringify({ version: 1, ideas }));
   const show = (ideas: Stored[]): Idea[] =>
-    ideas.map(({ photo, cutout, ...idea }) => ({
+    ideas.map(({ photo, cutout, views, ...idea }) => ({
       ...idea,
+      ...(views
+        ? {
+            views: views.map(({ file, ownedIds }) => ({
+              uri: files.uri(file),
+              ownedIds,
+            })),
+          }
+        : {}),
       ...(photo ? { uri: files.uri(photo) } : {}),
       ...(cutout ? { art: files.uri(cutout) } : {}),
     }));
@@ -181,7 +218,7 @@ export function createIdeaStore(
         await files.keepOnly(filesOf(ideas)).catch(() => {});
         return show(ideas);
       }),
-    save: ({ uri, art, ...draft }, id) =>
+    save: ({ uri, art, views = [], ...draft }, id) =>
       enqueue(async () => {
         const ideas = await read();
         const previous = ideas.find((idea) => idea.id === id);
@@ -189,7 +226,16 @@ export function createIdeaStore(
           throw new IdeaError('limit');
         const photo = uri ? `${newId()}.jpg` : undefined;
         const cutout = art ? `${newId()}.png` : undefined;
-        const added = [photo ?? [], cutout ?? []].flat();
+        const pictures = views.slice(0, VIEWS_LIMIT).map((view) => ({
+          from: view.uri,
+          file: `${newId()}.jpg`,
+          ownedIds: view.ownedIds,
+        }));
+        const added = [
+          photo ?? [],
+          cutout ?? [],
+          pictures.map(({ file }) => file),
+        ].flat();
         try {
           const next = validate(
             JSON.parse(
@@ -199,11 +245,15 @@ export function createIdeaStore(
                 savedAt: previous?.savedAt ?? new Date().toISOString(),
                 photo,
                 cutout,
+                views: pictures.length
+                  ? pictures.map(({ file, ownedIds }) => ({ file, ownedIds }))
+                  : undefined,
               }),
             ),
           );
           if (uri && photo) await files.keep(uri, photo);
           if (art && cutout) await files.keep(art, cutout);
+          for (const { from, file } of pictures) await files.keep(from, file);
           const all = previous
             ? ideas.map((idea) => (idea === previous ? next : idea))
             : [next, ...ideas];

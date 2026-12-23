@@ -1,5 +1,15 @@
 # Tenue en tienda · 01 E
 
+## ¿Lo compro? en su pestaña y Ajustes nuevos · 22 de diciembre de 2026
+
+Rafael aprobó el lienzo y pidió programarlo: pestaña propia y, como primera respuesta, tres vistas con la prenda puesta. Durante la revisión pidió también rediseñar Ajustes.
+
+- **Automático:** pruebas, tipos, lint, formato, `qa:docs`, los 7 recorridos de `qa:app`, los 29 de `qa:fit`, `qa:review` y `qa:release`.
+- **Simulador iPhone 17 (iOS 26.5),** con la build de desarrollo del 19/12: permiso único, espera, tres vistas, deslizar, flechas, **Con otra ropa**, **Comparar**, guardar y recuperar tras cerrar la app a los 3 s, segunda prenda sin aviso, retirar el permiso, **Mejor no** y **Ya la compré**. Las vistas, el recorte y la sesión se **simularon** con imágenes de ejemplo; ese código temporal se retiró. En Ajustes: cambiar tema, abrir filas, borrar ideas y volver, en Niebla y Medianoche.
+- **Fallos que solo se vieron ahí:** deslizar no hacía nada porque iOS no entrega el gesto si nada recibe el toque, y la hoja de compra compartía la altura con la página de la idea. Corregidos.
+- **Video:** `output/qa/Tenue-tienda.mp4`, con `pnpm qa:video:app`. Muestra el componente de la app con fotos sintéticas.
+- **Sin verificar:** iPhone físico, recorte y lector nativos, un envío real con sesión de Apple desde esta pestaña, cerrar sesión, eliminar la cuenta y cambiar las estadísticas desde las filas nuevas (en el simulador solo se vio cómo se muestran) y VoiceOver.
+
 ## Correcciones a la build 28 · 22 de diciembre de 2026
 
 La build 28 (etiqueta `build-28`) se auditó sin cambios y Rafael la probó en su iPhone. Guardó una idea y no la encontró. Después de corregir:
@@ -71,7 +81,7 @@ La [entrada de compra](../src/components/purchase/PurchaseSheet.tsx) conserva la
 
 **22 de diciembre de 2026.** Segunda decisión de dirección, posterior a la aprobación de la maqueta. Se integró el recorrido en Expo bajo `__DEV__`. En ese momento la fase 02 seguía en pausa. No se publicó una versión.
 
-- El componente [PurchaseEntry](../src/components/purchase/PurchaseEntry.tsx) se montó en un entorno de prueba aislado. En `pnpm qa:app --zip` pasaron seis escenarios de React Native Web en JSDOM con red bloqueada. Incluyen selección con foto de muestra, cancelación, captura y validación de URL, montaje del Espejo sin servicio, descarte, recuperación por ID, medidas, clóset vacío, modo manual e inglés con tema Medianoche. El archivo descomprimido se comparó byte por byte con el HTML probado. También se abrió esa copia en JSDOM con un origen local y se recorrió hasta el espejo de ejemplo.
+- El componente `PurchaseEntry`, sustituido después por la pestaña, se montó en un entorno de prueba aislado. En `pnpm qa:app --zip` pasaron seis escenarios de React Native Web en JSDOM con red bloqueada. Incluyen selección con foto de muestra, cancelación, captura y validación de URL, montaje del Espejo sin servicio, descarte, recuperación por ID, medidas, clóset vacío, modo manual e inglés con tema Medianoche. El archivo descomprimido se comparó byte por byte con el HTML probado. También se abrió esa copia en JSDOM con un origen local y se recorrió hasta el espejo de ejemplo.
 - En la revisión se detectó un borrador que sobrevivía a «Dejar pasar». Se verificó el descarte al salir y que una idea distinta no elimine la anterior. Se comprobó la recuperación del outfit tanto con la chamarra como sin ella, también al deshacer. «Editar fotos» permite cambiar la foto de la persona sin reiniciar la selección. Queda pendiente esa interacción en iOS.
 - Las exportaciones locales de desarrollo con `expo export:embed` desde `index.ts` para iOS y Android contienen el marcador de la pantalla y ambas imágenes. En `pnpm qa:release` las tres exportaciones de distribución pasaron sin el marcador ni los dos recursos. Esta comprobación no excluye cambios compartidos del probador o catálogos de texto.
 - Pasaron TypeScript y lint. En `pnpm test` pasaron 279 de 295 pruebas. Las otras 16 fallaron por `listen EPERM` al abrir un puerto en 127.0.0.1. No se modificaron para omitir la restricción.

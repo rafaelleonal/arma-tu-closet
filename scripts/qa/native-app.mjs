@@ -90,6 +90,8 @@ export async function buildReview(kind = 'purchase') {
     for (const [key, name] of [
       ['__QA_DRESS__', 'vestido-blanco'],
       ['__QA_SHOES__', 'zapatos-rojos'],
+      ['__QA_TEE__', 'playera-blanca'],
+      ['__QA_JEANS__', 'jeans-azules'],
     ]) {
       if (fit) {
         const data = await compact(join(root, 'assets/demo/' + name + '.png'));
@@ -123,6 +125,9 @@ export async function mountReview(
     fixtures = false,
     localFile = false,
     fault = '',
+    worn = '',
+    look = '',
+    pace = '',
   } = {},
 ) {
   const errors = [];
@@ -134,6 +139,9 @@ export async function mountReview(
   const params = new URLSearchParams({
     lang,
     fault,
+    worn,
+    look,
+    pace,
     theme: dark ? 'midnight' : 'mist',
     fixtures: fixtures ? '1' : '0',
     demo: demo ? '1' : '0',
@@ -196,12 +204,15 @@ export async function mountReview(
       );
     },
   });
-  await new Promise((resolve) => setTimeout(resolve, 160));
+  const mounted = () =>
+    dom.window.document.querySelector('[data-testid="native-review"]');
+  for (let i = 0; i < 4 || (i < 40 && !errors.length && !mounted()); i++)
+    await new Promise((resolve) => setTimeout(resolve, 40));
   if (errors.length) {
     dom.window.close();
     throw new AggregateError(errors, 'Native review failed to mount');
   }
-  if (!dom.window.document.querySelector('[data-testid="native-review"]')) {
+  if (!mounted()) {
     dom.window.close();
     throw new Error('Native review root did not render');
   }

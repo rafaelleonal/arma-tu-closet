@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Alert } from 'react-native';
 import { AccountError } from '../account/api';
 import { removeAccount, signOut } from '../account/session';
 import { useAccount } from '../hooks/useAccount';
 import { useCopy } from '../i18n';
-import { Button, FieldLabel, useUI } from './ui';
+import { Row, RowGroup } from './settings/rows';
 
 /**
  * The optional account, shown only while there is a session. Signing out and deleting never
  * touch the closet, which lives on the phone either way.
  */
 export function AccountSettings() {
-  const { palette, s } = useUI();
   const t = useCopy();
   const copy = t.settings;
   const { configured, signedIn } = useAccount();
@@ -47,39 +46,26 @@ export function AccountSettings() {
   }
 
   return (
-    <View>
-      <FieldLabel>{copy.accountTitle}</FieldLabel>
-      {signedIn ? (
+    <RowGroup>
+      {signedIn && (
         <>
-          <Text style={[s.subtitle, { fontSize: 13 }]}>
-            {copy.accountSignedIn}
-          </Text>
-          <View style={[s.wrap, { marginTop: 12 }]}>
-            <Button
-              secondary
-              small
-              label={copy.signOut}
-              disabled={busy}
-              onPress={() => void run(signOut)}
-            />
-            <Button
-              secondary
-              small
-              label={copy.deleteAccount}
-              disabled={busy}
-              onPress={confirmDelete}
-            />
-          </View>
+          <Row title={copy.accountTitle} value={copy.accountSignedIn} />
+          <Row
+            action
+            title={copy.signOut}
+            disabled={busy}
+            onPress={() => void run(signOut)}
+          />
+          <Row
+            action
+            danger
+            title={copy.deleteAccount}
+            disabled={busy}
+            onPress={confirmDelete}
+          />
         </>
-      ) : null}
-      {message ? (
-        <Text
-          accessibilityRole="alert"
-          style={{ color: palette.ink, fontSize: 13, marginTop: 10 }}
-        >
-          {message}
-        </Text>
-      ) : null}
-    </View>
+      )}
+      {!!message && <Row title={message} />}
+    </RowGroup>
   );
 }

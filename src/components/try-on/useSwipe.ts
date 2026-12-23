@@ -14,13 +14,18 @@ function gestureGuard() {
   };
 }
 
-export function useSwipe(move: (step: number) => void) {
+/**
+ * `alone` is for a picture with nothing to press under the finger: iOS only hands the drag over
+ * when something took the touch at the start.
+ */
+export function useSwipe(move: (step: number) => void, alone = false) {
   const [guard] = useState(gestureGuard);
   const pan = PanResponder.create({
+    onStartShouldSetPanResponder: () => alone,
     onMoveShouldSetPanResponder: (_, g) =>
       Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
     onPanResponderRelease: (_, g) => {
-      if (Math.abs(g.dx) <= 26) return;
+      if (Math.abs(g.dx) <= 26 || Math.abs(g.dx) <= Math.abs(g.dy)) return;
       guard.suppress();
       move(g.dx < 0 ? 1 : -1);
     },

@@ -74,6 +74,27 @@ export async function nativeFrame(window, fonts) {
         '<svg ',
         '<svg xmlns="http://www.w3.org/2000/svg" ',
       );
+      // A shade as wide as its picture: a percentage is not a size for the decoder.
+      if (/%$/.test(element.getAttribute('width') ?? '')) {
+        const tall = numeric(element.getAttribute('height')) || 24;
+        const fixed = source
+          .replace(/ style="[^"]*"/, '')
+          .replace('width="100%"', 'width="390" preserveAspectRatio="none"');
+        return h('img', {
+          width: 390,
+          height: tall,
+          src:
+            'data:image/svg+xml;base64,' +
+            Buffer.from(fixed).toString('base64'),
+          style: {
+            position: 'absolute',
+            left: 0,
+            bottom: 0,
+            width: '100%',
+            height: tall,
+          },
+        });
+      }
       return h('img', {
         width:
           numeric(css.width) || numeric(element.getAttribute('width')) || 24,
@@ -101,7 +122,9 @@ export async function nativeFrame(window, fonts) {
         style[key] =
           key === 'textAlign'
             ? css[key]
-            : css[key].replace(/^(start|end)$/, 'flex-$1');
+            : css[key]
+                .replace(/^(start|end)$/, 'flex-$1')
+                .replace('space-evenly', 'space-around');
     }
     for (const key of [
       'backgroundColor',

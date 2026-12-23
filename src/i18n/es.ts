@@ -437,7 +437,7 @@ export const es = {
   },
   companion: {
     title: 'Tu Tenue',
-    hint: 'Elige cómo aparece al explicarte un outfit en Hoy.',
+    hint: 'Elige cómo te acompaña.',
     looks: {
       headphones: 'Audífonos',
       scarf: 'Bufanda',
@@ -460,6 +460,8 @@ export const es = {
   },
   analytics: {
     title: 'Estadísticas de uso',
+    on: 'Se comparten',
+    off: 'No se comparten',
     body: 'Si aceptas, Tenue enviará a PostHog las secciones que visitas, acciones y errores, junto con un identificador aleatorio y la versión de la app. No incluye fotos, nombres ni grabaciones de pantalla.',
     change: 'Es opcional. Puedes cambiarlo en Ajustes.',
     enable: 'Compartir estadísticas',
@@ -471,16 +473,23 @@ export const es = {
   },
   settings: {
     title: 'Ajustes',
-    theme: 'Tema',
     language: 'Idioma',
     languageAuto: 'Automático',
-    rotation: 'Esperar para repetir una prenda',
+    rotation: 'Repetir una prenda',
     days: (days: number) => `${days} días`,
-    noWait: 'Nada',
+    after: (days: number) => `Después de ${days} días`,
+    noWait: 'Sin esperar',
     personalize: 'Volver a personalizar',
     dataTitle: 'Tus datos',
+    sent: 'Qué se envía',
+    erase: 'Borrar',
+    wearsTitle: 'Usos registrados',
+    forgetFittingsWarning:
+      'Se borran todas tus pruebas guardadas. No se puede deshacer.',
+    forgetTryOnPhotoWarning:
+      'Se borran tu foto y todas tus pruebas guardadas. No se puede deshacer.',
     dataPrivacy:
-      'Tu clóset se guarda en este dispositivo. Tenue no crea una copia en la nube. Si borras la app, perderás tus prendas y fotos guardadas.',
+      'Tu clóset se guarda solo en este teléfono, sin copia en la nube. Si borras la app, se pierde con sus fotos.',
     dataPrivacyAnalysis:
       'Al tocar Analizar foto, envías la foto de la prenda a la inteligencia artificial de OpenAI.',
     forgetTryOnPhoto: 'Borrar mi foto y mis pruebas',
@@ -495,14 +504,11 @@ export const es = {
     favoriteHint: 'Conserva la idea para otro día.',
     wearHint: 'Suma un uso de hoy a cada prenda.',
     understood: 'Entendido',
-    dataCounts: (own: number, worn: number) =>
-      `${own} ${own === 1 ? 'prenda propia' : 'prendas propias'} · ${worn} ${worn === 1 ? 'uso registrado' : 'usos registrados'}`,
     weatherCredit: 'Clima automático: datos de Open-Meteo',
     dataPrivacyTryOn:
-      'El probador solo envía las fotos que confirmas. Antes de enviarlas puedes consultar quién las recibe y cuánto tiempo puede conservarlas.',
+      'En Hoy y Mi clóset, el Espejo solo envía las fotos que confirmas. Antes de enviarlas puedes consultar quién las recibe y cuánto tiempo puede conservarlas.',
     accountTitle: 'Cuenta',
-    accountSignedIn:
-      'Sesión iniciada con Apple. Iniciar sesión no envía tus fotos.',
+    accountSignedIn: 'Con Apple',
     signOut: 'Cerrar sesión',
     deleteAccount: 'Eliminar cuenta',
     deleteTitle: '¿Eliminar tu cuenta?',
@@ -530,6 +536,9 @@ export const es = {
     swapped: 'Prenda cambiada con una opción de tu guardarropa.',
   },
   christmas: {
+    name: 'Navidad',
+    on: 'Automática',
+    off: 'Apagada',
     title: 'Navidad automática',
     dates: 'Del 1 al 25 de diciembre. Después vuelve tu tema.',
     icon: 'Ícono Nochebuena',
@@ -545,7 +554,6 @@ export const es = {
     wide: 'Amplia',
     compact: 'Compacta',
     reasons: 'Explicaciones',
-    warningsStay: 'Las advertencias siguen visibles.',
     reasonsToggle: 'Mostrar explicaciones de outfits',
     haptics: 'Vibración',
     themeLabel: (name: string) => `Tema ${name}`,
@@ -1083,9 +1091,8 @@ export const es = {
     buildTitle: 'Arma tu outfit',
     more: 'Más opciones',
     memory: 'Recordar mis pruebas',
-    memoryInfo:
-      'Guarda hasta 20 pruebas en este iPhone para verlas sin reenviar fotos.',
-    memoryPaused: 'Las pruebas nuevas se borran al salir del probador.',
+    memoryInfo: 'Hasta 20, solo en este iPhone.',
+    memoryPaused: 'Las nuevas se borran al salir del Espejo.',
     memoryReadFailed:
       'No se pudo leer la preferencia del probador. Vuelve a abrir Ajustes.',
     memoryWriteFailed: 'No se pudo cambiar la preferencia. Inténtalo de nuevo.',

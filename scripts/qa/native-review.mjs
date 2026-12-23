@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { buildReview } from './native-app.mjs';
 import { journey } from './native-session.mjs';
+import { runJourneys } from './pool.mjs';
 import {
   mkdir,
   mkdtemp,
@@ -14,31 +15,35 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const html = await buildReview();
-let passed = 0;
-async function test(name, opts, run) {
-  const s = await journey(html, opts);
-  try {
-    await run(s);
-    s.check();
-    console.log(++passed, name);
-  } finally {
-    s.close();
-  }
+const jobs = [];
+function test(name, opts, run) {
+  jobs.push({
+    name,
+    async run() {
+      const s = await journey(html, opts);
+      try {
+        await run(s);
+        s.check();
+      } finally {
+        s.close();
+      }
+    },
+  });
 }
-async function open(s) {
-  await s.click('¿Lo compro?');
-  assert(s.root().querySelector('[data-testid="purchase-01e-flow"]'));
-  for (const label of [
-    'Tomar una foto',
-    'Elegir foto o captura',
-    'Elegir sin foto',
-  ])
+function open(s) {
+  s.expect('Antes de pagar, póntela.');
+  for (const label of ['Tomar foto', 'Usar captura', 'Elegir sin foto'])
     s.find(label);
   assert.doesNotMatch(
     s.root().textContent,
     /English|Preparar venta|Tema oscuro/,
   );
 }
+const drop = async (s) => {
+  await s.click('Mejor no');
+  await s.click('Sí, quitarla');
+  s.expect('Antes de pagar, póntela.');
+};
 async function select(s) {
   assert.doesNotMatch(s.root().textContent, /Ver con mi ropa/);
   await s.click(
@@ -48,36 +53,40 @@ async function select(s) {
   await s.click('Azul');
   s.find('Editar prenda');
 }
-await test(
+test(
   'Cámara, cancelación, foto temporal y dibujo sin servicio',
   { fixtures: true },
   async (s) => {
-    await open(s);
-    await s.click('Tomar una foto');
+    open(s);
+    await s.click('Tomar foto');
     await s.pick('cancel');
-    await s.click('Tomar una foto');
+    await s.click('Tomar foto');
     await s.pick('camera');
     await select(s);
     s.expect('En tienda');
     s.expect('Dibujo de referencia');
-    assert.doesNotMatch(s.root().textContent, /Probar en el Espejo/);
+    // Without a cut-out there is nothing to put on a person.
+    assert.doesNotMatch(s.root().textContent, /Vista aproximada/);
     await s.click('Guardar idea');
-    s.expect('Para después');
-    await s.click('Para después');
+    s.expect('Te la guardé hoy');
+    await s.click('Abrir ');
+    s.expect('¿Te la pones?');
+    await s.click('Verme con ella');
     s.expect('Dibujo de referencia');
     s.find('Guardar cambios');
-    await s.click('Dejar pasar');
-    s.expect('se quita de Para después');
-    await s.click('Volver a mi clóset');
-    assert(!s.root().textContent.includes('Para después'));
+    await s.click('Cerrar');
+    await s.click('Mejor no');
+    s.expect('No se puede deshacer');
+    await s.click('Conservarla');
+    await drop(s);
   },
 );
-await test(
+test(
   'Captura, validación de enlace, antes y después y recuperación de la idea',
   { fixtures: true, width: 320, dark: true },
   async (s) => {
-    await open(s);
-    await s.click('Elegir foto');
+    open(s);
+    await s.click('Usar captura');
     await s.pick('library');
     await s.click('Cambiar foto');
     await s.click('Elegir foto');
@@ -102,21 +111,19 @@ await test(
     await s.click('Poner');
     assert(s.root().querySelector('[data-testid="candidate"]'));
     await s.click('Guardar idea');
-    await s.click('Para después');
-    s.find('Abrir tienda.example');
-    await s.click('Dejar pasar');
-    await s.click('Deshacer');
-    s.find('Abrir tienda.example');
-    await s.click('Dejar pasar');
-    await s.click('Volver a mi clóset');
-    assert(!s.root().textContent.includes('Para después'));
+    await s.click('Abrir ');
+    s.find('Ver tienda');
+    await s.click('Verme con ella');
+    await s.until('Abrir tienda.example');
+    await s.click('Cerrar');
+    await drop(s);
   },
 );
-await test(
+test(
   'Medidas voluntarias, error recuperable y limpieza al salir',
   {},
   async (s) => {
-    await open(s);
+    open(s);
     await s.click('Chamarra de mezclilla');
     await s.click('Talla M');
     await s.click('Comparar con la mía');
@@ -135,11 +142,11 @@ await test(
     await s.click('Cerrar');
   },
 );
-await test(
+test(
   'Clóset vacío, ejemplo explícito, dos outfits, decisión y restauración',
   {},
   async (s) => {
-    await open(s);
+    open(s);
     await s.click('Chamarra de mezclilla');
     await s.click('Ver con mi ropa');
     s.expect('Tu clóset está vacío');
@@ -157,41 +164,36 @@ await test(
     await s.click('Atrás');
     s.portrait(1, true);
     await s.click('Guardar idea');
-    s.expect('Chamarra');
-    await open(s);
     await s.click('Elegir sin foto');
     await select(s);
     await s.click('Probar con ropa');
     await s.click('Dejar pasar');
-    await s.click('Volver a mi clóset');
-    await s.click('Para después');
+    // The sample opens again as it was left, and correcting it does not make another.
+    await s.click('Abrir ');
+    await s.click('Editar prenda');
     s.portrait(1, true);
     await s.click('Sin chamarra');
     await s.click('Guardar cambios');
-    await s.click('Para después');
+    // Back on the idea it came from.
+    await s.click('Editar prenda');
     s.portrait(1, false);
-    await s.click('Dejar pasar');
-    await s.click('Deshacer');
-    s.portrait(1, false);
-    await s.click('Dejar pasar');
     await s.click('Cerrar');
-    assert(!s.root().textContent.includes('Para después'));
+    await drop(s);
   },
 );
-await test(
+test(
   'Sin foto, clóset precargado y dibujo identificado',
   { demo: true },
   async (s) => {
-    await open(s);
+    open(s);
     await s.click('Elegir sin foto');
     await select(s);
     s.expect('Dibujo de referencia');
-    assert(!s.root().textContent.includes('Probar en el Espejo'));
-    await s.click('Atrás');
-    s.expect('Tomar una foto');
+    await s.click('Cerrar');
+    open(s);
   },
 );
-await test(
+test(
   'Varias ideas conviven y cada una abre la suya',
   { fixtures: true },
   async (s) => {
@@ -199,32 +201,30 @@ await test(
       ['Bolsa', 'Negro'],
       ['Chamarra', 'Azul'],
     ]) {
-      await s.click('¿Lo compro?');
-      await s.click('Tomar una foto');
+      await s.click('Tomar foto');
       await s.pick('camera');
       await s.click(kind);
       await s.click(color);
       await s.click('Guardar idea');
     }
-    s.expect('Para después 2');
-    await s.click('Para después: Bolsa');
-    s.expect('Negro');
-    await s.click('Dejar pasar');
-    await s.click('Volver a mi clóset');
-    s.expect('Para después 1');
-    s.find('Para después: Chamarra');
+    s.expect('Tus otras ideas 1');
+    await s.click('Abrir Bolsa');
+    await s.click('Mejor no');
+    await s.click('Sí, quitarla');
+    assert(!s.root().textContent.includes('Tus otras ideas'));
+    s.find('Abrir Chamarra');
   },
 );
-await test(
+test(
   'Inglés y Medianoche a 320 px',
   { width: 320, lang: 'en', dark: true },
   async (s) => {
-    await s.click('Should I buy');
-    s.expect('Take a photo');
+    s.expect('Take photo');
     await s.click('Choose without a photo');
     s.expect('What is it?');
   },
 );
+await runJourneys(jobs);
 if (process.argv.includes('--zip')) {
   const folder = await mkdtemp(join(tmpdir(), 'tenue-qa-zip-'));
   try {
@@ -238,7 +238,7 @@ if (process.argv.includes('--zip')) {
     assert(restored.equals(await readFile(file)));
     const local = await journey(restored.toString(), { localFile: true });
     try {
-      await open(local);
+      open(local);
       await local.click('Chamarra de mezclilla');
       await local.click('Ver con mi ropa');
       await local.click('Probar con ropa');

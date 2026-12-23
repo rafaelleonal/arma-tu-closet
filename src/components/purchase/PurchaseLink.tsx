@@ -102,7 +102,7 @@ export function PurchaseLink({
 }
 
 /** Opens the exact validated URL only after an explicit tap. */
-export function StoreLink({ link }: { link: string }) {
+export function StoreLink({ link, label }: { link: string; label?: string }) {
   const c = useCopy().purchase;
   const { s } = useUI();
   const [failed, setFailed] = useState(false);
@@ -124,7 +124,7 @@ export function StoreLink({ link }: { link: string }) {
   return (
     <View style={{ gap: 4 }}>
       <LinkAction
-        label={c.openStoreLink(parsed.hostname)}
+        label={label ?? c.openStoreLink(parsed.hostname)}
         onPress={() => void open()}
         disabled={opening}
       />

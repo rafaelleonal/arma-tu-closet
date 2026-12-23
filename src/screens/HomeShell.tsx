@@ -22,9 +22,7 @@ import {
   SaveErrorBanner,
   type Tab,
 } from '../components/AppChrome';
-import { ContextEditor } from '../components/ContextEditor';
 import { MotionIn } from '../components/Feedback';
-import { ManualBuilder } from '../components/ManualBuilder';
 import {
   OutfitSheet,
   SwapSheet,
@@ -34,10 +32,11 @@ import { QaClosetToggle, useQaCloset } from '../components/QaClosetToggle';
 import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import { createOutfitActions } from './actions';
-import { withContext, withPlan } from './contextActions';
 import { ClosetSheets, type Editor } from './ClosetSheets';
+import { HomeEditors, type ContextStart } from './HomeEditors';
 import { HomeFooter } from './HomeFooter';
 import { ClosetScreen } from './ClosetScreen';
+import { ShoppingScreen } from './shopping';
 import { StyleScreen } from './StyleScreen';
 import { TodayScreen } from './TodayScreen';
 import { useDailyChoice, type DailyChoice } from './useDailyChoice';
@@ -58,14 +57,14 @@ export interface HomeShellProps {
   onPersonalize: () => void;
 }
 
-/** The three tabs plus the sheets and editors they open. */
+/** The tabs plus the sheets and editors they open. */
 export function HomeShell(props: HomeShellProps) {
   const { data, update, autosave, weather, recs, tab, onTab } = props;
   const { palette } = useUI();
   const t = useCopy();
   const contentScroll = useContentScroll(tab);
   const [editor, setEditor] = useState<Editor>(null);
-  const [contextOpen, setContextOpen] = useState<'plan' | 'city'>();
+  const [contextOpen, setContextOpen] = useState<ContextStart>();
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedOutfit, setSelectedOutfit] = useState<Outfit | null>(null);
   const [combineItemId, setCombineItemId] = useState<string | null>(null);
@@ -122,10 +121,19 @@ export function HomeShell(props: HomeShellProps) {
                 onTryOn={(intent) => setTryOn({ intent })}
               />
             ) : null}
+            {tab === 'shop' && ShoppingScreen ? (
+              <ShoppingScreen
+                data={data}
+                update={update}
+                autosave={autosave}
+                context={recs.context}
+                testItems={qa.items ?? undefined}
+                onCombine={setCombineItemId}
+              />
+            ) : null}
             {tab === 'closet' ? (
               <ClosetScreen
                 items={qa.items ?? data.items}
-                context={recs.context}
                 // A test closet is read-only, so nothing it shows reaches the local document.
                 update={qa.items ? () => {} : update}
                 onAdd={() => setEditor('capture')}
@@ -188,41 +196,13 @@ export function HomeShell(props: HomeShellProps) {
           }
         />
       )}
-      {contextOpen ? (
-        <ContextEditor
-          startAtCity={contextOpen === 'city'}
-          value={data.context}
-          weather={data.weather}
-          routine={data.lifestyle?.activities}
-          plan={recs.plan}
-          onClose={() => setContextOpen(undefined)}
-          onSave={(value, settings, activity) => {
-            update((current) =>
-              withPlan(
-                withContext(current, value, settings),
-                activity,
-                recs.today,
-              ),
-            );
-            setContextOpen(undefined);
-          }}
-        />
-      ) : null}
-      {manualOpen ? (
-        <ManualBuilder
-          items={data.items}
-          onClose={() => setManualOpen(false)}
-          onSave={(outfit) => {
-            update((current) => ({
-              ...current,
-              savedOutfits: [outfit, ...current.savedOutfits],
-            }));
-            setManualOpen(false);
-            onTab('style');
-            autosave.noticeAfterSave(t.notices.outfitSaved);
-          }}
-        />
-      ) : null}
+      <HomeEditors
+        props={props}
+        context={contextOpen}
+        closeContext={() => setContextOpen(undefined)}
+        manual={manualOpen}
+        closeManual={() => setManualOpen(false)}
+      />
       {selectedOutfit ? (
         <OutfitSheet
           data={data}
@@ -290,7 +270,8 @@ const styles = StyleSheet.create({
 function useSection(tab: Tab, covered: boolean) {
   const { choice } = useConsent();
   useEffect(() => {
-    if (choice === 'on' && !covered)
+    // The beta tab is not measured.
+    if (choice === 'on' && !covered && tab !== 'shop')
       capture({ event: 'section_viewed', section: tab });
   }, [choice, tab, covered]);
 }

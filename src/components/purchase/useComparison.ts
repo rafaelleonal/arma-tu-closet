@@ -2,29 +2,16 @@ import { useMemo, useContext } from 'react';
 import { seedWardrobe, type WardrobeItem } from '../../domain';
 import { comparePurchase, type PurchaseCandidate } from '../../domain/purchase';
 import { useCopy } from '../../i18n';
-import type { ClosetSnapshot } from './PurchaseEntry';
+import type { ClosetSnapshot } from './purchaseDraft';
 import { sampleItems, samplePortrait } from './purchaseDraft';
 import { FitScope } from '../fit-notes/FitScope';
-import { cloudConfig } from '../../account/config';
-import { useTryOnRoute } from '../../hooks/useAccount';
-import { purchaseFittingProblem } from './purchaseFittingSession';
 type Props = ClosetSnapshot & {
   candidate: PurchaseCandidate;
   listing: boolean;
 };
 export function useComparison(props: Props, demo: boolean, uri?: string) {
   const setup = useContext(FitScope);
-  const route = useTryOnRoute();
   const looks = useLooks(props, demo);
-  function canFit(owned: WardrobeItem[]) {
-    return (
-      !!uri &&
-      !!route?.sends &&
-      !route.simulated &&
-      !!cloudConfig() &&
-      !purchaseFittingProblem(uri, owned)
-    );
-  }
   function portrait(owned: WardrobeItem[]) {
     if (props.listing && demo) return samplePortrait(owned);
     const { category, color, otherColors } = props.candidate;
@@ -39,7 +26,7 @@ export function useComparison(props: Props, demo: boolean, uri?: string) {
       return -1;
     return setup.mirrorExample?.(uri, owned) ?? -1;
   }
-  return { looks, canFit, portrait };
+  return { looks, portrait };
 }
 
 function useLooks(

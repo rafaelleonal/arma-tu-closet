@@ -9,14 +9,15 @@ Al probar la build 28, Rafael guardó una idea y después no la encontró. Viví
 ## Decisión
 
 - Un [almacén propio](../../src/storage/purchaseIdeas.ts) en AsyncStorage, clave `@tenue/purchase-ideas/v1`, versión 1, con hasta 30 ideas. El documento del clóset conserva su versión 3 y su clave. Una idea no es una prenda: no entra en Hoy, en la rotación ni en los outfits.
-- Se conservan categoría, colores, nombre, enlace, las prendas propias de la combinación, la vista elegida, la referencia de talla y la fecha. La [foto y el recorte](../../src/storage/purchaseIdeaFiles.ts) se copian a `purchase-ideas/` en los documentos privados de la app, solo al tocar **Guardar idea**. En el documento va el nombre del archivo, no la ruta: iOS mueve la carpeta de la app al actualizarla.
+- Se conservan hasta nueve vistas con la prenda puesta, categoría, colores, nombre, enlace, las prendas propias de la combinación, la vista elegida, la referencia de talla y la fecha. La [foto y el recorte](../../src/storage/purchaseIdeaFiles.ts) se copian a `purchase-ideas/` en los documentos privados de la app, solo al guardar la idea. En el documento va el nombre del archivo, no la ruta: iOS mueve la carpeta de la app al actualizarla.
 - Los archivos se escriben antes que el documento y los anteriores se borran después. Si algo falla, quedan las ideas y fotos previas y la hoja sigue abierta con el aviso. Un documento inválido o de otra versión se informa y no se sobrescribe. Al cargar se borran los archivos que ninguna idea menciona.
-- Todas las ideas aparecen en **Mi clóset → Para después**. Abrir una y guardar la actualiza; cambiar su foto la convierte en otra idea. **Dejar pasar** la quita al salir y permite deshacer antes.
+- Las ideas viven en la pestaña **¿Lo compro?**: la última en grande y las demás debajo. Abrir una enseña sus vistas sin generar otras. Cambiar su foto la convierte en otra idea.
+- **Mejor no** la quita con sus fotos y vistas, tras confirmar. **Ya la compré** la pasa al clóset con su foto, su color y la talla si la hay, y después la quita de las ideas.
 - **Ajustes** permite borrar todas las ideas con sus fotos, y todas las tallas, tras confirmar. Funciona también si los datos no se pueden leer.
 - En la web y en los clósets de prueba las ideas viven en memoria y la hoja lo dice.
 
 ## Alternativas y consecuencias
 
-Guardarlas en el documento del clóset obligaría a migrarlo por una función en beta. Guardar solo los datos, sin foto, dejaría un dibujo genérico en lugar de lo que la persona vio. El costo es otra carpeta de fotos que mantener; por eso el límite y el borrado en Ajustes. No hay copia en la nube ni envío por esta ruta: la foto solo sale si se confirma una prueba en el Espejo.
+Guardarlas en el documento del clóset obligaría a migrarlo por una función en beta. Guardar solo los datos, sin foto, dejaría un dibujo genérico en lugar de lo que la persona vio. El costo es otra carpeta de fotos que mantener; por eso el límite y el borrado en Ajustes. No hay copia en la nube ni envío por esta ruta: la foto solo sale para verla puesta, con el permiso del [ADR-014](0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro).
 
-Revisar si una idea pasa a ser prenda al comprarla, si se amplía el límite o si se retira la beta. Las reglas están en las [pruebas del almacén](../../tests/purchase-ideas.test.ts).
+Revisar si se amplía el límite o si se retira la beta. Las reglas están en las [pruebas del almacén](../../tests/purchase-ideas.test.ts).

@@ -21,17 +21,14 @@ export const shop = {
     clear: { sizes: 'Borrar mis tallas', ideas: 'Borrar mis ideas de compra' },
     confirm: {
       sizes: (count?: number) =>
-        `Se borran ${count === undefined ? 'todas tus tallas guardadas' : count === 1 ? '1 talla guardada' : `${count} tallas guardadas`}. No se puede deshacer.`,
+        `${count === 1 ? 'Se borra 1 talla guardada' : count === undefined ? 'Se borran todas tus tallas guardadas' : `Se borran ${count} tallas guardadas`}. No se puede deshacer.`,
       ideas: (count?: number) =>
-        `Se borran ${count === undefined ? 'todas tus ideas y sus fotos' : count === 1 ? '1 idea y su foto' : `${count} ideas y sus fotos`}. No se puede deshacer.`,
+        `${count === 1 ? 'Se borra 1 idea con sus fotos' : count === undefined ? 'Se borran todas tus ideas con sus fotos' : `Se borran ${count} ideas con sus fotos`}. No se puede deshacer.`,
     },
-    keep: 'Conservar',
-    remove: 'Borrar',
     done: {
       sizes: 'Se borraron tus tallas.',
       ideas: 'Se borraron tus ideas y sus fotos.',
     },
-    failed: 'No se pudo borrar. Inténtalo otra vez.',
   },
   save: 'Guardar idea',
   saveChanges: 'Guardar cambios',

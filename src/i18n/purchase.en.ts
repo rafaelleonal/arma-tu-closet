@@ -10,12 +10,10 @@ export const purchase = {
   removeStoreLink: 'Remove link',
   openStoreLink: (host: string) => 'Open ' + host,
   storeLinkFailed: 'We could not open the link. You can try again.',
-  forLater: 'For later',
-  ideaSaved: 'Idea saved in My closet, under For later.',
+  ideaSaved: 'Saved. It will be waiting here.',
   ideaNotRemoved: 'The idea couldn’t be removed. It is still in For later.',
   ideasUnavailable: 'Your ideas couldn’t be opened. None were deleted.',
 
-  entryHint: 'Use a photo or screenshot',
   replacePhoto: 'Choose another photo',
 
   options: 'More options',

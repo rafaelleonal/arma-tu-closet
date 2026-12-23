@@ -95,9 +95,9 @@ export function useFittingLibrary(
     if (!personUri || personUri !== originalUri) return;
     setOpening(true);
     try {
-      if (ephemeral) return;
       await saveTryOnPhoto(personUri);
-      if (!Object.keys(base.variants).length) await restore(base, () => false);
+      if (!ephemeral && !Object.keys(base.variants).length)
+        await restore(base, () => false);
     } catch {
       setSaveFailed(true);
     } finally {

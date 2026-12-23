@@ -6,9 +6,13 @@
 
 Cuando esté disponible la [beta de compra](deploy-plan.md#beta-de-compra-y-tallas), comprobar el número de build en TestFlight y actualizar Tenue sin desinstalarla. Usar un iPhone con iOS 17 o posterior para probar también el recorte. No hace falta Metro.
 
-1. Con tu clóset propio, abre **Mi clóset → ¿Lo compro? → Tomar una foto**. Prueba una prenda sola, sin texto visible. Revisa categoría, color y recorte. Si la señal es insuficiente, comprueba si pide únicamente el dato que falta.
-2. Tras probarte la prenda, toca **Me la probé en tienda**. Si ya se ve una talla única en la foto de cámara, revísala. Si falta, usa **Leer etiqueta con la cámara**. Compara con la etiqueta, corrige si hace falta e indica cómo te quedó. Guardar la referencia es opcional.
-3. Prueba también una captura de tienda con varias tallas y una etiqueta borrosa. Ninguna debe quedar marcada como tu talla por defecto. Comprueba que puedes seguir combinando sin guardar nada.
+1. Con tu clóset propio, abre la pestaña **¿Lo compro?** y toca **Tomar foto**. Prueba una prenda sola, sin texto visible. La primera vez revisa el aviso: qué fotos salen, quién las recibe y que no se vuelve a preguntar. Al aceptar deben llegar tres vistas; desliza entre ellas. Cada vista gasta una de tus pruebas del día.
+2. Toca **Con otra ropa** y **Comparar**. Guarda con **Guardar y pensarlo**, cierra la app por completo y comprueba que la idea vuelve con sus vistas.
+3. Elige otra prenda: ya no debe preguntar. En **Mi estilo → Ajustes → Tus datos → Fotos en ¿Lo compro?**, toca **Volver a preguntar** y comprueba que la siguiente sí pregunta.
+4. Abre una idea y toca **Ya la compré**. La prenda debe entrar a Mi clóset una sola vez y la idea debe irse. Con otra, prueba **Mejor no**.
+5. Con **Elegir sin foto**, o si el recorte no sale limpio, revisa categoría, color y dibujo. Si la señal es insuficiente, comprueba si pide únicamente el dato que falta.
+6. Tras probarte la prenda, toca **Me la probé en tienda**. Si ya se ve una talla única en la foto de cámara, revísala. Si falta, usa **Leer etiqueta con la cámara**. Compara con la etiqueta, corrige si hace falta e indica cómo te quedó. Guardar la referencia es opcional.
+7. Prueba también una captura de tienda con varias tallas y una etiqueta borrosa. Ninguna debe quedar marcada como tu talla por defecto. Comprueba que puedes seguir combinando sin guardar nada.
 
 Anota aciertos, correcciones y casos sin propuesta por separado para categoría, color y talla. Registra también cualquier talla inventada. Conserva las fotos personales fuera del informe. Leer una etiqueta en el dispositivo no requiere enviar imágenes al Espejo.
 
@@ -28,7 +32,7 @@ Referencias de Expo para [registro e instalación](https://docs.expo.dev/tutoria
 
 Usar una compilación Debug con el módulo de lectura y un iPhone con iOS 17 o posterior. Identificar versión y equipo. Mantener intacto el clóset existente y usar prendas de prueba. No subir imágenes ni registrar fotos personales.
 
-Para la primera prueba, deja el selector de QA en **Actual**. Si el clóset de desarrollo está vacío, basta una prenda completa, por ejemplo un vestido, para combinar una chamarra. Abre **Mi clóset → ¿Lo compro? → Tomar una foto**. Para guardar una referencia usa **Me la probé en tienda → Leer etiqueta con la cámara**. Solo se lee una talla impresa. La persona decide cómo le quedó. Este recorrido local no requiere activar **Analizar foto** ni enviar fotos al Espejo.
+Para la primera prueba, deja el selector de QA en **Actual**. Si el clóset de desarrollo está vacío, basta una prenda completa, por ejemplo un vestido, para combinar una chamarra. Abre **¿Lo compro? → Tomar foto**. Para guardar una referencia usa **Me la probé en tienda → Leer etiqueta con la cámara**. Solo se lee una talla impresa. La persona decide cómo le quedó. Este recorrido local no requiere activar **Analizar foto** ni enviar fotos al Espejo.
 
 1. Partir de una tienda y comparar una captura con título, referencia y varias tallas, una foto sin texto y una foto de prenda con etiqueta. Medir tiempo hasta la primera combinación **correcta**, datos repetidos y correcciones. Anotar aparte permisos y selector de iOS.
 2. Incluir una manga cortada, fondo cargado, foto de una persona, varias prendas y texto contradictorio. Revisar cuándo se abstiene, qué queda por elegir y si se reconoce un dibujo de referencia. Comprobar que nunca aparece la captura completa sobre el conjunto.
@@ -66,7 +70,7 @@ Usar un clóset de prueba. Conservar las fotos y preferencias personales. [Guía
 | 15 · Estantes | Comparar total y disponibilidad. Abrir una categoría vacía y una con ropa en lavandería. Volver sin perder prendas. |
 | 40 · Mi estilo | Abrir Guardados vacío y con prendas, cambiar Tu Tenue y revisar Mi semana y Mis colores tras reiniciar. |
 | 41 · Así me visto | Tocar una cuarta opción. Comprobar el límite, descartar y después guardar una selección. Quiero probar debe conservar su valor. |
-| 45 · Usos | Tocar el recuento en Ajustes → Tus datos. Comprobar que guardar no suma, que usar sí suma y que deshacer lo revierte. Entendido vuelve a Ajustes. |
+| 45 · Usos | Tocar **Usos registrados** en Ajustes → Tus datos. Comprobar que guardar no suma, que usar sí suma y que deshacer lo revierte. Entendido vuelve a Ajustes. |
 
 ## De Hoy a Espejo y de vuelta · 18/12/2026
 

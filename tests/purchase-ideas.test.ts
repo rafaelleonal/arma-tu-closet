@@ -168,3 +168,41 @@ test('the limit rejects a new idea but still updates a saved one', async () => {
   await assert.rejects(store.save(plain), code('limit'));
   assert.equal((await store.save(plain, last.id)).length, IDEAS_LIMIT);
 });
+
+test('the pictures already made are kept with the idea and go away with it', async () => {
+  const phone = device();
+  const store = phone.store();
+  const views = [
+    { uri: 'cache/one.png', ownedIds: ['pants'] },
+    { uri: 'cache/alone.png', ownedIds: [] },
+  ];
+  const [saved] = await store.save({ ...draft, views });
+  assert.equal(phone.disk.size, 4);
+  assert.doesNotMatch(phone.state.raw!, /cache|docs-/);
+  phone.state.folder = 'docs-2/';
+  const [again] = await phone.store().load();
+  assert.deepEqual(
+    again.views?.map(({ ownedIds }) => ownedIds),
+    [['pants'], []],
+  );
+  assert.ok(again.views?.every(({ uri }) => /^docs-2\/idea-/.test(uri)));
+  // Corrected without new pictures: the same ones are written again, never lost.
+  const [edited] = await phone
+    .store()
+    .save({ ...draft, name: 'Otra', views: again.views }, saved.id);
+  assert.equal(edited.views?.length, 2);
+  assert.equal(phone.disk.size, 4);
+  await phone.store().remove(saved.id);
+  assert.equal(phone.disk.size, 0);
+});
+
+test('an idea saved before there were pictures still opens', async () => {
+  const phone = device();
+  await phone.store().save(draft);
+  const old = JSON.parse(phone.state.raw!);
+  assert.equal(old.ideas[0].views, undefined);
+  assert.equal((await phone.store().load()).length, 1);
+  old.ideas[0].views = [{ file: '../closet.jpg', ownedIds: [] }];
+  phone.state.raw = JSON.stringify(old);
+  await assert.rejects(phone.store().load(), code('invalid-data'));
+});

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUI } from './ui';
+import { WardrobeIcon } from './WardrobeIcon';
 import type { Palette } from '../theme/ThemeProvider';
 import { ModalScreen } from './ModalHost';
 import { useCopy } from '../i18n';
@@ -57,6 +58,7 @@ function useKeyboardUp() {
 export function Sheet({
   title,
   onClose,
+  onBack,
   children,
   scrollRef,
   pinned,
@@ -67,6 +69,8 @@ export function Sheet({
 }: {
   title: string;
   onClose: () => void;
+  /** For a page inside the sheet: an arrow before the title, and what the system's back does. */
+  onBack?: () => void;
   children: React.ReactNode;
   scrollRef?: React.RefObject<ScrollViewInstance | null>;
   /** Stays under the title while the content scrolls. */
@@ -84,7 +88,11 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   const keyboardUp = useKeyboardUp();
   return (
-    <ModalScreen animation="slide" transparent onRequestClose={onClose}>
+    <ModalScreen
+      animation="slide"
+      transparent
+      onRequestClose={onBack ?? onClose}
+    >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.backdrop}
@@ -101,7 +109,20 @@ export function Sheet({
         >
           {!hideHeader && (
             <View style={styles.header}>
-              <Text accessibilityRole="header" style={styles.title}>
+              {onBack && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t.common.back}
+                  onPress={onBack}
+                  style={styles.close}
+                >
+                  <WardrobeIcon name="back" size={20} color={palette.ink} />
+                </Pressable>
+              )}
+              <Text
+                accessibilityRole="header"
+                style={[styles.title, !!onBack && { marginRight: 'auto' }]}
+              >
                 {title}
               </Text>
               {counter && (

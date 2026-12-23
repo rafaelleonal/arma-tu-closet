@@ -7,7 +7,7 @@ import { I18nProvider } from '../../src/i18n';
 import { FeedbackProvider } from '../../src/components/Feedback';
 import { createDefaultContext } from '../../src/domain';
 import { seedWardrobe } from '../../src/domain/seed';
-import { PurchaseEntry } from '../../src/components/purchase/PurchaseEntry';
+import { ShoppingHome } from '../../src/components/purchase/ShoppingHome';
 import { useUI } from '../../src/components/ui';
 
 const params = new URLSearchParams(window.location.search);
@@ -55,7 +55,7 @@ function Closet() {
             : 'QA · Dos fotos de ejemplo'}
         </Text>
       )}
-      <PurchaseEntry items={items} context={context} />
+      <ShoppingHome items={items} context={context} />
     </View>
   );
 }

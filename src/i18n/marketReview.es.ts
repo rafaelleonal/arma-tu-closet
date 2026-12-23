@@ -1,11 +1,8 @@
 export const marketReview = {
-  openMirror: 'Probar en el Espejo',
-  pass: 'Dejaste pasar la prenda.',
-  passSaved: 'Al salir, la idea se quita de Para después.',
   backToCloset: 'Volver a mi clóset',
   missingLook: 'Este outfit ya no está disponible.',
   newOptions: 'Ver otras combinaciones',
-  sessionOnly: 'Solo mientras sigas en Mi clóset',
+  sessionOnly: 'Solo mientras sigas aquí',
   sampleItem: 'Sin venta real',
   example: 'Ejemplo',
   wardrobe: 'Mis outfits',

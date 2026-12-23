@@ -5,7 +5,11 @@ function draftColors(first?: PurchaseDraft['candidate']) {
   return first ? [first.color, ...(first.otherColors ?? [])] : [];
 }
 
-export function useDraft(initial?: PurchaseDraft, sampleReview = false) {
+export function useDraft(
+  initial: PurchaseDraft | undefined,
+  sampleReview = false,
+  isListing: boolean,
+) {
   const first = initial?.candidate;
   const [category, setCategory] = useState<Category | undefined>(
     first?.category,
@@ -13,7 +17,7 @@ export function useDraft(initial?: PurchaseDraft, sampleReview = false) {
   const [savedName, setSavedName] = useState(initial?.name);
   const [specific, setSpecific] = useState(!!initial?.specific);
   const [colors, setColors] = useState<string[]>(() => draftColors(first));
-  const [listing, setListing] = useState(!!initial?.listing);
+  const [listing, setListing] = useState(isListing);
   const [link, setLink] = useState(initial?.link);
   const [ids, setIds] = useState(initial?.ownedIds ?? []);
   const [sample, setSample] = useState(initial?.sample ?? sampleReview);

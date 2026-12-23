@@ -45,6 +45,7 @@ contains() {
 }
 contains "$app/main.jsbundle" purchase-01e-flow
 contains "$app/main.jsbundle" inline-fit-flow
+contains "$app/main.jsbundle" purchase-home
 contains "$app/$(plist CFBundleExecutable)" LabelReaderFailed
 contains "$app/$(plist CFBundleExecutable)" PurchaseCutoutFailed
 /usr/bin/codesign --verify --strict "$app"

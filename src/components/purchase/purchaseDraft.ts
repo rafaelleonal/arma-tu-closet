@@ -1,7 +1,8 @@
 import type { PurchaseComparison } from '../../domain/purchase';
-import type { WardrobeItem } from '../../domain';
+import type { Context, WardrobeItem } from '../../domain';
 import type { IdeaDraft } from '../../storage/purchaseIdeas';
 
+export type ClosetSnapshot = { items: WardrobeItem[]; context: Context };
 /** `id` is set when it comes from a saved idea; saving then updates that one. */
 export type PurchaseDraft = IdeaDraft & { id?: string };
 

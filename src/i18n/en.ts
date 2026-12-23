@@ -410,7 +410,7 @@ export const en: Copy = {
   },
   companion: {
     title: 'Your Tenue',
-    hint: 'Choose how Tenue looks when explaining an outfit in Today.',
+    hint: 'Choose how Tenue keeps you company.',
     looks: {
       headphones: 'Headphones',
       scarf: 'Scarf',
@@ -433,6 +433,8 @@ export const en: Copy = {
   },
   analytics: {
     title: 'Usage statistics',
+    on: 'Shared',
+    off: 'Not shared',
     body: 'If you agree, Tenue will send PostHog the sections you visit, actions and errors, along with a random ID and the app version. This excludes photos, names and screen recordings.',
     change: 'Sharing is optional. You can change it in Settings.',
     enable: 'Share statistics',
@@ -443,16 +445,23 @@ export const en: Copy = {
   },
   settings: {
     title: 'Settings',
-    theme: 'Theme',
     language: 'Language',
     languageAuto: 'Automatic',
-    rotation: 'Wait before repeating an item',
+    rotation: 'Repeat an item',
     days: (days: number) => `${days} days`,
-    noWait: 'None',
+    after: (days: number) => `After ${days} days`,
+    noWait: 'Any time',
     personalize: 'Personalize again',
     dataTitle: 'Your data',
+    sent: 'What gets sent',
+    erase: 'Delete',
+    wearsTitle: 'Wears logged',
+    forgetFittingsWarning:
+      'All your saved fittings are deleted. It can’t be undone.',
+    forgetTryOnPhotoWarning:
+      'Your photo and all your saved fittings are deleted. It can’t be undone.',
     dataPrivacy:
-      'Your closet is stored on this device. Tenue doesn’t back it up to the cloud. Deleting the app removes your saved clothes and photos.',
+      'Your closet is stored only on this phone, with no cloud copy. If you delete the app, it’s lost along with its photos.',
     dataPrivacyAnalysis:
       'Tapping Analyze photo sends the garment photo to OpenAI for analysis with artificial intelligence.',
     forgetTryOnPhoto: 'Delete my photo and fittings',
@@ -466,14 +475,11 @@ export const en: Copy = {
     favoriteHint: 'Keep the idea for another day.',
     wearHint: 'Adds one wear today to each item.',
     understood: 'Got it',
-    dataCounts: (own: number, worn: number) =>
-      `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
     weatherCredit: 'Automatic weather: data from Open-Meteo',
     dataPrivacyTryOn:
-      'The fitting room only sends photos you confirm. Before sending, you can check who receives them and how long they may keep them.',
+      'In Today and My closet, the Mirror only sends photos you confirm. Before sending, you can check who receives them and how long they may keep them.',
     accountTitle: 'Account',
-    accountSignedIn:
-      'Signed in with Apple. Signing in doesn’t send your photos.',
+    accountSignedIn: 'With Apple',
     signOut: 'Sign out',
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your account?',
@@ -500,6 +506,9 @@ export const en: Copy = {
     swapped: 'Item swapped for another from your closet.',
   },
   christmas: {
+    name: 'Christmas',
+    on: 'Automatic',
+    off: 'Off',
     title: 'Automatic Christmas theme',
     dates: 'December 1–25. Your usual theme returns afterward.',
     icon: 'Christmas Eve icon',
@@ -514,7 +523,6 @@ export const en: Copy = {
     wide: 'Roomy',
     compact: 'Compact',
     reasons: 'Explanations',
-    warningsStay: 'Warnings stay visible.',
     reasonsToggle: 'Show outfit explanations',
     haptics: 'Vibration',
     themeLabel: (name: string) => `${name} theme`,
@@ -1051,9 +1059,8 @@ export const en: Copy = {
     buildTitle: 'Build your outfit',
     more: 'More options',
     memory: 'Remember my fittings',
-    memoryInfo:
-      'Keep up to 20 fittings on this iPhone to view them without resending photos.',
-    memoryPaused: 'New fittings are deleted when you leave the fitting room.',
+    memoryInfo: 'Up to 20, only on this iPhone.',
+    memoryPaused: 'New ones are deleted when you leave the Mirror.',
     memoryReadFailed: 'Couldn’t read your fitting preference. Reopen Settings.',
     memoryWriteFailed: 'Couldn’t change this setting. Please try again.',
     device: 'On your iPhone',

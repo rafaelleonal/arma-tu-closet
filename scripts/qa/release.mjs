@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const markers = ['purchase-01e-flow', 'market-dress-pair', 'market-jeans-pair'];
 const fitNotesSources = [
+  ['src/components/purchase/ShoppingHome.tsx', 'purchase-home'],
+  ['src/storage/purchaseConsent.ts', '@tenue/purchase-consent/v1'],
+  ['src/i18n/purchaseViews.es.ts', 'Antes de pagar, póntela.'],
+  ['src/i18n/purchaseViews.en.ts', 'Which one do you like more?'],
   ['src/components/fit-notes/InlineFit.tsx', 'inline-fit-flow'],
   ['src/components/purchase/PurchaseEditor.tsx', 'isolated-piece'],
   ['src/i18n/shop.es.ts', 'Me la probé en tienda'],
@@ -26,7 +30,7 @@ assert(
   platforms.every((platform) => ['ios', 'android', 'web'].includes(platform)),
 );
 const source = await readFile(
-  path.join(root, 'src/components/purchase/PurchaseSheet.tsx'),
+  path.join(root, 'src/components/purchase/ComparisonSheet.tsx'),
   'utf8',
 );
 assert(

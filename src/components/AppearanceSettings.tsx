@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -10,16 +9,16 @@ import {
 import { revealTheme, stopInk } from '../../modules/theme-ink/index';
 import type { LocalData } from '../storage/schema';
 import { useThemePalette, THEME_OPTIONS } from '../theme/ThemeProvider';
-import { Chip, FieldLabel, useUI } from './ui';
-import { Toggle } from './Toggle';
+import { LogoGhost } from './LogoGhost';
+import { useUI } from './ui';
 import { useFeedback } from './Feedback';
 import { ThemePreview } from './ThemePreview';
-import { ChristmasSettings } from './christmas/ChristmasSettings';
 import { useCopy } from '../i18n';
 
 type Appearance = LocalData['appearance'];
 
 const CARD_WIDTH = 136;
+const TILE_WIDTH = 76;
 const CARD_GAP = 12;
 /** How much of the previous theme stays in view when the row opens on the one in use. */
 const CARD_PEEK = 44;
@@ -29,13 +28,16 @@ export interface AppearanceSettingsProps {
   onChange: (next: Appearance) => void;
   /** Horizontal padding of the screen, so the themes scroll from edge to edge. */
   bleed?: number;
+  /** Tenue on each theme's paper instead of a drawn screen: enough to change one already known. */
+  small?: boolean;
 }
 
-/** The themes in a row that scrolls; each card is a small Hoy screen drawn in its palette. */
+/** The themes in a row that scrolls. */
 export function ThemeRow({
   value,
   onChange,
   bleed = 0,
+  small = false,
 }: AppearanceSettingsProps) {
   const getTheme = useThemePalette();
   const themes = useRef<ScrollViewInstance>(null);
@@ -70,7 +72,9 @@ export function ThemeRow({
         );
         if (index > 0)
           themes.current?.scrollTo({
-            x: index * (CARD_WIDTH + CARD_GAP) - CARD_PEEK,
+            x:
+              index * ((small ? TILE_WIDTH : CARD_WIDTH) + CARD_GAP) -
+              CARD_PEEK,
             animated: false,
           });
       }}
@@ -84,6 +88,7 @@ export function ThemeRow({
           option={option}
           selected={value.themeId === option.id}
           value={value}
+          small={small}
           onSelect={() => choose(option.id)}
         />
       ))}
@@ -91,83 +96,18 @@ export function ThemeRow({
   );
 }
 
-/** Theme, layout, reasons and haptics: what Ajustes offers about how the app looks and feels. */
-export function AppearanceSettings({
-  value,
-  onChange,
-  bleed = 0,
-}: AppearanceSettingsProps) {
-  const { s, palette } = useUI();
-  const t = useCopy();
-  return (
-    <View>
-      <ThemeRow value={value} onChange={onChange} bleed={bleed} />
-      <ChristmasSettings value={value} onChange={onChange} />
-      <FieldLabel>{t.appearance.layout}</FieldLabel>
-      <View style={s.wrap}>
-        <Chip
-          label={t.appearance.wide}
-          selected={value.outfitLayout === 'editorial'}
-          onPress={() => onChange({ ...value, outfitLayout: 'editorial' })}
-        />
-        <Chip
-          label={t.appearance.compact}
-          selected={value.outfitLayout === 'compact'}
-          onPress={() => onChange({ ...value, outfitLayout: 'compact' })}
-        />
-      </View>
-      <View
-        style={[
-          s.row,
-          { justifyContent: 'space-between', marginTop: 24, gap: 20 },
-        ]}
-      >
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '500' }}>
-            {t.appearance.reasons}
-          </Text>
-          <Text
-            style={[s.subtitle, { fontSize: 11, lineHeight: 17, marginTop: 4 }]}
-          >
-            {t.appearance.warningsStay}
-          </Text>
-        </View>
-        <Toggle
-          label={t.appearance.reasonsToggle}
-          value={value.showReasons}
-          onChange={(showReasons) => onChange({ ...value, showReasons })}
-        />
-      </View>
-      {Platform.OS !== 'web' ? (
-        <View
-          style={[s.row, { justifyContent: 'space-between', marginTop: 24 }]}
-        >
-          <Text style={{ color: palette.ink, fontSize: 13 }}>
-            {t.appearance.haptics}
-          </Text>
-          <Toggle
-            label={t.appearance.haptics}
-            value={value.hapticsEnabled !== false}
-            onChange={(hapticsEnabled) =>
-              onChange({ ...value, hapticsEnabled })
-            }
-          />
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-/** A theme to choose, shown as a small Hoy screen in its palette. */
+/** A theme to choose, shown in its own palette. */
 function ThemeCard({
   option,
   selected,
   value,
+  small,
   onSelect,
 }: {
   option: (typeof THEME_OPTIONS)[number];
   selected: boolean;
   value: Appearance;
+  small: boolean;
   onSelect: () => void;
 }) {
   const { palette } = useUI();
@@ -175,17 +115,53 @@ function ThemeCard({
   const feedback = useFeedback();
   const getTheme = useThemePalette();
   const name = t.themes[option.id];
+  const press = {
+    accessibilityRole: 'button',
+    accessibilityLabel: t.appearance.themeLabel(name),
+    accessibilityState: { selected },
+    'aria-pressed': selected,
+    onPress: () => {
+      if (selected) return;
+      feedback.selection();
+      onSelect();
+    },
+  } as const;
+  if (small) {
+    const theme = getTheme(option.id);
+    return (
+      <Pressable {...press} style={{ width: TILE_WIDTH, gap: 7 }}>
+        <View
+          style={{
+            height: 88,
+            borderRadius: 22,
+            borderWidth: selected ? 2 : 1,
+            borderColor: selected ? palette.ink : palette.line,
+            backgroundColor: theme.paper,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <LogoGhost size={38} theme={theme} />
+        </View>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={{
+            textAlign: 'center',
+            color: selected ? palette.ink : palette.muted,
+            fontSize: 13,
+            fontWeight: selected ? '600' : '400',
+          }}
+        >
+          {name}
+        </Text>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t.appearance.themeLabel(name)}
-      accessibilityState={{ selected }}
-      aria-pressed={selected}
-      onPress={() => {
-        if (selected) return;
-        feedback.selection();
-        onSelect();
-      }}
+      {...press}
       style={{
         width: CARD_WIDTH,
         borderWidth: selected ? 2 : 1,

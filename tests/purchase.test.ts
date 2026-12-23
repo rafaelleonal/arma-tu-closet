@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isValidOutfit } from '../src/domain/recommendations';
-import { comparePurchase, purchaseExcluded } from '../src/domain/purchase';
+import {
+  comparePurchase,
+  outfitOccasions,
+  purchaseExcluded,
+  wearableOutfits,
+  WORN_LIMIT,
+} from '../src/domain/purchase';
 import type {
   Category,
   RecommendationContext,
@@ -278,5 +284,66 @@ test('multicolor eligibility uses the same normalization as the wardrobe', () =>
       context,
     )[0].alternative?.id,
     'z-brown',
+  );
+});
+
+test('outfits for the Mirror only use pieces with a photo, and never drop one to fit', () => {
+  const shot = (id: string, category: Category): WardrobeItem => ({
+    ...item(id, category),
+    photoUri: `file:///${id}.jpg`,
+  });
+  const items = [
+    ...['p1', 'p2', 'p3', 'p4'].map((id) => shot(id, 'bottom')),
+    shot('shoes', 'shoes'),
+    shot('coat', 'layer'),
+    shot('hat', 'accessory'),
+    item('drawing', 'bottom'),
+    { ...shot('dirty', 'bottom'), available: false },
+  ];
+  const cold = { ...context, temperatureC: 8 };
+  for (const category of ['top', 'accessory'] as const) {
+    const closet =
+      category === 'accessory' ? [...items, shot('tee', 'top')] : items;
+    const outfits = wearableOutfits(
+      closet,
+      { category, color: 'negro' },
+      cold,
+      8,
+    );
+    assert.equal(outfits.length, 4, category);
+    for (const owned of outfits) {
+      assert.ok(owned.length && owned.length < WORN_LIMIT);
+      assert.ok(
+        owned.every(({ photoUri, available }) => photoUri && available),
+      );
+      assert.ok(owned.every((piece) => piece.category !== 'accessory'));
+    }
+  }
+  const top = { category: 'top', color: 'negro' } as const;
+  assert.deepEqual(wearableOutfits([], top, context, 8), []);
+  assert.deepEqual(
+    wearableOutfits(items, top, { ...context, excludedColors: ['negro'] }, 8),
+    [],
+  );
+});
+
+test('an outfit is only said to be for what all its labels share', () => {
+  const wear = (...occasions: WardrobeItem['occasions'][]): WardrobeItem[] =>
+    occasions.map((labels, index) => ({
+      ...item(String(index), 'bottom'),
+      occasions: labels,
+    }));
+  assert.deepEqual(
+    outfitOccasions(
+      [
+        wear(['casual', 'work'], ['casual', 'work']),
+        wear(['casual', 'work']),
+        wear(['casual'], ['formal']),
+        [],
+        wear(['casual']),
+      ],
+      'casual',
+    ),
+    ['casual', 'work', undefined, undefined, 'casual'],
   );
 });

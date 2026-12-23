@@ -24,15 +24,12 @@ export const shop: typeof es = {
       sizes: (count) =>
         `This deletes ${count === undefined ? 'all your saved sizes' : count === 1 ? '1 saved size' : `${count} saved sizes`}. It can’t be undone.`,
       ideas: (count) =>
-        `This deletes ${count === undefined ? 'all your ideas and their photos' : count === 1 ? '1 idea and its photo' : `${count} ideas and their photos`}. It can’t be undone.`,
+        `This deletes ${count === undefined ? 'all your ideas and their photos' : count === 1 ? '1 idea and its photos' : `${count} ideas and their photos`}. It can’t be undone.`,
     },
-    keep: 'Keep',
-    remove: 'Delete',
     done: {
       sizes: 'Your sizes were deleted.',
       ideas: 'Your ideas and their photos were deleted.',
     },
-    failed: 'It couldn’t be deleted. Try again.',
   },
   save: 'Save idea',
   saveChanges: 'Save changes',

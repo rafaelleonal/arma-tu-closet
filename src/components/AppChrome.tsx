@@ -6,11 +6,10 @@ import type { Palette } from '../theme/ThemeProvider';
 import { useFeedback } from './Feedback';
 import { ChristmasLights } from './christmas/ChristmasLights';
 import { Button, useUI } from './ui';
+import { WardrobeIcon } from './WardrobeIcon';
 import { useCopy } from '../i18n';
 
-export type Tab = 'today' | 'closet' | 'style';
-
-const TABS: readonly Tab[] = ['today', 'closet', 'style'];
+export type Tab = 'today' | 'shop' | 'closet' | 'style';
 
 function TabIcon({
   tab,
@@ -39,6 +38,8 @@ function TabIcon({
       </Text>
     );
   }
+  if (tab === 'shop')
+    return <WardrobeIcon name="tag" size={22} color={color} />;
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
       {tab === 'closet' ? (
@@ -66,10 +67,12 @@ function TabIcon({
 
 export function TabBar({
   tab,
+  tabs,
   today,
   onChange,
 }: {
   tab: Tab;
+  tabs: readonly Tab[];
   today: string;
   onChange: (tab: Tab) => void;
 }) {
@@ -79,13 +82,14 @@ export function TabBar({
   const t = useCopy();
   const labels: Record<Tab, string> = {
     today: t.today.title,
+    shop: t.purchase.title,
     closet: t.closet.title,
     style: t.style.title,
   };
   return (
     <SafeAreaView edges={['bottom']} style={styles.tabBar}>
       <View style={styles.tabInner}>
-        {TABS.map((value) => {
+        {tabs.map((value) => {
           const selected = tab === value;
           return (
             <Pressable
@@ -110,6 +114,7 @@ export function TabBar({
                 eye={palette.white}
               />
               <Text
+                numberOfLines={1}
                 style={{
                   fontSize: 11,
                   color: selected ? palette.ink : palette.muted,

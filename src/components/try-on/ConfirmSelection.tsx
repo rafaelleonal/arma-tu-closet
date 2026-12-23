@@ -15,9 +15,12 @@ import { useUI } from '../ui';
 
 export function ConfirmSelection({
   photos,
+  backLabel,
   onBack,
 }: {
   photos: string[];
+  /** What there is to change, when it is not the garments. */
+  backLabel?: string;
   onBack: () => void;
 }) {
   const { palette: p } = useUI();
@@ -49,7 +52,7 @@ export function ConfirmSelection({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={copy.continueLook}
+        accessibilityLabel={backLabel ?? copy.continueLook}
         onPress={onBack}
         style={({ pressed }) => [styles.edit, { opacity: pressed ? 0.6 : 1 }]}
       >

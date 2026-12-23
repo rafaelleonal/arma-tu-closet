@@ -53,6 +53,31 @@ export async function samplePhotos() {
  <text x="250" y="213" font-size="45" font-weight="bold">Talla M</text>
  <text x="250" y="276" font-size="25">100% algodón</text></g>`,
   );
+  // Synthetic person, already generated for Tenue: nobody's photo is used.
+  const crop = async (name, box) =>
+    'data:image/jpeg;base64,' +
+    (
+      await sharp(new URL(name, root).pathname)
+        .extract(box)
+        .resize({ width: 460, withoutEnlargement: true })
+        .jpeg({ quality: 84 })
+        .toBuffer()
+    ).toString('base64');
+  const mirror = async (name) => {
+    const { width, height } = await sharp(
+      new URL(name, root).pathname,
+    ).metadata();
+    // The edges carry marks of the screen they were captured from.
+    const x = Math.round(width * 0.12),
+      y = Math.round(height * 0.03);
+    return crop(name, {
+      left: x,
+      top: y,
+      width: width - 2 * x,
+      height: height - 2 * y,
+    });
+  };
+  const worn = { left: 650, top: 0, width: 580, height: 1254 };
   const size = await sharp(jacket).metadata();
   const screen = await sharp(page)
     .composite([
@@ -65,6 +90,10 @@ export async function samplePhotos() {
     .png({ palette: true })
     .toBuffer();
   return {
+    __QA_PERSON__: await mirror('tenue-try-on-original.jpg'),
+    __QA_WORN_ALONE__: await mirror('tenue-try-on-result.jpg'),
+    __QA_WORN_DRESS__: await crop('market-dress-pair.png', worn),
+    __QA_WORN_JEANS__: await crop('market-jeans-pair.png', worn),
     __QA_STORE__: embed(screen),
     __QA_SHOP_CUTOUT__: embed(await png(Buffer.from(shot, 'base64'), 440)),
     __QA_PHOTO__:

@@ -1,12 +1,9 @@
 import type { marketReview as source } from './marketReview.es';
 export const marketReview: typeof source = {
-  openMirror: 'Try on in the Mirror',
-  pass: 'You passed on this piece.',
-  passSaved: 'When you leave, this idea is removed from For later.',
   backToCloset: 'Back to my closet',
   missingLook: 'This outfit is no longer available.',
   newOptions: 'See other outfits',
-  sessionOnly: 'Only while you stay in My closet',
+  sessionOnly: 'Only while you stay here',
   sampleItem: 'Not for sale',
   example: 'Example',
   wardrobe: 'My outfits',

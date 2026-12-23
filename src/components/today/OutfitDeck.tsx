@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Outfit, WardrobeItem } from '../../domain';
 import { reasonText, useCopy, warningText } from '../../i18n';
 import type { Palette } from '../../theme/ThemeProvider';
-import { Companion } from '../style/CompanionPicker';
+import { Companion } from '../Companion';
 import type { CompanionLook } from '../../storage/schema';
 import { Bubble } from '../Bubble';
 import { useFeedback } from '../Feedback';

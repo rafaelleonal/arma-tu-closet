@@ -1,23 +1,25 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { useCopy } from '../../i18n';
+import { useCopy, type Copy } from '../../i18n';
 import type { Idea } from '../../storage/purchaseIdeas';
 import { STICKER_PAPER } from '../Sticker';
 import { useUI } from '../ui';
+import { useViewsCopy } from './useViewsCopy';
 import { CandidateArt } from './OutfitView';
 
 const WIDTH = 104;
 
 /** Everything saved for later, newest first, by its own picture. */
 export function IdeaStrip({
+  title,
   ideas,
   onOpen,
 }: {
+  title: string;
   ideas: Idea[];
   onOpen: (idea: Idea) => void;
 }) {
   const { palette: p } = useUI();
-  const t = useCopy();
   if (!ideas.length) return null;
   return (
     <View style={{ gap: 10, marginBottom: 18 }} testID="purchase-ideas">
@@ -25,7 +27,7 @@ export function IdeaStrip({
         accessibilityRole="header"
         style={{ color: p.ink, fontSize: 16, fontWeight: '600' }}
       >
-        {t.purchase.forLater}{' '}
+        {title}{' '}
         <Text style={{ color: p.muted, fontWeight: '500' }}>
           {ideas.length}
         </Text>
@@ -43,18 +45,25 @@ export function IdeaStrip({
   );
 }
 
+export function ideaName(t: Copy, idea: Idea) {
+  return idea.listing
+    ? t.listing.shortTitle
+    : (idea.name ?? t.categories[idea.candidate.category]);
+}
+
 function IdeaCard({ idea, onPress }: { idea: Idea; onPress: () => void }) {
   const { palette: p } = useUI();
   const t = useCopy();
   const [broken, setBroken] = useState(false);
-  const picture = broken ? undefined : (idea.art ?? idea.uri);
-  const name = idea.listing
-    ? t.listing.shortTitle
-    : (idea.name ?? t.categories[idea.candidate.category]);
+  const view = idea.views?.[0]?.uri;
+  const picture = broken ? undefined : (view ?? idea.art ?? idea.uri);
+  const contained = !view && !!idea.art;
+  const name = ideaName(t, idea);
+  const c = useViewsCopy().cover;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t.purchase.forLater}: ${name}`}
+      accessibilityLabel={c.open(name)}
       onPress={onPress}
       style={({ pressed }) => ({
         width: WIDTH,
@@ -79,9 +88,9 @@ function IdeaCard({ idea, onPress }: { idea: Idea; onPress: () => void }) {
             accessible={false}
             source={{ uri: picture }}
             onError={() => setBroken(true)}
-            resizeMode={idea.art ? 'contain' : 'cover'}
+            resizeMode={contained ? 'contain' : 'cover'}
             style={
-              idea.art
+              contained
                 ? { width: WIDTH - 16, height: 106 }
                 : { width: '100%', height: '100%' }
             }

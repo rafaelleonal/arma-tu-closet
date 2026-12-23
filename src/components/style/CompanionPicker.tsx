@@ -2,24 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { COMPANION_LOOKS, type CompanionLook } from '../../storage/schema';
 import { useCopy } from '../../i18n';
-import { Tenue } from '../Tenue';
+import { Companion } from '../Companion';
 import { useUI } from '../ui';
-
-export function Companion({
-  look,
-  size,
-}: {
-  look: CompanionLook;
-  size: number;
-}) {
-  return (
-    <Tenue
-      size={size}
-      kind={look === 'scarf' ? 'scarf' : 'shirt'}
-      scene={look === 'classic' || look === 'scarf' ? undefined : look}
-    />
-  );
-}
 
 export function CompanionPicker({
   value,

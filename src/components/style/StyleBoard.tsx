@@ -6,7 +6,7 @@ import { useCopy } from '../../i18n';
 import { OutfitCollage } from '../OutfitCollage';
 import { Dots } from '../Dots';
 import { WardrobeIcon } from '../WardrobeIcon';
-import { Companion } from './CompanionPicker';
+import { Companion } from '../Companion';
 import { useUI } from '../ui';
 
 export type Panel =

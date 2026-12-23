@@ -48,7 +48,8 @@ export function usePurchasePhoto(
     setError(undefined);
   }
 
-  async function pick(source: 'camera' | 'library') {
+  /** `taken` is a picture from the app's own camera, which already had permission. */
+  async function pick(source: 'camera' | 'library', taken?: Taken) {
     if (picking.current) return;
     picking.current = true;
     const version = generation.current;
@@ -56,7 +57,7 @@ export function usePurchasePhoto(
     setBusy(true);
     setError(undefined);
     try {
-      if (source === 'camera' && Platform.OS !== 'web') {
+      if (!taken && source === 'camera' && Platform.OS !== 'web') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!valid()) return;
         if (!permission.granted) {
@@ -64,17 +65,8 @@ export function usePurchasePhoto(
           return;
         }
       }
-      const options: ImagePicker.ImagePickerOptions = {
-        mediaTypes: ['images'],
-        quality: 0.7,
-        allowsEditing: false,
-        base64: Platform.OS === 'web',
-      };
-      const result = await (picker
-        ? picker(source, purpose)
-        : launchPicker(source, options));
-      if (result.canceled || !result.assets[0]) return false;
-      const asset = result.assets[0];
+      const asset = taken ?? (await choose(source, purpose, picker));
+      if (!asset) return false;
       const next = await adoptPicked(asset, purpose);
       if (!valid()) {
         await discardSessionPhotos([next]);
@@ -96,10 +88,9 @@ export function usePurchasePhoto(
   return { uri, source, busy, error, pick, clear };
 }
 
-async function adoptPicked(
-  asset: ImagePicker.ImagePickerAsset,
-  purpose: 'purchase' | 'label',
-) {
+type Taken = Pick<ImagePicker.ImagePickerAsset, 'uri' | 'base64' | 'mimeType'>;
+
+async function adoptPicked(asset: Taken, purpose: 'purchase' | 'label') {
   if (Platform.OS !== 'web') {
     try {
       return await adoptSessionPhoto(
@@ -125,11 +116,21 @@ async function adoptPicked(
   }
 }
 
-function launchPicker(
+async function choose(
   source: 'camera' | 'library',
-  options: ImagePicker.ImagePickerOptions,
+  purpose: 'purchase' | 'label',
+  picker?: PickPhoto,
 ) {
-  return source === 'camera'
-    ? ImagePicker.launchCameraAsync(options)
-    : ImagePicker.launchImageLibraryAsync(options);
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ['images'],
+    quality: 0.7,
+    allowsEditing: false,
+    base64: Platform.OS === 'web',
+  };
+  const result = await (picker
+    ? picker(source, purpose)
+    : source === 'camera'
+      ? ImagePicker.launchCameraAsync(options)
+      : ImagePicker.launchImageLibraryAsync(options));
+  return result.canceled ? undefined : result.assets[0];
 }

@@ -7,35 +7,27 @@ import { stage, fps } from './film.mjs';
 const online = '01   /   Tienda en línea';
 const shop = '02   /   Tienda física';
 const note = '03   /   Después de probarla';
-const start = '¿Lo compro?',
-  pick = 'Usar esta foto',
+const pick = 'Usar esta foto',
   compare = 'Ver con mi ropa',
   tried = 'Me la probé en tienda';
 function shot(label, heading, caption, expect, actions = []) {
   return { label, heading, caption, expect, actions, seconds: 3 };
 }
 const fallback = '04   /   Lectura incompleta';
-const camera = 'Tomar una foto';
+const camera = 'Tomar foto';
 export const fitSteps = [
   shot(
     online,
     '¿Va con mi vestido?',
     'Vi una chamarra en internet. En este clóset de ejemplo ya están el vestido y los zapatos.',
-    start,
-  ),
-  shot(
-    online,
-    'Desde Mi clóset',
-    'Toco ¿Lo compro? y elijo una captura de la tienda.',
-    'Elegir foto o captura',
-    [start],
+    '¿Lo compro?',
   ),
   shot(
     online,
     'La ficha de la tienda',
     'Uso la captura completa. La selección de fotos y el reconocimiento están simulados.',
     'Galería de ejemplo',
-    ['Elegir foto o captura'],
+    ['Usar captura'],
   ),
   {
     ...shot(
@@ -67,8 +59,8 @@ export const fitSteps = [
   shot(
     online,
     'Lo guardo para después',
-    'La idea dura mientras siga en Mi clóset. Puedo guardarla sin elegir talla.',
-    'Para después',
+    'La idea queda en su pestaña. Puedo guardarla sin elegir talla.',
+    'Te la guardé hoy',
     [compare, 'Guardar idea'],
   ),
   {
@@ -77,7 +69,7 @@ export const fitSteps = [
       'En una tienda',
       'En otra sesión, tomo una foto. Aquí se simulan el recorte, la categoría y el color.',
       'Cámara de ejemplo',
-      [start, camera],
+      [camera],
     ),
     fresh: true,
   },
@@ -148,7 +140,7 @@ export const fitSteps = [
       'Si solo se ve el color',
       'Repito la foto simulando una lectura parcial. Tenue solo necesita saber qué prenda es.',
       '¿Qué prenda es?',
-      [start, camera, pick],
+      [camera, pick],
     ),
     fresh: true,
     fault: 'unknown',

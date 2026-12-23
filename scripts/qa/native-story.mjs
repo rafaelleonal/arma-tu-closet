@@ -1,192 +1,129 @@
-// Execute actions against the same source as the private interactive review.
-// Only the picker file and two closet photos are fixtures. No account or service.
+// The tab, from the store screenshot to the piece in the closet, with the app's own source.
+// Every picture of the person was prepared beforehand: no account, no service, nothing is sent.
 import { buildReview } from './native-app.mjs';
 import { journey } from './native-session.mjs';
 import { nativeFrame } from './native-frame.mjs';
 import { stage, fps } from './film.mjs';
 
-const store = '01   /   Tienda física';
-const online = '02   /   Tienda en línea';
-const sample = '03   /   Ejemplo independiente';
-function shot(label, heading, caption, expect, actions = [], seconds = 2.7) {
+const first = '01   /   La primera vez';
+const decide = '02   /   Lo pienso';
+const next = '03   /   La siguiente prenda';
+const bought = '04   /   Ya la compré';
+const keep = 'Guardar y pensarlo';
+function shot(label, heading, caption, expect, actions = [], seconds = 2.8) {
   return { label, heading, caption, expect, actions, seconds };
 }
 export const appSteps = [
   shot(
-    store,
-    'Veo una chamarra',
-    'Abro ¿Lo compro? desde Mi clóset. Para la prueba ya hay un vestido y un par de zapatos.',
-    '¿Lo compro?',
+    first,
+    'Una pestaña propia',
+    '¿Lo compro? abre con dos caminos: tomar una foto o usar una captura.',
+    'Antes de pagar, póntela.',
   ),
   shot(
-    store,
-    'Tomo una foto',
-    'En esta prueba, el selector de cámara recibe una imagen de ejemplo.',
-    'Tomar una foto',
-    ['¿Lo compro?'],
+    first,
+    'La captura de la tienda',
+    'Ficha de ejemplo. El reconocimiento de la prenda está simulado.',
+    'Usar esta foto',
+    ['Usar captura'],
   ),
   shot(
-    store,
-    'Elijo el color',
-    'Sin lectura automática, toco Chamarra y luego Azul.',
-    '¿De qué color es?',
-    ['Tomar una foto', { pick: 'camera' }, 'Chamarra'],
+    first,
+    'Un aviso, una sola vez',
+    'La foto del Espejo ya estaba guardada en este ejemplo. Aquí no sale ninguna foto.',
+    'Solo te preguntamos esta vez',
+    ['Usar esta foto'],
+    3.6,
   ),
   shot(
-    store,
-    '¿Va con mi ropa?',
-    'En web no hay recorte local. El dibujo sustituye a la foto de tienda.',
-    'Dibujo de referencia',
-    ['Azul'],
+    first,
+    'Te la pone',
+    'Tenue lleva el estilo que elegiste. La espera está acortada para el video.',
+    'Te la estoy poniendo',
+    ['Probarme 3 outfits'],
   ),
   shot(
-    store,
-    'Sin la chamarra',
-    'Puedo quitar la prenda para comparar y volver a ponerla.',
-    'Poner',
-    ['Quitar'],
+    first,
+    'La respuesta es verte',
+    'Tres vistas con tu ropa. Son imágenes preparadas, no una generación en vivo.',
+    keep,
+    [{ until: keep }],
+    3.6,
   ),
   shot(
-    store,
-    'Sin conexión al Espejo',
-    'Esta prueba no usa una cuenta ni envía fotos. El flujo se detiene antes de generar una imagen.',
-    'Dibujo de referencia',
-    ['Poner'],
-    3.5,
+    first,
+    'La siguiente',
+    'Deslizar o tocar la flecha cambia de outfit.',
+    'Con tu vestido blanco',
+    ['Siguiente'],
   ),
   shot(
-    store,
-    'Lo pienso después',
-    'Guardo una idea temporal. La chamarra sigue fuera de mi inventario.',
-    'Para después',
-    ['Guardar idea'],
+    decide,
+    'Dos a la vez',
+    'Comparar pone dos vistas juntas. Se elige tocando una.',
+    '¿Cuál te gusta más?',
+    ['Comparar'],
+    3.2,
   ),
   shot(
-    online,
-    'Veo otra prenda',
-    'Desde la tienda hago una captura. En Tenue elijo la imagen de mi galería.',
-    'Elegir foto o captura',
-    ['¿Lo compro?'],
+    decide,
+    'Se queda en su lugar',
+    'La idea abre la pestaña. Sigue fuera de tu clóset.',
+    'Te la guardé hoy',
+    ['Atrás', keep],
   ),
   shot(
-    online,
-    'Conservo el enlace',
-    'Uso la misma foto de prueba y agrego la dirección de la tienda a mano.',
-    'tienda.example',
+    decide,
+    'La idea, como la dejaste',
+    'Se abre con sus vistas, sin generar nada otra vez.',
+    'Ya te la viste',
+    ['Abrir Chamarra Índigo'],
+    3.2,
+  ),
+  shot(
+    next,
+    'Ya no pregunta',
+    'Con otra prenda se pasa de la foto a las vistas. El permiso se retira en Ajustes.',
+    'Te la estoy poniendo',
+    ['Atrás', 'Usar captura', 'Usar esta foto'],
+    3.2,
+  ),
+  shot(
+    bought,
+    'Entra a tu clóset',
+    'Con sus datos ya puestos. Solo pasa si lo confirmas.',
+    '¿La sumamos a tu clóset?',
     [
-      'Elegir foto',
-      { pick: 'library' },
-      'Chamarra',
-      'Azul',
-      'Editar prenda',
-      'Agregar enlace',
-      { input: 'https://tienda.example/chamarra' },
-      'Guardar enlace',
+      { until: 'Guardar y pensarlo' },
+      'Atrás',
+      'Abrir Chamarra Índigo',
+      'Ya la compré',
     ],
-    3.3,
   ),
   shot(
-    online,
-    'Puedo volver a la tienda',
-    'Tenue muestra el dominio antes de abrirlo. En esta prueba no visitamos la página.',
-    'Abrir tienda.example',
-    ['Ver con mi ropa'],
-    3.1,
-  ),
-  shot(
-    online,
-    'Esta vez paso',
-    'Puedo deshacerlo. La idea anterior se conserva.',
-    'Deshacer',
-    ['Dejar pasar'],
-  ),
-  {
-    ...shot(
-      sample,
-      'Una ficha de ejemplo',
-      'Aquí el clóset empieza vacío. La chamarra tiene precio y medidas de muestra.',
-      'Talla M',
-      ['¿Lo compro?', 'Chamarra de mezclilla'],
-    ),
-    fresh: true,
-  },
-  shot(
-    sample,
-    'Comparo medidas',
-    'Si mi chamarra mide 51 cm de ancho, la de tienda es 3 cm más ancha. El largo coincide.',
-    '3 cm más ancha',
-    [
-      'Talla M',
-      'Comparar con la mía',
-      { input: '51' },
-      { input: '62', index: 1 },
-    ],
-    3.3,
-  ),
-  shot(
-    sample,
-    'Elijo usar el ejemplo',
-    'Tenue pide permiso antes de usar la ropa de muestra.',
-    'Tu clóset está vacío',
-    ['Listo', 'Listo', 'Ver con mi ropa'],
-  ),
-  shot(
-    sample,
-    'Con vestido',
-    'El modelo y las fotos se prepararon antes. Esta comparación no predice la talla.',
-    'Modelo de ejemplo',
-    ['Probar con ropa', { portrait: [0, true] }],
-    3.2,
-  ),
-  shot(
-    sample,
-    'Sin chamarra',
-    'La misma persona y el mismo vestido, sin la capa de tienda.',
-    'Modelo de ejemplo',
-    ['Sin chamarra', { portrait: [0, false] }],
-  ),
-  shot(
-    sample,
-    'Con jeans',
-    'Cambio el conjunto y vuelvo a poner la chamarra. Solo esta pieza está en venta en el ejemplo.',
-    'Modelo de ejemplo',
-    ['Siguiente idea', 'Con chamarra', { portrait: [1, true] }],
-    3.2,
-  ),
-  shot(
-    sample,
-    'Guardo la idea',
-    'Al volver a abrirla, se recupera la combinación que elegí.',
-    'Para después',
-    ['Guardar idea'],
-  ),
-  shot(
-    sample,
-    'Así la dejé',
-    'La comparación vuelve con jeans y chamarra. La idea dura mientras siga en Mi clóset.',
-    'Modelo de ejemplo',
-    ['Para después', { portrait: [1, true] }],
-    3.2,
+    bought,
+    'Lista para combinar',
+    'La idea se va y la prenda se puede usar en un outfit.',
+    'Ya es tuya',
+    ['Agregar a mi clóset', { until: 'Ya es tuya' }],
+    3.4,
   ),
 ];
 
 export async function* appScenes(fonts) {
-  const html = await buildReview();
-  let run = await journey(html, { fixtures: true });
+  const run = await journey(await buildReview('fit'), {
+    worn: '1',
+    look: 'coffee',
+    pace: '1500',
+  });
   let from = 0;
   try {
     for (const [i, step] of appSteps.entries()) {
-      if (step.fresh) {
-        run.close();
-        run = await journey(html);
-      }
       for (const a of step.actions) {
         if (typeof a === 'string') await run.click(a);
-        else if (a.pick) await run.pick(a.pick);
-        else if (a.portrait) run.portrait(...a.portrait);
-        else await run.type(a.input, a.index);
+        else await run.until(a.until);
       }
-      run.expect(step.expect);
+      await run.until(step.expect);
       const png = await nativeFrame(run.window, fonts);
       const frames = Math.round(step.seconds * fps);
       console.log(i + 1, step.heading);

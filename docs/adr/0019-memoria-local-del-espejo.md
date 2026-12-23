@@ -17,6 +17,8 @@ La [biblioteca privada](../../src/storage/tryOnLibrary.ts) conserva hasta 20 res
 - Con resultados válidos se abre el Espejo. La confirmación solo reúne combinaciones pendientes. Las fotos temporales, simulaciones, resultados sobre otra generación y peticiones canceladas quedan fuera de la biblioteca.
 - La memoria no concede permiso para enviar imágenes ni para registrar uso. El servidor sigue sin persistir fotos. El aviso da el número de fotos, los procesadores configurados y el plazo antes de enviar. Guardar un outfit conserva la selección de prendas por separado.
 
+Desde el 22/12/2026, ¿Lo compro? guarda un permiso de envío propio ([ADR-014](0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro)). Es independiente de esta memoria: sus vistas no entran en la biblioteca y solo se conservan si la persona guarda la idea ([ADR-023](0023-ideas-de-compra-guardadas.md)).
+
 ## Alternativas y consecuencias
 
 Guardar todo en el documento ampliaría sus escrituras. Un caché remoto exigiría nuevos permisos de almacenamiento. Generar todas las combinaciones al importar gastaría cuota y enviaría fotos sin confirmar. Se elige comparar localmente los archivos de las prendas que ya aparecen en las pruebas.

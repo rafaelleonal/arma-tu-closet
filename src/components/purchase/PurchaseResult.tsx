@@ -16,7 +16,7 @@ import { Sticker } from '../Sticker';
 import { CandidateArt, OutfitView } from './OutfitView';
 import { PieceTray, Again, Pager } from './ComparisonControls';
 import { Button, useUI } from '../ui';
-import type { ClosetSnapshot } from './PurchaseEntry';
+import type { ClosetSnapshot } from './purchaseDraft';
 
 type Props = ClosetSnapshot & {
   candidate: PurchaseCandidate;
@@ -34,13 +34,12 @@ type Props = ClosetSnapshot & {
   setSide: (value: 'external' | 'closet') => void;
   onSelect: (ids: string[]) => void;
   onDemo: () => void;
-  onPass: () => void;
-  onFit: (owned: WardrobeItem[]) => void;
+  onPass?: () => void;
   onSave?: (owned: WardrobeItem[]) => void;
   /** How saving stands: restored idea, in progress, failed. */
   idea: Pick<
     React.ComponentProps<typeof PurchaseActions>,
-    'restored' | 'keeps' | 'saving' | 'error'
+    'restored' | 'keeps' | 'saving' | 'error' | 'later'
   >;
 };
 
@@ -63,18 +62,17 @@ export function PurchaseResult({
   setSide,
   onDemo,
   onPass,
-  onFit,
   onSave,
   idea,
 }: Props) {
   const t = useCopy(),
     c = t.purchase;
   const { s } = useUI();
-  const {
-    looks,
-    canFit,
-    portrait: portraitFor,
-  } = useComparison({ items, context, candidate, listing }, demo, uri);
+  const { looks, portrait: portraitFor } = useComparison(
+    { items, context, candidate, listing },
+    demo,
+    uri,
+  );
   const index = selectedLook(looks, ids);
   if (index === -1)
     return (
@@ -127,11 +125,6 @@ export function PurchaseResult({
       onSave={() => onSave(owned)}
       onPass={onPass}
       {...idea}
-      onFit={
-        showFit(canFit(owned), isSample, showOwned)
-          ? () => onFit(owned)
-          : undefined
-      }
     />
   );
   if (portrait >= 0)
@@ -206,10 +199,6 @@ function trayCaption(
   c: Copy['purchase'],
 ) {
   return showOwned || listing ? caption : c.candidate + ' · ' + caption;
-}
-
-function showFit(ready: boolean, sample: boolean, showOwned: boolean) {
-  return ready && !sample && !showOwned;
 }
 
 function comparisonAction(

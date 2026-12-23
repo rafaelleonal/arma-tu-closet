@@ -1,6 +1,4 @@
 import React from 'react';
-import { Platform } from 'react-native';
-import { serializeLocalData } from '../storage/schema';
 import type { Context, WardrobeItem } from '../domain';
 import type { LocalData } from '../storage/local';
 import type { Autosave } from '../hooks/useAutosave';
@@ -11,6 +9,7 @@ import { ItemEditor } from '../components/ItemEditor';
 import { CombineGarmentSheet } from './CombineGarmentSheet';
 import { useTryOnAvailable } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
+import { addItems } from './addItems';
 import { savedOutfitsWith, withoutItem, type OutfitActions } from './actions';
 
 /** `capture` adds a garment from its photo; `new` is the form without one. */
@@ -56,30 +55,7 @@ export function ClosetSheets({
         canCombine={data.items.filter((item) => item.available).length >= 3}
         saveError={autosave.saveError}
         onSave={async (items) => {
-          // Validate the complete document before touching in-memory data (including web's limit).
-          serializeLocalData(
-            {
-              ...data,
-              items: [
-                ...items,
-                ...data.items.filter(
-                  (item) => !items.some((added) => added.id === item.id),
-                ),
-              ],
-            },
-            Platform.OS === 'web',
-          );
-          const saved = autosave.waitForSave();
-          update((current) => ({
-            ...current,
-            items: [
-              ...items,
-              ...current.items.filter(
-                (item) => !items.some((added) => added.id === item.id),
-              ),
-            ],
-          }));
-          await saved;
+          await addItems(data, update, autosave, items);
           if (items.length > 1) success();
         }}
         onClose={() => setEditor(null)}

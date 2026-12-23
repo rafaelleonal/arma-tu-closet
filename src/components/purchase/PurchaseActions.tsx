@@ -1,4 +1,5 @@
 import { useShopCopy } from './useShopCopy';
+import { useViewsCopy } from './useViewsCopy';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useCopy } from '../../i18n';
@@ -8,8 +9,10 @@ import type { IdeaErrorCode } from '../../storage/purchaseIdeas';
 
 type Props = {
   onSave: () => void;
-  onPass: () => void;
-  onFit?: () => void;
+  /** Leaving without saving. A saved idea is removed from its own page, not from here. */
+  onPass?: () => void;
+  /** The Mirror ran out for today, so what is saved waits for tomorrow. */
+  later?: boolean;
   /** Opened from a saved idea, so saving updates it. */
   restored?: boolean;
   /** Whether the idea is still there after closing the app. */
@@ -21,7 +24,7 @@ type Props = {
 export function PurchaseActions({
   onSave,
   onPass,
-  onFit,
+  later,
   restored,
   keeps,
   saving = false,
@@ -29,36 +32,43 @@ export function PurchaseActions({
   link,
 }: Props) {
   const c = useCopy().marketReview,
-    shop = useShopCopy();
+    shop = useShopCopy(),
+    views = useViewsCopy().stopped;
   const { palette: p } = useUI();
   return (
     <View style={{ gap: 6 }}>
-      {onFit && <Button label={c.openMirror} onPress={onFit} />}
       {link && <StoreLink link={link} />}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Button
-            secondary={!!onFit}
             label={
-              saving ? shop.saving : restored ? shop.saveChanges : shop.save
+              saving
+                ? shop.saving
+                : restored
+                  ? shop.saveChanges
+                  : later
+                    ? views.save
+                    : shop.save
             }
             disabled={saving}
             onPress={onSave}
           />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onPass}
-          style={({ pressed }) => ({
-            flex: 1,
-            minHeight: 48,
-            justifyContent: 'center',
-            alignItems: 'center',
-            opacity: pressed ? 0.6 : 1,
-          })}
-        >
-          <Text style={{ fontSize: 16, color: p.ink }}>{c.discard}</Text>
-        </Pressable>
+        {onPass && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onPass}
+            style={({ pressed }) => ({
+              flex: 1,
+              minHeight: 48,
+              justifyContent: 'center',
+              alignItems: 'center',
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Text style={{ fontSize: 16, color: p.ink }}>{c.discard}</Text>
+          </Pressable>
+        )}
       </View>
       <Text
         accessibilityRole={error ? 'alert' : undefined}
@@ -71,28 +81,6 @@ export function PurchaseActions({
       >
         {error ? shop.saveErrors[error] : keeps ? shop.keeps : c.sessionOnly}
       </Text>
-    </View>
-  );
-}
-
-export function Passed({
-  onUndo,
-  onClose,
-  restored,
-}: {
-  restored: boolean;
-  onUndo: () => void;
-  onClose: () => void;
-}) {
-  const { s } = useUI();
-  const c = useCopy().marketReview;
-  return (
-    <View style={{ gap: 12 }}>
-      <Text style={s.subtitle} accessibilityLiveRegion="polite">
-        {restored ? c.passSaved : c.pass}
-      </Text>
-      <Button label={c.backToCloset} onPress={onClose} />
-      <Button secondary label={c.undo} onPress={onUndo} />
     </View>
   );
 }

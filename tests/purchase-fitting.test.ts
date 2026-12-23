@@ -3,9 +3,11 @@ import test from 'node:test';
 import type { WardrobeItem } from '../src/domain';
 import { ownedSessionFiles } from '../src/components/try-on/queries';
 import {
-  purchaseFittingProblem,
   purchaseFittingSession,
+  wornRounds,
+  wornWith,
 } from '../src/components/purchase/purchaseFittingSession';
+import { wornStep } from '../src/components/purchase/wornStep';
 import {
   garmentsToSend,
   operationsFor,
@@ -27,10 +29,12 @@ const owned: WardrobeItem = {
 };
 const candidate = { category: 'top', color: 'blanco' } as const;
 const external = 'file:///try-on/purchase.jpg';
+const oneLook = () =>
+  purchaseFittingSession([wornWith(external, candidate, [owned], 'Test')]);
 
 test('purchase fitting borrows external and real owned photos without giving it a closet identifier', () => {
   const before = structuredClone(owned);
-  const session = purchaseFittingSession(external, candidate, [owned], 'Test');
+  const session = oneLook();
   const [look] = session.garments;
   assert.deepEqual(photosOf(look), [external, owned.photoUri]);
   assert.equal(look.parts?.[0].itemId, undefined);
@@ -45,7 +49,7 @@ test('purchase fitting borrows external and real owned photos without giving it 
 });
 
 test('purchase fitting needs the person and a separate confirmation before creating an operation', () => {
-  const initial = purchaseFittingSession(external, candidate, [owned], 'Test');
+  const initial = oneLook();
   assert.equal(reduceTryOn(initial, { type: 'continue' }), initial);
   let session = reduceTryOn(initial, {
     type: 'person',
@@ -67,30 +71,53 @@ test('purchase fitting needs the person and a separate confirmation before creat
   assert.equal(Object.keys(session.variants).length, 1);
 });
 
-test('purchase fitting blocks missing photos, unavailable garments and API limit without dropping pieces', () => {
-  assert.equal(purchaseFittingProblem(external, [owned]), undefined);
-  assert.equal(purchaseFittingProblem('', [owned]), 'photos');
-  assert.equal(
-    purchaseFittingProblem(external, [
-      { ...owned, photoUri: undefined, cutoutUri: 'file:///cutout.jpg' },
-    ]),
-    'photos',
-  );
-  assert.equal(
-    purchaseFittingProblem(external, [{ ...owned, available: false }]),
-    'unavailable',
-  );
-  assert.equal(
-    purchaseFittingProblem(
-      external,
-      Array.from({ length: 4 }, () => owned),
-    ),
-    'limit',
-  );
+test('the first round is two closet outfits and the photo as it is; the rest come three at a time', () => {
+  const wear = (id: string) =>
+    wornWith(external, candidate, [{ ...owned, id }], 'Test');
+  const outfits = ['a', 'b', 'c', 'd', 'e', 'f'].map(wear);
+  const alone = wornWith(external, candidate, [], 'Test');
+  const names = (rounds: ReturnType<typeof wornRounds>) =>
+    rounds.map((round) =>
+      round.map((worn) => worn.owned[0]?.id ?? 'alone').join(),
+    );
+  assert.deepEqual(names(wornRounds(outfits, alone)), [
+    'a,b,alone',
+    'c,d,e',
+    'f',
+  ]);
+  assert.deepEqual(names(wornRounds([], alone)), ['alone']);
+  // Every picture is a different one, so none is asked for twice.
+  const keys = [...outfits, alone].map(({ look }) => look.key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.deepEqual(photosOf(alone.look), [external]);
+});
+
+test('each moment of the fitting has one screen, and nothing waits forever', () => {
+  const at: Parameters<typeof wornStep>[0] = {
+    stage: 'confirm',
+    choosing: false,
+    opening: false,
+    asking: false,
+    ready: false,
+    failed: false,
+  };
+  assert.equal(wornStep({ ...at, opening: true, stage: 'photo' }), 'waiting');
+  assert.equal(wornStep({ ...at, stage: 'photo', choosing: true }), 'photo');
+  assert.equal(wornStep(at), 'waiting');
+  assert.equal(wornStep({ ...at, asking: true }), 'confirm');
+  assert.equal(wornStep({ ...at, stage: 'generating' }), 'waiting');
+  assert.equal(wornStep({ ...at, stage: 'compare', ready: true }), 'views');
+  const failed = { ...at, failed: true };
+  assert.equal(wornStep({ ...failed, error: 'quota' }), 'stopped');
+  assert.equal(wornStep({ ...failed, error: 'network' }), 'stopped');
+  assert.equal(wornStep({ ...failed, error: 'image' }), 'confirm');
+  // A second round that fails never hides the pictures of the first.
+  assert.equal(wornStep({ ...failed, error: 'quota', ready: true }), 'views');
+  assert.equal(wornStep(failed), 'cancelled');
 });
 
 test('closing a nested fitting removes its result and personal copy while preserving the parent photo', () => {
-  let session = purchaseFittingSession(external, candidate, [owned], 'Test');
+  let session = oneLook();
   session = reduceTryOn(session, {
     type: 'person',
     uri: 'file:///try-on/person-copy.jpg',
@@ -114,7 +141,7 @@ test('closing a nested fitting removes its result and personal copy while preser
 });
 
 test('editing confirmation photos stays in the purchase fitting with the same external piece and outfit', () => {
-  let session = purchaseFittingSession(external, candidate, [owned], 'Test');
+  let session = oneLook();
   session = reduceTryOn(session, {
     type: 'person',
     uri: 'file:///try-on/person-before.jpg',

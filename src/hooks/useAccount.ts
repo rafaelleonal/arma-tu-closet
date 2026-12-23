@@ -37,6 +37,13 @@ function askRoute() {
   void fetchTryOnRoute(config.apiUrl).then(updateTryOnRoute);
 }
 
+/** After a launch without network, an explicit retry asks the service again. */
+export function retryTryOnRoute() {
+  if (remote) return;
+  asked = false;
+  askRoute();
+}
+
 function subscribeRoute(listener: () => void) {
   routeListeners.add(listener);
   return () => {

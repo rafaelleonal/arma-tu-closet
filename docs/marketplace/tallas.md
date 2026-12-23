@@ -4,11 +4,11 @@ Fase 02 de [¿Lo compro?](README.md) · 22 de diciembre de 2026. [Prueba autoriz
 
 ## Qué se puede probar hoy
 
-Con una captura o foto suficiente se pasa directo a **Tu combinación**. Si falta un dato, elegirlo abre el resultado. **Editar** permite cambiar categoría o color, añadir más de un color y reemplazar la foto. Al cancelar el selector se conserva la imagen anterior. Si la lectura y la clasificación se contradicen, Tenue pregunta qué prenda es y reutiliza el color del recorte cuando existe.
+Con una captura o foto suficiente se pasa directo a la prenda puesta o, sin Espejo, a **Tu combinación**. Si falta un dato, elegirlo abre el resultado. **Editar** permite cambiar categoría o color, añadir más de un color y reemplazar la foto. Al cancelar el selector se conserva la imagen anterior. Si la lectura y la clasificación se contradicen, Tenue pregunta qué prenda es y reutiliza el color del recorte cuando existe.
 
 **Me la probé en tienda** es opcional. Si la primera foto de cámara incluía una talla explícita y única, se puede responder directamente cómo quedó. Si falta, se puede tocar la talla o usar **Leer etiqueta con la cámara**. Al aceptar la foto comienza la lectura local. **Corregir talla** permite cambiar la propuesta y volver a responder. **Guardar en mis tallas** confirma el ajuste. Al recuperar una idea temporal, la app busca esa referencia por identificador y respeta si ya se olvidó.
 
-Pendiente de [validación en iPhone](../prueba-iphone.md#compra-y-tallas-en-testflight). Desde **Mi clóset → ¿Lo compro?** se puede comparar antes de aportar una talla. La referencia voluntaria se completa en la misma vista después de una prueba física; la marca es opcional. **¿Lo compro? → Mis tallas** reúne el historial para corregir u olvidar referencias. Sin tallas guardadas abre directamente la pregunta para agregar la primera, y solo ofrece elegir del clóset si hay prendas propias. Dos prendas con el mismo nombre y talla se pueden guardar por separado con **Es otra prenda**. **Ajustes** permite borrarlas todas. No hay una entrada independiente de Mis tallas en el clóset.
+Pendiente de [validación en iPhone](../prueba-iphone.md#compra-y-tallas-en-testflight). Desde la pestaña **¿Lo compro?** se puede comparar antes de aportar una talla. La referencia voluntaria se completa en **Tu combinación** o al agregar la prenda comprada; la marca es opcional. **¿Lo compro? → Mis tallas** reúne el historial para corregir u olvidar referencias. Sin tallas guardadas abre directamente la pregunta para agregar la primera, y solo ofrece elegir del clóset si hay prendas propias. Dos prendas con el mismo nombre y talla se pueden guardar por separado con **Es otra prenda**. **Ajustes** permite borrarlas todas. No hay una entrada independiente de Mis tallas en el clóset.
 
 | Dato o imagen | Origen y límite |
 |---|---|
@@ -17,7 +17,7 @@ Pendiente de [validación en iPhone](../prueba-iphone.md#compra-y-tallas-en-test
 | Imagen de la combinación | Solo se utiliza el recorte. Vision intenta aislar una prenda sola en iOS 17+ con Debug compatible o la beta `testflight-shop`. La copia es temporal y local. Si no está disponible o falla, aparece un dibujo explícitamente identificado, sin superponer la captura completa al conjunto. La imagen original permanece como referencia de la sesión. |
 | Talla y ajuste | Respuesta voluntaria tras probarse físicamente la prenda. Una lista de tallas disponibles, incluso con una selección en la tienda, no demuestra qué talla se probó. Las capturas de galería nunca preseleccionan una talla. Se puede seguir comparando sin registrar ninguna. |
 | Marca | Opcional y corregible. Su ausencia no bloquea guardar la referencia. |
-| Espejo con fotos propias | Solo con ruta real activa, fotos propias y confirmación de cada envío. Si falta esa capacidad se conserva la comparación con prendas; el recorte local no autoriza enviar imágenes. |
+| Espejo con fotos propias | Solo con ruta real activa, fotos propias y el [permiso de envío](../adr/0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro). Si falta esa capacidad se conserva la comparación con prendas; el recorte local no autoriza enviar imágenes. |
 
 Las referencias confirmadas de la app usan [almacenamiento local separado](../adr/0021-referencias-de-talla.md), sin modificar el clóset ni registrar uso. Las imágenes y propuestas temporales no se convierten en referencias por seleccionar una foto.
 

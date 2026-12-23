@@ -156,7 +156,8 @@ async function encode(path) {
     const [code] = await done;
     assert.equal(code, 0, 'Falló FFmpeg');
   } finally {
-    if (encoder.exitCode === null) encoder.kill();
+    // While it waits for frames, FFmpeg ignores a polite stop and would hide the real error.
+    if (encoder.exitCode === null) encoder.kill('SIGKILL');
     await done;
   }
 }
