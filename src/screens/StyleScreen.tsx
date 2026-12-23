@@ -15,7 +15,8 @@ import { ColorPicker, type ColorMode } from '../components/ColorPicker';
 import { CompanionPicker } from '../components/style/CompanionPicker';
 import { SavedShelf } from '../components/style/SavedShelf';
 import { SettingsButton } from '../components/style/SettingsButton';
-import { StyleBoard } from '../components/style/StyleBoard';
+import { Sheet } from '../components/Sheet';
+import { StyleBoard, type Panel } from '../components/style/StyleBoard';
 import { StylesSheet } from '../components/style/StylePicker';
 import {
   StyleGoalSheet,
@@ -50,10 +51,8 @@ export function StyleScreen({
 }) {
   const { palette, s } = useUI();
   const t = useCopy();
-  const [goalOpen, setGoalOpen] = useState(false);
-  const [stylesOpen, setStylesOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [stylistOpen, setStylistOpen] = useState(false);
+  const [panel, open] = useState<Panel>();
+  const close = () => open(undefined);
   const stylistAvailable = useStylistAvailable();
   const [colorMode, setColorMode] = useState<ColorMode>('favorite');
   const saveGoal = ({ goal, colors }: StyleGoalResult) => {
@@ -67,7 +66,7 @@ export function StyleScreen({
         ],
       },
     }));
-    setGoalOpen(false);
+    close();
     onNoticeAfterSave(t.notices.goalSaved);
   };
   const setPreferences = (fn: (current: Preferences) => Partial<Preferences>) =>
@@ -86,100 +85,112 @@ export function StyleScreen({
         <Text accessibilityRole="header" style={s.title}>
           {t.style.title}
         </Text>
-        <SettingsButton onPress={() => setSettingsOpen(true)} />
+        <SettingsButton onPress={() => open('settings')} />
       </View>
-      <StyleBoard
-        styleIds={data.profile.styleIds}
-        targetStyleIds={data.styleGoal?.targetStyleIds ?? []}
-        onEditStyles={() => setStylesOpen(true)}
-        onEditGoal={() => setGoalOpen(true)}
-        look={data.styleGoal?.look}
-        onStylist={stylistAvailable ? () => setStylistOpen(true) : undefined}
-      />
+      <StyleBoard data={data} stylist={stylistAvailable} open={open} />
       <HairEntry />
-      {stylistOpen ? (
+      {panel === 'stylist' ? (
         <StylistSheet
           data={data}
           context={context}
           update={update}
           actions={actions}
           saveError={saveError}
-          onClose={() => setStylistOpen(false)}
+          onClose={close}
         />
       ) : null}
-      {stylesOpen ? (
+      {panel === 'styles' ? (
         <StylesSheet
           styleIds={data.profile.styleIds}
-          onClose={() => setStylesOpen(false)}
+          onClose={close}
           onSave={(styleIds) => {
             update((current) => ({
               ...current,
               profile: { ...current.profile, styleIds },
             }));
-            setStylesOpen(false);
+            close();
             onNoticeAfterSave(t.notices.stylesSaved);
           }}
         />
       ) : null}
-      {goalOpen ? (
-        <StyleGoalSheet
-          data={data}
-          onClose={() => setGoalOpen(false)}
-          onSave={saveGoal}
-        />
+      {panel === 'goal' ? (
+        <StyleGoalSheet data={data} onClose={close} onSave={saveGoal} />
       ) : null}
-      <CompanionPicker
-        value={data.appearance.companionLook ?? 'classic'}
-        onChange={(companionLook) =>
-          update((current) => ({
-            ...current,
-            appearance: { ...current.appearance, companionLook },
-          }))
-        }
-      />
-      <SavedShelf outfits={data.savedOutfits} onOpen={onOpenOutfit} />
-      <Text style={[s.sectionTitle, { marginTop: 34, marginBottom: 6 }]}>
-        {t.style.routine}
-      </Text>
-      <Text style={{ color: palette.muted, fontSize: 14, marginBottom: 14 }}>
-        {t.style.routineHint}
-      </Text>
-      {/* Only the routine changes: today's plan, garments and history stay as they are. */}
-      <ActivityGrid
-        compact
-        mode="multiple"
-        options={ACTIVITY_IDS}
-        selected={data.lifestyle?.activities ?? []}
-        onToggle={(activity) =>
-          update((current) => ({
-            ...current,
-            lifestyle: {
-              activities: toggleActivity(
-                current.lifestyle?.activities ?? [],
-                activity,
-              ),
-            },
-          }))
-        }
-      />
-      <Text style={[s.sectionTitle, { marginTop: 34, marginBottom: 14 }]}>
-        {t.style.colors}
-      </Text>
-      <ColorPicker
-        value={data.preferences}
-        mode={colorMode}
-        onMode={setColorMode}
-        onChange={(colors) => setPreferences(() => colors)}
-      />
-      {settingsOpen ? (
+      {panel === 'companion' && (
+        <Sheet title={t.companion.title} onClose={close}>
+          <CompanionPicker
+            value={data.appearance.companionLook ?? 'classic'}
+            onChange={(companionLook) => {
+              close();
+              update((current) => ({
+                ...current,
+                appearance: { ...current.appearance, companionLook },
+              }));
+            }}
+          />
+        </Sheet>
+      )}
+      {panel === 'saved' && (
+        <Sheet title={t.saved.title} onClose={close}>
+          {data.savedOutfits.length ? (
+            <SavedShelf
+              outfits={data.savedOutfits}
+              onOpen={(outfit) => {
+                close();
+                onOpenOutfit(outfit);
+              }}
+            />
+          ) : (
+            <Text style={s.subtitle}>{t.saved.empty}</Text>
+          )}
+        </Sheet>
+      )}
+      {panel === 'routine' && (
+        <Sheet title={t.styleBoard.week} onClose={close}>
+          <Text
+            style={{ color: palette.muted, fontSize: 14, marginBottom: 14 }}
+          >
+            {t.style.routineHint}
+          </Text>
+          {/* Only the routine changes: today's plan, garments and history stay as they are. */}
+          <ActivityGrid
+            compact
+            mode="multiple"
+            options={ACTIVITY_IDS}
+            selected={data.lifestyle?.activities ?? []}
+            onToggle={(activity) =>
+              update((current) => ({
+                ...current,
+                lifestyle: {
+                  activities: toggleActivity(
+                    current.lifestyle?.activities ?? [],
+                    activity,
+                  ),
+                },
+              }))
+            }
+          />
+        </Sheet>
+      )}
+      {panel === 'colors' && (
+        <Sheet title={t.styleBoard.colors} onClose={close}>
+          <ColorPicker
+            value={data.preferences}
+            mode={colorMode}
+            onMode={setColorMode}
+            onChange={(colors) => setPreferences(() => colors)}
+          />
+        </Sheet>
+      )}
+      {panel === 'settings' ? (
         <SettingsSheet
           data={data}
           update={update}
           onPersonalize={() => {
-            setSettingsOpen(false);
+            close();
             onPersonalize();
           }}
-          onClose={() => setSettingsOpen(false)}
+          onClose={close}
         />
       ) : null}
     </>

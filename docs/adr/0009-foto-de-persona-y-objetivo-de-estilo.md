@@ -31,4 +31,4 @@ La persona quiere pedir combinaciones que la acerquen a otro estilo y tomar en c
 
 La función funciona a mano en una build de tienda. El análisis con foto requiere el mismo backend autenticado pendiente para las prendas y, antes de publicarlo, declarar el dato en la política de privacidad y en App Store Connect. La tabla de colores es una convención de estilismo y se limita a 12 nombres sin claridad ni temperatura.
 
-Revisar si se publica el análisis fuera de loopback, si el recorrido real muestra errores por luz o diferencias según el tono de piel, o si se añaden colores más finos. [Criterios](../recomendaciones.md#objetivo-de-estilo) · [Integración](../integraciones.md#análisis-de-la-foto-de-una-persona).
+Revisar si se publica el análisis fuera de loopback, si el recorrido real muestra errores por luz o diferencias según el tono de piel, o si se añaden colores más finos. [Criterios](../recomendaciones.md#objetivo-de-estilo) · [Sustitución del análisis de la persona: ADR-010](0010-colorimetria-en-el-dispositivo.md).

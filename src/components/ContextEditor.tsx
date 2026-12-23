@@ -13,7 +13,8 @@ import {
 import { PlanPicker } from './context-editor/PlanPicker';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
-import { Button, FieldLabel, useUI } from './ui';
+import { WeatherRow } from './context-editor/WeatherRow';
+import { Button, useUI } from './ui';
 import { useCopy } from '../i18n';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
   /** The routine's activities, offered first. */
   routine?: readonly ActivityId[];
   plan: ResolvedPlan;
+  startAtCity: boolean;
   onSave: (
     context: LocalData['context'],
     weather: WeatherSettings,
@@ -39,6 +41,7 @@ export function ContextEditor({
   weather,
   routine,
   plan,
+  startAtCity,
   onSave,
   onClose,
 }: Props) {
@@ -52,6 +55,7 @@ export function ContextEditor({
   const [draft, setDraft] = useState(value);
   const [activity, setActivity] = useState(plan.activity);
   const [settings, setSettings] = useState(weather);
+  const [expanded, setExpanded] = useState(startAtCity);
   const [cityOpen, setCityOpen] = useState(!weather.location);
   const [backupOpen, setBackupOpen] = useState(false);
   const automatic = settings.mode === 'automatic';
@@ -75,87 +79,105 @@ export function ContextEditor({
     <Sheet
       title={t.plans.title}
       onClose={onClose}
+      softFooter
       footer={
         // Without a city the plan still applies; Hoy says that the manual weather is in use.
         <Button
+          style={{ borderRadius: 28, minHeight: 54 }}
           label={t.plans.apply}
           onPress={() => onSave(draft, settings, activity)}
         />
       }
     >
-      <View style={{ marginTop: 6 }}>
+      <View style={{ gap: 20, marginTop: 6 }}>
+        <WeatherRow
+          settings={settings}
+          manual={draft}
+          expanded={expanded}
+          toggle={() => setExpanded(!expanded)}
+        />
+        {expanded && (
+          <View>
+            <Segmented
+              options={modes}
+              value={settings.mode}
+              onChange={(mode) =>
+                setSettings((current) => ({
+                  ...current,
+                  mode,
+                  modeChosen: true,
+                }))
+              }
+            />
+            <View style={{ marginTop: 14 }}>
+              {!automatic ? manual : null}
+              {automatic && settings.location && !cityOpen ? (
+                <View style={styles.city}>
+                  <Text numberOfLines={2} style={styles.cityName}>
+                    {placeLabel(settings.location)}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.context.changeCity}
+                    onPress={() => setCityOpen(true)}
+                    style={styles.link}
+                  >
+                    <Text style={styles.linkText}>{t.context.change}</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {automatic && (cityOpen || !settings.location) ? (
+                <CityPicker
+                  hideSelected
+                  value={settings.location}
+                  onSelect={(place) => {
+                    setSettings((current) => ({
+                      ...current,
+                      location: place,
+                      // A cached forecast only applies to the same city.
+                      snapshot:
+                        current.location?.id === place.id
+                          ? current.snapshot
+                          : undefined,
+                    }));
+                    setCityOpen(false);
+                  }}
+                />
+              ) : null}
+              {automatic && !backupOpen ? (
+                <View style={styles.backup}>
+                  <Text style={styles.backupText}>
+                    {t.context.backup(
+                      Math.round(draft.temperatureC),
+                      draft.raining,
+                    )}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t.context.changeBackup}
+                    onPress={() => setBackupOpen(true)}
+                    style={styles.link}
+                  >
+                    <Text style={styles.linkText}>{t.context.change}</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {automatic && backupOpen ? (
+                <View style={{ marginTop: 18 }}>
+                  <Text style={[styles.backupText, { marginBottom: 10 }]}>
+                    {t.context.backupTitle}
+                  </Text>
+                  {manual}
+                </View>
+              ) : null}
+            </View>
+          </View>
+        )}
         <PlanPicker
           routine={routine ?? []}
           value={activity}
           onChange={setActivity}
         />
-      </View>
-      <FieldLabel>{t.context.weather}</FieldLabel>
-      <Segmented
-        options={modes}
-        value={settings.mode}
-        onChange={(mode) =>
-          setSettings((current) => ({ ...current, mode, modeChosen: true }))
-        }
-      />
-      <View style={{ marginTop: 14 }}>
-        {!automatic ? manual : null}
-        {automatic && settings.location && !cityOpen ? (
-          <View style={styles.city}>
-            <Text numberOfLines={2} style={styles.cityName}>
-              {placeLabel(settings.location)}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.context.changeCity}
-              onPress={() => setCityOpen(true)}
-              style={styles.link}
-            >
-              <Text style={styles.linkText}>{t.context.change}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        {automatic && (cityOpen || !settings.location) ? (
-          <CityPicker
-            hideSelected
-            value={settings.location}
-            onSelect={(place) => {
-              setSettings((current) => ({
-                ...current,
-                location: place,
-                // A cached forecast only applies to the same city.
-                snapshot:
-                  current.location?.id === place.id
-                    ? current.snapshot
-                    : undefined,
-              }));
-              setCityOpen(false);
-            }}
-          />
-        ) : null}
-        {automatic && !backupOpen ? (
-          <View style={styles.backup}>
-            <Text style={styles.backupText}>
-              {t.context.backup(Math.round(draft.temperatureC), draft.raining)}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.context.changeBackup}
-              onPress={() => setBackupOpen(true)}
-              style={styles.link}
-            >
-              <Text style={styles.linkText}>{t.context.change}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        {automatic && backupOpen ? (
-          <View style={{ marginTop: 18 }}>
-            <Text style={[styles.backupText, { marginBottom: 10 }]}>
-              {t.context.backupTitle}
-            </Text>
-            {manual}
-          </View>
-        ) : null}
       </View>
     </Sheet>
   );

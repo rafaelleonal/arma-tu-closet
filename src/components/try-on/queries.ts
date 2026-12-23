@@ -118,3 +118,11 @@ export function pendingKey(session: TryOnSession, operationId: string) {
     return variant.status === 'pending' && variant.operationId === operationId;
   });
 }
+
+/** A nested fitting borrows photos from its parent; only its own files may be removed. */
+export function ownedSessionFiles(
+  uris: string[],
+  borrowed: ReadonlySet<string>,
+): string[] {
+  return uris.filter((uri) => !borrowed.has(uri));
+}

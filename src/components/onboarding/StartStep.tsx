@@ -1,5 +1,17 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Image,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { seedWardrobe } from '../../domain';
+import { Tenue } from '../Tenue';
+import { WardrobeIcon } from '../WardrobeIcon';
+import { useFloat } from './motion';
 import { Button, useUI } from '../ui';
 import { useCopy } from '../../i18n';
 import { Question } from './OnboardingChrome';
@@ -26,77 +38,127 @@ export function StartStep({
         />
       </>
     );
+  return <ClosetChoice title={copy.startWith(name)} onFinish={onFinish} />;
+}
+
+function ClosetChoice({
+  title,
+  onFinish,
+}: {
+  title: string;
+  onFinish: (entry: OnboardingEntry) => void;
+}) {
+  const c = useCopy().onboarding;
+  const { palette: p } = useUI();
+  const lift = useFloat();
+  const { height, width } = useWindowDimensions();
+  const safe = useSafeAreaInsets();
+  const room = Math.max(310, height - safe.top - safe.bottom - 82);
+  const size = Math.min(114, width * 0.29, room * 0.18);
   return (
-    <>
-      <Question title={copy.startWith(name)} />
+    <View
+      style={{ minHeight: room, paddingBottom: Math.min(70, room * 0.095) }}
+    >
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 24,
+          paddingVertical: 20,
+        }}
+      >
+        <Animated.View
+          style={{ transform: [{ translateY: Animated.multiply(lift, -5) }] }}
+        >
+          <Tenue kind="sweater" mood="happy" size={size} />
+        </Animated.View>
+        <Text
+          accessibilityRole="header"
+          style={{
+            textAlign: 'center',
+            fontSize: width < 360 ? 26 : 32,
+            fontWeight: '600',
+            letterSpacing: -1.1,
+            color: p.ink,
+            maxWidth: 300,
+          }}
+        >
+          {title}
+        </Text>
+      </View>
       <View style={{ gap: 12 }}>
         <Choice
-          title={copy.ownClothes}
-          hint={copy.ownClothesHint}
-          primary
+          title={c.ownClothes}
+          hint={c.ownClothesHint}
           onPress={() => onFinish('own')}
         />
         <Choice
-          title={copy.demoClothes}
-          hint={copy.demoClothesHint}
+          demo
+          title={c.demoClothes}
+          hint={c.demoClothesHint(seedWardrobe.length)}
           onPress={() => onFinish('demo')}
         />
       </View>
-    </>
+    </View>
   );
 }
+
 function Choice({
   title,
   hint,
-  primary = false,
+  demo,
   onPress,
 }: {
   title: string;
   hint: string;
-  primary?: boolean;
+  demo?: boolean;
   onPress: () => void;
 }) {
   const { palette: p } = useUI();
-  const color = primary ? p.onInk : p.ink;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={hint}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          backgroundColor: primary ? p.ink : p.white,
-          borderColor: primary ? p.ink : p.line,
-          opacity: pressed ? 0.8 : 1,
-        },
-      ]}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        gap: 12,
+        alignItems: 'center',
+        minHeight: 100,
+        padding: 14,
+        borderRadius: 21,
+        backgroundColor: p.white,
+        opacity: pressed ? 0.76 : 1,
+      })}
     >
-      <View style={{ flex: 1, gap: 5 }}>
-        <Text style={{ color, fontSize: 17, fontWeight: '600' }}>{title}</Text>
+      <Image
+        accessible={false}
+        source={
+          demo
+            ? require('../../../assets/demo/camisa-mezclilla.png')
+            : require('../../../assets/tenue-scenes/box.png')
+        }
+        resizeMode="contain"
+        style={{ width: 54, height: 58 }}
+      />
+      <View style={{ flex: 1, gap: 4 }}>
         <Text
           style={{
-            color: primary ? p.onInk : p.muted,
-            fontSize: 14,
-            lineHeight: 20,
+            color: p.ink,
+            fontSize: 18,
+            letterSpacing: -0.45,
+            fontWeight: '600',
           }}
         >
+          {title}
+        </Text>
+        <Text style={{ color: p.muted, fontSize: 14, lineHeight: 19 }}>
           {hint}
         </Text>
       </View>
-      <Text style={{ color, fontSize: 22 }}>→</Text>
+      <WardrobeIcon name="next" color={p.muted} size={16} />
     </Pressable>
   );
 }
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: 21,
-    borderWidth: 1,
-  },
-});

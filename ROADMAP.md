@@ -6,11 +6,17 @@ Actualizado: 23 de octubre de 2026. Las fases siguientes son posibilidades, sin 
 
 **Experimento propuesto · 4 de diciembre de 2026.** [Probador con ropa propia: diseño, implementación y beta en TestFlight](docs/plan-probador.md).
 
+**Entrega privada 01 E · 22 de diciembre de 2026.** UI aprobada para el recorrido de tienda física y online, captura y espejo de [¿Lo compro? y marketplace](docs/marketplace/README.md), conservado en [`scripts/marketplace/approved.html`](scripts/marketplace/approved.html). Sigue simulado; la aprobación no autoriza publicación ni servicios comerciales. Los controles `pnpm qa:review` y `pnpm qa:docs` acompañan al [contrato de revisión](docs/design-review.md) y la [definición de terminado](docs/definition-of-done.md). La revisión 01 D se conserva como antecedente. Las pruebas con ropa propia en teléfono, las guías por marca, el catálogo y los pedidos siguen pendientes.
+
 ## Punto de partida
 
-**Implementado:** Expo con datos locales, onboarding y temas, clóset con fotos y atributos manuales o propuestos por IA con confirmación, clima Open-Meteo opcional, sugerencias por reglas, intercambio de prendas, composición por categorías, guardados y registro de uso. Esquema v3 con migración desde v1/v2 y nueve ilustraciones genéricas.
+**Integración del 22/12/2026.** Tras la aprobación de diseño, Rafael dio paso a integrar la fase 01 de forma privada. El [recorrido de desarrollo](docs/marketplace/README.md#integración-en-desarrollo) ya conecta el selector de fotos, el clóset y la entrada al Espejo. Falta validar permisos, sesión, generación y limpieza en iPhone. Rafael autorizó probarlo en [TestFlight](docs/adr/0022-beta-tienda-ios.md). La disponibilidad requiere confirmación en App Store Connect.
 
-**Verificado hasta ahora:** 72 pruebas, TypeScript, exportaciones web/iOS/Android y recorridos en navegador. **Pendiente:** ejecución nativa, permisos y archivos en teléfono, utilidad cotidiana y demanda comercial. Véase [la evidencia](docs/evaluacion.md).
+**Tallas del marketplace · piloto en iPhone.** [La entrada de compra](docs/marketplace/tallas.md) usa la foto para abrir la combinación cuando dispone de categoría y color. Ofrece corrección, recorte temporal y talla voluntaria. El historial está en ¿Lo compro? → Tallas guardadas. La marca es opcional. Queda medir en iPhone el tiempo, los errores y las correcciones con imágenes variadas, además de evaluar Compartir desde Safari. La demo web usa un ejemplo sintético precargado, simula selector, recorte y lectura y conserva las referencias en memoria. Se conserva la pantalla aprobada de medidas. No hay recomendación de talla.
+
+**Implementado:** Expo con datos locales, onboarding y temas, clóset con fotos y atributos manuales o propuestos por IA con confirmación, clima Open-Meteo opcional, sugerencias por reglas, intercambio de prendas, composición por categorías, guardados y registro de uso. Esquema v3 con migración desde v1/v2 e ilustraciones genéricas.
+
+**Evidencia histórica del punto de partida:** pruebas automatizadas, TypeScript, exportaciones web/iOS/Android y recorridos en navegador. Los resultados vigentes se reportan con su fecha y alcance. **Pendiente:** ejecución nativa, permisos y archivos en teléfono, utilidad cotidiana y demanda comercial. Véase [la evidencia](docs/evaluacion.md).
 
 La iteración actual añade animaciones, vibración configurable y recuperación de errores del formulario. El 27/10/2026 el proyecto pasó a Expo SDK 58 y abre directamente en Expo Go; la [prueba de iPhone](docs/prueba-iphone.md) ya no necesita la copia temporal SDK 54.
 

@@ -20,6 +20,8 @@ TypeScript usa modo estricto. Conserva funciones de dominio independientes de Re
 
 Para textos y diseño, usa español concreto e inclusivo, sin inferir género ni hacer promesas sobre IA. Cada texto visible va en `src/i18n/es.ts` y su versión en `src/i18n/en.ts`; para revisar el inglés, elige English en Ajustes → Idioma. Añade instrucciones donde eviten errores y elimina las que solo repitan un encabezado. Un tema cambia la interfaz; no altera el vestuario. Mantén fotos originales separadas de las ilustraciones.
 
+Para UI, usa el [contrato de revisión de diseño](docs/design-review.md); para declarar la entrega terminada, la [definición de terminado](docs/definition-of-done.md). La aprobación visual, la verificación funcional y la autorización de publicación se registran por separado. Estos criterios concretan la revisión, sin ampliar el alcance pedido.
+
 ## Validación proporcional al cambio
 
 | Cambio | Comprobación mínima relevante |
@@ -38,9 +40,38 @@ pnpm typecheck
 pnpm test
 pnpm lint
 pnpm format:check
+# Revisión de la maqueta aprobada y coherencia documental:
+pnpm qa:setup  # Solo al preparar el entorno de revisión o cambiar su lockfile
+pnpm qa:review
+pnpm qa:app
+pnpm qa:fit
+pnpm qa:release
+pnpm qa:docs
 pnpm export:web
 npx expo export --platform all
 ```
+
+### Revisión de Tenue en local
+
+Usa Node 24 y pnpm 10. Las dependencias de la [maqueta de tienda](scripts/marketplace/approved.html) se instalan por separado mediante `pnpm qa:setup`, con [lockfile propio](scripts/qa/pnpm-lock.yaml). No se importan desde Expo. El [guion de revisión](scripts/qa/story.mjs) arranca en la tienda y termina al volver a ella. Solo se ejecuta código del prototipo local revisado, con fotos de ejemplo.
+
+| Control | Qué puede acreditar |
+|---|---|
+| `pnpm qa:docs` | Comprueba enlaces y anclas locales del Markdown de Git, incluidos archivos nuevos sin ignorar. No revisa URLs externas ni decide la vigencia de las afirmaciones. |
+| `pnpm qa:review` | Ejecuta el JavaScript de la maqueta en JSDOM. Comprueba recursos, guardado de sesión, foco, entradas, cancelación, errores y medidas. Devuelve error ante una regresión. |
+| `pnpm qa:app` | Compila el componente de compra con Metro y lo recorre en JSDOM. Los selectores de Expo reciben fotos de prueba. Bloquea las solicitudes de red. Con `--zip` verifica también el contenido del archivo interactivo local. |
+| `pnpm qa:fit` | [Tiendas y tallas](scripts/qa/fit-entry.jsx) en React Native Web y JSDOM. La captura de ejemplo tiene una pareja de fotos sintéticas. La cámara de ejemplo compara recortes sin servicio del Espejo. El selector, el recorte y la lectura están simulados. El almacenamiento vive en memoria. Exige cero toques adicionales tras una foto suficiente, una sola elección si falta categoría o color y ninguna talla de catálogo preseleccionada. Comprueba también corrección, cancelación de sustitución, reintento y recuperación del ajuste. Con `--zip` verifica la copia extraída de `output/qa/Tenue-directo.zip`. |
+| `pnpm qa:video:fit` | Ejecuta documentación y tallas. El [guion](scripts/qa/fit-story.mjs) recorre el ejemplo de compra, espejo y talla voluntaria. Remotion monta una aproximación del DOM en `output/qa/Tenue-directo.mp4`. No comprueba el selector nativo ni Vision. |
+| `pnpm qa:release` | Comprueba que los paquetes normales de iOS, Android y web excluyen compra y tallas. Exige que el paquete iOS de la beta contenga la entrada, tallas y las llamadas al lector. Rechaza las fotos sintéticas en ambos casos. Solo comprueba el empaquetado y los perfiles. La firma y la lectura en iPhone se verifican aparte. |
+| `pnpm qa:video:app` | Ejecuta documentación y recorrido integrado. El [guion de la app](scripts/qa/native-story.mjs) recorre los componentes reales con datos de QA. Remotion y Satori producen `output/qa/Tenue-tienda.mp4` con una representación aproximada del DOM. No sustituye la prueba en iPhone. |
+| `pnpm qa:check` | Combina documentación, maqueta e integración en DOM con TypeScript, lint, formato y tests de la app. Las pruebas de servidor requieren poder escuchar en loopback. |
+| `pnpm qa:browser` | Repite el guion en Chromium a 320 y 390 px, con tema claro y oscuro. Compara el estado por paso y detecta desbordamiento horizontal. No valida la experiencia nativa ni el lector de pantalla. |
+| `pnpm qa:video` | Primero corre documentación y recorrido. Captura la maqueta en Chromium, la monta con Remotion y verifica códec, resolución, cantidad de fotogramas y decodificación. Un fallo conserva el vídeo anterior. |
+| `pnpm qa:video --dom` | Alternativa explícita si Chromium no arranca. El mismo guion mueve la interfaz en JSDOM y Satori aproxima la disposición. El vídeo indica esta limitación. No acredita validación visual en navegador. |
+
+Para Chromium, reutiliza Playwright mediante `NODE_PATH` apuntando a su carpeta `node_modules` y el navegador correspondiente. La [tarea de pull request](.github/workflows/tenue-qa.yml) prepara una instalación efímera separada, ejecuta los controles y no publica artefactos. La revisión humana de marca, valor, flujo y copy sigue el [contrato de diseño](docs/design-review.md). GitHub solo ejecutará esta tarea cuando el archivo forme parte del repositorio remoto.
+
+El vídeo local requiere FFmpeg y ffprobe, además de Arial, Arial Bold y Georgia en la carpeta de fuentes suplementarias de macOS o en `TENUE_FONTS` (archivos TTF). Remotion Player calcula la composición a 24 fps. Los cuadros van por una tubería a FFmpeg sin guardarse como imágenes. El proceso deja un MP4 H.264 en `output/qa/Tenue-01E.mp4`, reemplaza solo ese render si la nueva versión pasa la verificación y retira su carpeta temporal. Los valores iniciales para este piloto son 15 MiB de máximo por vídeo y 2 GiB libres antes de iniciar. Ajustarlos con dirección si una prueba futura necesita otra resolución o duración. La revisión no borra cachés compartidas, simuladores, compilaciones ni fotos.
 
 El formato del código lo define Prettier ([.prettierrc.json](.prettierrc.json)): ejecuta `pnpm format` antes de entregar. Markdown y `assets/` quedan fuera para conservar su formato manual. `pnpm lint` usa ESLint con la configuración de Expo ([eslint.config.js](eslint.config.js)) y `eslint-config-prettier`, que apaga las reglas de estilo para no chocar con Prettier. Además falla si un import cruza los límites de arquitectura o si un archivo del front supera 300 líneas, una función 200 o la complejidad 15 ([ADR-007](docs/adr/0007-estructura-del-front-y-reglas-de-lint.md)). Si desactivas una regla en una línea, deja un comentario con el motivo. No hay CI configurada. No reportes comprobaciones que no existen o que no ejecutaste. Si una prueba no puede ejecutarse, deja el motivo y el alcance sin verificar. Evita repetir todas las comprobaciones si no cambió código desde el último resultado pertinente.
 

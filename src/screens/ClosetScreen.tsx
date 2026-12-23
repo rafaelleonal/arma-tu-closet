@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Outfit, WardrobeItem } from '../domain';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Outfit, WardrobeItem, Context } from '../domain';
 import type { UpdateData } from '../hooks/useLocalData';
 import { DemoBanner } from '../components/AppChrome';
 import { Shelves } from '../components/closet/Shelves';
@@ -17,8 +17,19 @@ import { useUI } from '../components/ui';
 import { useCopy } from '../i18n';
 import { withDemo, withoutDemo } from './actions';
 
+/* eslint-disable @typescript-eslint/no-require-imports -- Metro must drop this dependency from ordinary distribution bundles. */
+const LocalFitEntry =
+  __DEV__ ||
+  (process.env.EXPO_PUBLIC_TENUE_SHOPPING_BETA === '1' && Platform.OS === 'ios')
+    ? (
+        require('../components/fit-notes/LocalFitEntry') as typeof import('../components/fit-notes/LocalFitEntry')
+      ).LocalFitEntry
+    : null;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 export function ClosetScreen({
   items,
+  context,
   update,
   onAdd,
   onEdit,
@@ -29,6 +40,7 @@ export function ClosetScreen({
   onDemoReady,
 }: {
   items: WardrobeItem[];
+  context: Context;
   update: UpdateData;
   onAdd: () => void;
   onEdit: (item: WardrobeItem) => void;
@@ -90,6 +102,13 @@ export function ClosetScreen({
           <DemoBanner onStart={() => update(withoutDemo)} />
         </View>
       ) : null}
+      {LocalFitEntry && (
+        <LocalFitEntry
+          items={items}
+          context={context}
+          previewCloset={previewCloset}
+        />
+      )}
       {!items.length && <MirrorDemo />}
       {!items.length ? (
         <EmptyCloset

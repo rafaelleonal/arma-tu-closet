@@ -145,7 +145,7 @@ export function Onboarding({
           ) : (
             <StepHeader step={step} onGo={go} onClose={onClose} />
           )}
-          {size > 0 && (
+          {size > 0 && (welcome || step !== LAST_STEP || edit) && (
             <StoryStage
               size={size}
               welcome={welcome}

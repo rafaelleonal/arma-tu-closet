@@ -22,6 +22,7 @@ import {
   serializeLocalData,
   type LocalData,
 } from '../src/storage/schema';
+import { planOptions } from '../src/components/context-editor/planOptions';
 import { withPlan } from '../src/screens/contextActions';
 
 const legacyV3 = (occasion: LocalData['context']['occasion']) => {
@@ -116,6 +117,35 @@ test('the routine comes first in the plan list and every other plan stays reacha
   assert.deepEqual(routine, ['home', 'social']);
   assert.deepEqual([...routine, ...others].sort(), [...ACTIVITY_IDS].sort());
   assert.deepEqual(plansInOrder([]).others, [...ACTIVITY_IDS]);
+});
+
+test('quick plans keep the selected exception visible and preserve the full routine and catalog', () => {
+  const date = '2026-12-19';
+  const { quick, ordered } = planOptions(
+    ['home', 'study', 'exercise'],
+    'events',
+    date,
+  );
+  assert.deepEqual(quick, [undefined, 'home', 'events']);
+  assert.deepEqual(ordered.slice(0, 4), [
+    undefined,
+    'home',
+    'study',
+    'exercise',
+  ]);
+  assert.equal(ordered.length, ACTIVITY_IDS.length + 1);
+  assert.deepEqual(new Set(ordered), new Set([undefined, ...ACTIVITY_IDS]));
+});
+
+test('the option for clearing a plan agrees with the daily recommendation', () => {
+  const date = '2026-12-19';
+  for (const id of ACTIVITY_IDS) {
+    const { fallback, selected, quick } = planOptions([id], undefined, date);
+    assert.equal(fallback, resolvePlan([id], undefined, date).activity);
+    assert.equal(selected, fallback);
+    assert.equal(quick[0], selected);
+    assert.equal(new Set(quick).size, 3);
+  }
 });
 
 test('a plan only changes the occasion: recommender limits stay the same', () => {

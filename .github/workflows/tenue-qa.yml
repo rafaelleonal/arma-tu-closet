@@ -1,0 +1,36 @@
+name: Calidad de Tenue
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tenue-qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm qa:setup
+      - run: pnpm qa:release
+      - run: pnpm qa:check
+      - name: Vigilar el recorrido en Chromium
+        run: |
+          browser="$RUNNER_TEMP/tenue-browser"
+          mkdir -p "$browser"
+          pnpm --dir "$browser" add --ignore-scripts --save-exact playwright@1.62.1
+          pnpm --dir "$browser" exec playwright install --with-deps chromium
+          NODE_PATH="$browser/node_modules" pnpm qa:browser

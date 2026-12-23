@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tenue · Revisión de la beta</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --ink: #1d2d55;
+        --rule: #dcdad5;
+        --soft: #595e73;
+        --rust: #963a36;
+        background: #f6f4ef;
+        color: var(--ink);
+        font:
+          16px/1.52 -apple-system,
+          BlinkMacSystemFont,
+          system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main,
+      header {
+        max-width: 1080px;
+        width: 92%;
+        margin: auto;
+      }
+      header,
+      .row,
+      nav,
+      summary,
+      .filters {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      header strong {
+        font-size: 23px;
+        display: flex;
+        align-items: center;
+        letter-spacing: -1px;
+      }
+      header img {
+        width: 46px;
+        border-radius: 14px;
+        margin-right: 6px;
+      }
+      nav {
+        font-size: 14px;
+        gap: 18px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      a:hover {
+        color: var(--rust);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font-weight: 540;
+        letter-spacing: -0.05em;
+        line-height: 1.06;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(38px, 5.3vw, 65px);
+        max-width: 690px;
+      }
+      h2 {
+        font-size: clamp(28px, 4vw, 42px);
+        margin-bottom: 18px;
+      }
+      h3 {
+        font-size: 21px;
+        letter-spacing: -0.03em;
+      }
+      p {
+        max-width: 70ch;
+        color: var(--soft);
+        margin: 12px 0 16px;
+      }
+      section {
+        padding: 42px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .small,
+      figcaption,
+      .kicker,
+      .score small {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .kicker {
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: var(--rust);
+        margin-bottom: 14px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr minmax(225px, 30%);
+        align-items: center;
+        gap: 32px;
+      }
+      .score {
+        background: #1d2d55;
+        text-align: center;
+        color: white;
+        border-radius: 28px;
+        padding: 25px 16px;
+      }
+      .score b {
+        letter-spacing: -0.06em;
+        font-size: 90px;
+        font-weight: 480;
+        line-height: 1.23;
+      }
+      .score small {
+        display: block;
+        color: #f3f1ff;
+      }
+      .score span {
+        font-size: 28px;
+        color: #c3ccdc;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .card,
+      aside {
+        background: #fffefa;
+        border: 1px solid var(--rule);
+        border-radius: 18px;
+        padding: 18px;
+      }
+      .card b {
+        font-size: 33px;
+        font-weight: 550;
+        display: block;
+        margin: 4px 0;
+      }
+      .card progress {
+        width: 100%;
+        height: 9px;
+        accent-color: var(--ink);
+        display: block;
+        margin: 5px 0 14px;
+      }
+      .filters {
+        justify-content: flex-start;
+        margin: 22px 0 4px;
+      }
+      button {
+        border: 1px solid #b5b5bf;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        font-weight: 550;
+        font-size: 14px;
+        border-radius: 22px;
+        padding: 10px 16px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #bd6227;
+        outline-offset: 3px;
+      }
+      details {
+        border-bottom: 1px solid var(--rule);
+      }
+      summary {
+        cursor: pointer;
+        flex-wrap: nowrap;
+        min-height: 60px;
+        font-weight: 560;
+        padding: 10px 6px;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        content: '+';
+        font-size: 22px;
+        font-weight: 400;
+      }
+      details[open] summary:after {
+        content: '−';
+      }
+      summary strong {
+        font-variant-numeric: tabular-nums;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+      summary small {
+        min-width: 122px;
+        color: var(--soft);
+        font-weight: 420;
+      }
+      details[open] {
+        background: #fffefa;
+        padding: 0 12px;
+        border-radius: 12px;
+      }
+      details p {
+        margin-left: 6px;
+        max-width: 86ch;
+      }
+      .axes {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 5px 0 14px;
+      }
+      .axes span {
+        background: #edf0f5;
+        font-size: 13px;
+        border-radius: 7px;
+        padding: 5px 9px;
+      }
+      .low {
+        color: var(--rust);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .strip {
+        display: flex;
+        gap: 18px;
+        overflow: auto;
+        padding: 8px 4px 22px;
+        scroll-snap-type: x proximity;
+      }
+      figure {
+        margin: 0;
+        scroll-snap-align: start;
+      }
+      .strip figure {
+        flex: 0 0 clamp(178px, 22%, 232px);
+      }
+      figure img {
+        width: 100%;
+        display: block;
+        border: 1px solid var(--rule);
+        border-radius: 20px;
+        background: white;
+      }
+      figcaption {
+        margin: 10px 0 0;
+        font-size: 14px;
+      }
+      figcaption b {
+        display: block;
+        color: var(--ink);
+      }
+      aside p {
+        color: var(--ink);
+      }
+      .pair {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 16px;
+      }
+      .pair img {
+        border-radius: 15px;
+      }
+      @media (max-width: 780px) {
+        .hero,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .card {
+          padding: 14px;
+        }
+        .score b {
+          font-size: 62px;
+        }
+        .score {
+          padding: 14px;
+        }
+        .hero {
+          gap: 10px;
+        }
+        summary {
+          display: grid;
+          grid-template-columns: 1fr auto 16px;
+          gap: 3px 10px;
+        }
+        summary small {
+          grid-column: 1/-1;
+          font-size: 12px;
+        }
+        summary:after {
+          grid-column: 3;
+        }
+        section {
+          padding: 26px 0;
+        }
+        .filters {
+          gap: 6px;
+        }
+        button {
+          padding: 8px 12px;
+        }
+        nav {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong><img alt="" src="../../assets/brand/app-icon.svg" />Tenue</strong>
+      <nav>
+        <a href="#notas">Puntuaciones</a><a href="#ios">Simulador</a
+        ><a href="#cambio">Antes y después</a><a href="#piloto">Piloto</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="kicker">Revisión de producto · 19 dic 2026</div>
+          <h1>¿Ya podemos invitar a cinco amigos?</h1>
+          <p>
+            Esperaría a probar la actualización en un iPhone físico. Cortes ya
+            está oculto en el código local. La versión 26 de TestFlight aún lo
+            muestra.
+          </p>
+          <a href="#ios">Ver qué sí se comprobó ↓</a>
+        </div>
+        <div class="score">
+          <small>Experiencia de marca</small><b>8,0</b><span> / 10</span
+          ><small
+            >54 valoraciones de diseño<br />Sin pruebas con participantes</small
+          >
+        </div>
+      </section>
+      <section id="notas">
+        <div class="kicker">01 · De arriba abajo</div>
+        <h2>Una decisión por vez</h2>
+        <div class="cards">
+          <article class="card">
+            Entrada y Hoy<b>8,3</b
+            ><progress
+              aria-label="Entrada y Hoy"
+              max="10"
+              value="8.321428571428571"
+            ></progress
+            ><span class="small">Llegar a una primera idea.</span>
+          </article>
+          <article class="card">
+            Mi clóset<b>7,9</b
+            ><progress aria-label="Mi clóset" max="10" value="7.875"></progress
+            ><span class="small">Combinar lo que ya tengo.</span>
+          </article>
+          <article class="card">
+            Espejo<b>8,0</b
+            ><progress aria-label="Espejo" max="10" value="8.0"></progress
+            ><span class="small">Saber qué pasa con mi foto.</span>
+          </article>
+          <article class="card">
+            Mi estilo<b>7,8</b
+            ><progress aria-label="Mi estilo" max="10" value="7.8"></progress
+            ><span class="small">Volver a lo que guardé.</span>
+          </article>
+        </div>
+        <p>
+          Cada fila evalúa una pantalla, estado o decisión. Ábrela para ver las
+          cinco notas de 0 a 2. La media resume el diseño. Las pruebas técnicas
+          cubren solo los recorridos documentados.
+        </p>
+        <div class="filters" role="group" aria-label="Filtrar puntuaciones">
+          <button type="button" aria-pressed="true" data-filter="all">
+            Todo</button
+          ><button type="button" aria-pressed="false" data-filter="entrada-hoy">
+            Entrada y Hoy</button
+          ><button type="button" aria-pressed="false" data-filter="closet">
+            Mi clóset</button
+          ><button type="button" aria-pressed="false" data-filter="espejo">
+            Espejo</button
+          ><button type="button" aria-pressed="false" data-filter="estilo">
+            Mi estilo</button
+          ><button type="button" aria-pressed="false" data-filter="low">
+            Menos de 8
+          </button>
+        </div>
+        <p id="count" class="small" aria-live="polite">54 valoraciones</p>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Apertura y datos ilegibles<strong
+              class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            El aviso explica que se conservaron los datos y permite reintentar.
+            Una versión desconocida sobrevivió a la lectura. Falta orientar a
+            quien sigue sin poder entrar tras reintentar.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Bienvenida<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1/2</b></span>
+          </div>
+          <p>
+            La promesa de elegir con ropa propia es concreta. La acción
+            secundaria del probador depende de la versión y puede abrir otra
+            promesa antes de entender la principal. Primero comprobar en el
+            binario beta qué acciones aparecen y que ambas permitan volver sin
+            perder la entrada.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Nombre, paso 1<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Es opcional y tiene avance por teclado. Pide una personalización
+            antes de aportar una idea. «Lo hago después» y «Seguimos» avanzan al
+            mismo paso. El primero no omite el recorrido completo. Observar si
+            la persona entiende que solo está saltando el nombre.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Tema, paso 2<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            El cambio visible del fantasma da identidad, pero no ayuda aún a
+            vestirse. Conservarlo como elección breve. Verificar que omitir
+            conserva un tema legible y permite llegar al clóset sin elegir.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="9.0">
+          <summary>
+            <small>Entrada y Hoy</small>Actividades, paso 3<strong class=""
+              >9 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            La pregunta sobre la semana es relevante, pero la explicación solo
+            promete vestir al fantasma y oculta su relación con las sugerencias.
+            Conviene probar una ayuda breve que explique cómo orienta el plan de
+            Hoy. Comprobar el efecto con una actividad y sin actividades.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Colores, paso 4<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            «Tus colores» no anticipa por sí solo la diferencia entre preferir y
+            excluir. La distinción es decisiva para no dejar el clóset sin
+            sugerencias. Verificar que una persona identifica el modo activo y
+            puede retirar una exclusión antes de modificar copy.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="9.5">
+          <summary>
+            <small>Entrada y Hoy</small>Con qué ropa empezar, paso 5<strong
+              class=""
+              >9,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Ropa propia y muestra tienen consecuencias explícitas y prioridad
+            visual clara. No introducir datos de ejemplo automáticamente.
+            Comprobar que el clóset propio empieza vacío y que volver a
+            personalizar conserva los datos.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Primer Hoy, clóset propio vacío<strong
+              class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Una primera prenda es una acción alcanzable, pero todavía no entrega
+            una combinación · requiere base completa. Mostrar qué pieza falta
+            para poder sugerir un conjunto sin exigir zapatos. Verificar retorno
+            al mismo objetivo tras guardar.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Hoy con prendas insuficientes o ideas
+            agotadas<strong class="">8 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Distingue problema de combinación y descarte de ideas. Permite
+            recuperar anteriores. El botón general «Ir al clóset» puede exigir
+            descubrir qué falta. Si falta una categoría, probar un acceso
+            directo para añadirla. Comprobar que no sustituya el diagnóstico
+            real por un consejo genérico.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="9.0">
+          <summary>
+            <small>Entrada y Hoy</small>Hoy recurrente, sugerencia sin
+            prueba<strong class="">9 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            En la muestra, «Me pongo este» domina y la foto vive junto al
+            conjunto. Con prendas aptas para el probador, el botón puede pasar a
+            la foto y dejar el uso en un enlace. Comprobar si se puede elegir
+            sin pensar que hace falta una selfie.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="8.0">
+          <summary>
+            <small>Entrada y Hoy</small>Sugerencia, alternativas, intercambio y
+            explicación<strong class="">8 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Tocar una prenda abre intercambio y el carrusel ofrece alternativas,
+            pero esas convenciones necesitan descubrirse. Comprobar la pista de
+            tocar prenda en los estados con espejo y sin él. Si no resulta
+            visible, conservarla junto al conjunto sin añadir instrucciones
+            extensas.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="7.0">
+          <summary>
+            <small>Entrada y Hoy</small>Clima automático y plan<strong
+              class="low"
+              >7 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>1/2</b></span>
+          </div>
+          <p>
+            El control muestra juntos los grados y la actividad. Con datos
+            automáticos recientes hay que abrir el editor para conocer la ciudad
+            y la hora. Probar si se entienden mejor la ciudad y la antigüedad
+            junto al resumen o con una apertura inequívoca. Contrastar cambio de
+            ciudad y actualización.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="9.0">
+          <summary>
+            <small>Entrada y Hoy</small>Clima manual, permiso o red
+            fallidos<strong class="">9 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Manual está etiquetado y hay elección de ciudad o reintento. El
+            aviso queda después de la portada y puede quedar fuera de la primera
+            vista. A 320 × 568, denegar ubicación y encontrar la recuperación
+            sin asistencia. Si no ocurre, acercar el aviso al resumen del clima.
+          </p>
+        </details>
+        <details data-area="entrada-hoy" data-score="9.0">
+          <summary>
+            <small>Entrada y Hoy</small>Registrar uso y deshacer<strong class=""
+              >9 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            El mensaje de Tenue y el retorno son claros. En el simulador se
+            conservó el corazón al deshacer. El total cambió de 3 a 4 y de
+            vuelta a 3 sin explicar el motivo. Preguntar qué opciones espera
+            encontrar antes de modificar el contador.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.5">
+          <summary>
+            <small>Mi clóset</small>Inventario por estantes<strong class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Categorías, total y fotos reconocibles. Cuenta también prendas no
+            disponibles. Probar si se entiende esa diferencia sin abrirlas.
+          </p>
+        </details>
+        <details data-area="closet" data-score="7.0">
+          <summary>
+            <small>Mi clóset</small>Encontrar una prenda / vitrina<strong
+              class="low"
+              >7 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            No hay búsqueda textual ni filtros en Shelves/ShowcaseGrid. La
+            navegación depende de recordar categoría y foto. Probar un clóset
+            sintético de 40 prendas antes de decidir añadir búsqueda.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.0">
+          <summary>
+            <small>Mi clóset</small>Clóset vacío y demo<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Una acción principal, demo explícita y calzado opcional. Las tres
+            siluetas favorecen arriba/abajo y ocultan la alternativa prenda
+            completa. Comprobar que alguien con vestidos reconoce cómo empezar.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.0">
+          <summary>
+            <small>Mi clóset</small>Abrir ficha / editar<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            La ficha es directamente un formulario. Atajos desaparecen con
+            cambios y cerrar pide descartar. Probar que se distingue consultar
+            de modificar y que el teclado no tapa guardar.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.0">
+          <summary>
+            <small>Mi clóset</small>Alta manual sin foto<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Nombre opcional, colores obligatorios y detalles plegados reducen
+            esfuerzo. Categoría inicial arriba. Probar alta de una prenda
+            completa sin guardar categoría por inercia.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.0">
+          <summary>
+            <small>Mi clóset</small>Alta con cámara / álbum / lote<strong
+              class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Revisión antes de guardar y espera real de persistencia. Permisos,
+            cancelación y lote grande no observados. Conviene probar denegar
+            permiso, cancelar, guardar 12 fotos y reabrir en iPhone.
+          </p>
+        </details>
+        <details data-area="closet" data-score="7.5">
+          <summary>
+            <small>Mi clóset</small>Foto, análisis y quitar fondo<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Análisis explícito y recorte local preservan control. Capacidades
+            cambian por build. Verificar en el binario de beta qué botones
+            aparecen y que original y recorte sobreviven al reinicio.
+          </p>
+        </details>
+        <details data-area="closet" data-score="7.5">
+          <summary>
+            <small>Mi clóset</small>Eliminar prenda<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Confirmación nombra prenda y outfits afectados. No hay deshacer.
+            Probar cancelar y confirmar con dos guardados afectados, y explicar
+            previamente la irreversibilidad.
+          </p>
+        </details>
+        <details data-area="closet" data-score="9.0">
+          <summary>
+            <small>Mi clóset</small>Combínala y cambiar otra pieza<strong
+              class=""
+              >9 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Fija la pieza, propone hasta dos outfits y conserva página tras
+            intercambio. Probar retorno desde agregar la categoría faltante, con
+            una prenda completa y sin zapatos.
+          </p>
+        </details>
+        <details data-area="closet" data-score="7.0">
+          <summary>
+            <small>Mi clóset</small>Combínala sin resultado<strong class="low"
+              >7 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Agregar solo aparece si la pieza es elegible. Otras causas dejan
+            explicación sin acción local. Probar exclusión de color y
+            lavandería. Ofrecer acceso concreto a resolver la causa si la
+            persona se atasca.
+          </p>
+        </details>
+        <details data-area="closet" data-score="7.5">
+          <summary>
+            <small>Mi clóset</small>Outfits guardados / vacío<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Collages y contador permiten recuperar. Vacío solo ofrece texto
+            dentro del panel. Probar encontrar Armar outfit desde vacío y
+            reconocer dos collages similares.
+          </p>
+        </details>
+        <details data-area="closet" data-score="8.5">
+          <summary>
+            <small>Mi clóset</small>Armar y guardar<strong class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Base explícita, zapatos opcionales, solo ropa disponible. Error
+            identifica categorías faltantes. Probar cerrar sin guardar y fallo
+            de escritura · conservar selección y evitar sensación de éxito.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.5">
+          <summary>
+            <small>Espejo</small>Primera entrada desde Hoy, sin foto<strong
+              class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            «Aquí vas tú» relaciona las prendas con la foto de la persona. El
+            conjunto sigue visible al abrir el Espejo. Falta repetirlo en el
+            teléfono de distribución.
+          </p>
+          <p>
+            <b>Qué probar. </b>Desde instalación limpia de distribución, abrir
+            sin foto, cancelar y volver a Hoy conservando el conjunto. Bloquea
+            beta si deja pantalla vacía.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.0">
+          <summary>
+            <small>Espejo</small>Elegir foto o tomarla<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            La guía pide una foto de cuerpo completo y explica quién puede
+            usarla. Elegir una foto requiere un paso adicional para enviarla. En
+            el simulador, cancelar conservó la anterior.
+          </p>
+          <p>
+            <b>Qué probar. </b>Probar permiso denegado/bloqueado, cancelación y
+            HEIC en iPhone. Recuperar sin perder foto ni clóset. Bloqueo para
+            invitación autónoma.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.5">
+          <summary>
+            <small>Espejo</small>Encuadre y continuación con primera foto<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Se ofrece centrar el cuerpo o mantener la foto completa. El
+            simulador conservó la primera imagen sin recortar. Queda por
+            comprobar el encuadre con la cámara del teléfono.
+          </p>
+          <p>
+            <b>Qué probar. </b>Foto sintética vertical · centrar, deshacer,
+            continuar y cerrar. Verificar foto visible y salida disponible.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.5">
+          <summary>
+            <small>Espejo</small>Retomar foto y pruebas anteriores<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1/2</b></span>
+          </div>
+          <p>
+            La app busca resultados compatibles al volver. Un error de apertura
+            puede parecer una biblioteca vacía. Comprobar que la persona pueda
+            distinguir ambos casos.
+          </p>
+          <p>
+            <b>Qué probar. </b>Simular fallo de lectura · mostrar aviso
+            recuperable sin aparentar pérdida definitiva. Reiniciar con foto y
+            resultados reales y comprobar recuperación.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.5">
+          <summary>
+            <small>Espejo</small>Cambiar foto o volver a original<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            En el simulador, la segunda foto apareció al elegirla. Cerrar antes
+            de continuar conservó la primera en Hoy. Importa que la persona
+            pueda prever cuál va a encontrar al volver.
+          </p>
+          <p>
+            <b>Qué probar. </b>Cambiar foto tras dos resultados, cancelar
+            selector y volver a original. Comprobar qué se conserva tras cerrar.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.5">
+          <summary>
+            <small>Espejo</small>Elegir y cambiar prendas<strong class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            El editor mantiene las categorías a mano. El Espejo necesita fotos
+            de prendas, aunque el clóset también admita ilustraciones. Comprobar
+            que se entienda esa diferencia.
+          </p>
+          <p>
+            <b>Qué probar. </b>Amigo con ropa propia · cambiar una pieza sin
+            explicación y volver a Hoy. Verificar que identifica las prendas sin
+            foto y su alternativa.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.0">
+          <summary>
+            <small>Espejo</small>Álbum y fotos de prendas de sesión<strong
+              class="low"
+              >7 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            «Fotos del Espejo», «Revisa tus fotos» y «Mis guardados» se refieren
+            a colecciones distintas. Puede resultar difícil saber qué foto se
+            conservará.
+          </p>
+          <p>
+            <b>Qué probar. </b>Pedir encontrar una foto y decir si quedará en el
+            clóset al salir. Si falla, precisar el alcance junto a la acción del
+            álbum.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.5">
+          <summary>
+            <small>Espejo</small>Acceso Apple antes del envío<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Iniciar sesión no envía fotos y cancelar el acceso de Apple permite
+            volver. Falta verificar ambos recorridos con la cuenta del
+            dispositivo de prueba.
+          </p>
+          <p>
+            <b>Qué probar. </b>Distribución · cancelar Apple, reabrir,
+            autenticar y verificar que aún exige confirmar. Sesión expirada debe
+            permitir reentrada sin perder selección. Bloqueo.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.5">
+          <summary>
+            <small>Espejo</small>Revisión y consentimiento de envío<strong
+              class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            La confirmación identifica las fotos, los destinatarios y el
+            tratamiento de los datos según la ruta activa. Comprobar que el
+            aviso corresponda a la configuración que se va a distribuir.
+          </p>
+          <p>
+            <b>Qué probar. </b>Ruta real en build distribuida · comprobar
+            nombres, fotos y plazo antes de confirmar. Editar/cancelar sin
+            petición. Bloquea beta si no coincide.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="7.5">
+          <summary>
+            <small>Espejo</small>Apertura, espera, cancelación y errores<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            La app distingue errores y descarta respuestas tardías tras
+            cancelar. La espera y el regreso al editor deben ser comprensibles
+            incluso con una red lenta.
+          </p>
+          <p>
+            <b>Qué probar. </b>Red cortada, timeout, cuota y cerrar durante
+            generación real · comprobar salida, mensaje, reintento y ausencia de
+            resultados cruzados. Bloqueo.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.5">
+          <summary>
+            <small>Espejo</small>Resultado, original y comparación<strong
+              class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Comparar dos opciones ayuda a elegir. Mantener pulsado para ver la
+            original puede pasar inadvertido. «Así te queda» transmite más
+            certeza que «Vista aproximada · IA».
+          </p>
+          <p>
+            <b>Qué probar. </b>En generación real, comprobar aviso de
+            aproximación visible y que se distingue original de resultado.
+            Elegir entre dos sin instrucciones.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="9.5">
+          <summary>
+            <small>Espejo</small>Corazón, guardados y «Me pongo este»<strong
+              class=""
+              >9,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            El corazón conserva una idea. «Me pongo este» registra el uso y
+            devuelve a Hoy, donde se puede deshacer. La prueba del simulador
+            cubrió estas acciones en Hoy, sin un resultado generado.
+          </p>
+          <p>
+            <b>Qué probar. </b>Guardar sin usar, registrar uso una vez, deshacer
+            y reiniciar. Fallo de escritura no debe anunciar éxito.
+          </p>
+        </details>
+        <details data-area="espejo" data-score="8.0">
+          <summary>
+            <small>Espejo</small>Memoria local, borrar y volver<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            El iPhone puede conservar hasta 20 resultados. Guardar un conjunto y
+            recordar fotos son decisiones distintas. Probar si la persona puede
+            borrar las imágenes sin miedo a perder la ropa.
+          </p>
+          <p>
+            <b>Qué probar. </b>Tras primera prueba pedir explicar dónde vive
+            imagen vs outfit. Apagar memoria, borrar pruebas/foto y reiniciar
+            sin reactivación ni pérdida del clóset.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.0">
+          <summary>
+            <small>Mi estilo</small>Tablero de Mi estilo<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Separa estilo actual y objetivo y conserva acceso a guardados.
+            Compañero, rutina y colores alargan el recorrido. La visión prioriza
+            decidir con la ropa propia.
+          </p>
+          <p>
+            <b>Qué probar. </b>Probar en iPhone estrecho que una persona
+            encuentra sus guardados sin ayuda. Decidir la jerarquía con ese
+            recorrido antes de añadir accesos.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.5">
+          <summary>
+            <small>Mi estilo</small>Así me visto<strong class=""
+              >8,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Acción acotada y máximo de tres con explicación. La hoja cierra al
+            guardar y el aviso depende del guardado compartido. No demuestra que
+            las etiquetas coincidan con la ropa real.
+          </p>
+          <p>
+            <b>Qué probar. </b>Verificar elegir, quitar, alcanzar el máximo,
+            guardar y reabrir. Simular error de escritura y comprobar
+            recuperación.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Quiero probar<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Une objetivo, colorimetría y favoritos bajo un único Guardar. Los
+            colores se agregan, no sustituyen favoritos. Quitar resultado no
+            retira colores ya adoptados. Puede resultar una relación poco
+            visible.
+          </p>
+          <p>
+            <b>Qué probar. </b>Explicar junto a Quitar resultado que los
+            favoritos se editan en Tus colores. Comprobar que retirar el tono
+            conserva las elecciones previas.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.5">
+          <summary>
+            <small>Mi estilo</small>Tu Tenue<strong class="">8,5 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>2/2</b></span
+            ><span>Utilidad <b>1/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Siete opciones reconocibles, con nombre y selección visible. Ocupan
+            espacio antes de Guardados.
+          </p>
+          <p>
+            <b>Qué probar. </b>Pedir que recupere un conjunto y observar si
+            encuentra Guardados al primer intento.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="9.0">
+          <summary>
+            <small>Mi estilo</small>Guardados<strong class="">9 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>2/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Collages accionables, cantidad y vacío orientado al corazón. Guardar
+            y registrar uso son decisiones distintas. Carrusel sin indicador
+            visible puede ocultar conjuntos. Falta validación de descubrimiento.
+          </p>
+          <p>
+            <b>Qué probar. </b>Con cinco conjuntos sintéticos, comprobar
+            desplazamiento y apertura, uso de prendas ahora no disponibles y
+            regreso al mismo contexto.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="6.0">
+          <summary>
+            <small>Mi estilo</small>Recuento de usos en Ajustes<strong
+              class="low"
+              >6 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1/2</b></span
+            ><span>Continuidad <b>1/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Se conserva historial y se limita el duplicado diario. En este tramo
+            se presenta un conteo, no un historial consultable. No se debe
+            prometer una pantalla de historial. Deshacer depende del recorrido
+            de Hoy.
+          </p>
+          <p>
+            <b>Qué probar. </b>Registrar con ropa sintética, volver al mismo día
+            y comprobar duplicado y Deshacer. Explicar en la beta que el
+            historial alimenta rotación y no es un diario visible.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.0">
+          <summary>
+            <small>Mi estilo</small>Rutina<strong class="">8 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Distingue rutina de plan diario. Actualizar rutina conserva ropa e
+            historial. El efecto sobre Hoy necesita comprobarse con cambio de
+            fecha.
+          </p>
+          <p>
+            <b>Qué probar. </b>Comprobar que cambiar rutina no reemplaza el plan
+            explícito del día y que el próximo día usa el comportamiento
+            documentado.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.0">
+          <summary>
+            <small>Mi estilo</small>Tus colores<strong class="">8 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Favoritos y exclusiones expresan decisiones útiles. Exclusión tiene
+            consecuencias más fuertes que una preferencia. El estado
+            seleccionado y el contraste requieren revisión real.
+          </p>
+          <p>
+            <b>Qué probar. </b>Con el mismo color, comprobar transición entre
+            favorito y evitado y que las sugerencias respeten exclusiones.
+            Inspeccionar Medianoche y lector de pantalla.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Colorimetría<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Prueba opcional y local, con empate y limitación por luz/pantalla.
+            «Según lo que elegiste, eres…» categoriza con más certeza que la
+            simulación permite. El resultado no debe confundirse con una
+            medición objetiva.
+          </p>
+          <p>
+            <b>Qué probar. </b>Cambiar a una formulación exploratoria del
+            resultado y verificar cancelación, empate y retorno a objetivo sin
+            guardar selfie.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Ajustes y volver a personalizar<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Agrupa apariencia, idioma, rotación, cuenta y datos. Rotación no
+            explicita en esta hoja su carácter flexible. Repetir personalización
+            debe conservar el clóset.
+          </p>
+          <p>
+            <b>Qué probar. </b>Recorrer personalización con ropa propia,
+            favoritos, guardados e historial sintéticos y comparar
+            antes/después. Revisar rotación como señal flexible.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.0">
+          <summary>
+            <small>Mi estilo</small>Apariencia y temporada<strong class=""
+              >8 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>2/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            La personalización da identidad. Tema, diseños y Navidad concentran
+            varias decisiones.
+          </p>
+          <p>
+            <b>Qué probar. </b>Comprobar persistencia tras reabrir y localizar
+            cómo volver a la apariencia anterior con movimiento reducido.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="8.0">
+          <summary>
+            <small>Mi estilo</small>Cuenta<strong class="">8 / 10</strong>
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>2/2</b></span>
+          </div>
+          <p>
+            Solo aparece con sesión/configuración. Cerrar sesión y eliminar
+            cuenta no borran clóset local. Eliminación pide confirmación y tiene
+            error visible. No se verificó la eliminación remota real.
+          </p>
+          <p>
+            <b>Qué probar. </b>En cuenta de QA, comprobar error de red,
+            reintento y persistencia local tras cierre. Verificar eliminación
+            remota antes de ofrecerla como probada.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Tus datos y memoria del Espejo<strong
+              class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>2/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1/2</b></span>
+          </div>
+          <p>
+            Hay borrado de pruebas y foto, memoria activada de inicio en iPhone.
+            El borrado se ejecuta al tocar sin confirmación. La consulta
+            conjunta inicial de existencia no tiene manejador de rechazo en el
+            componente. Un fallo puede ocultar controles necesarios.
+          </p>
+          <p>
+            <b>Qué probar. </b>Manejar el fallo inicial con aviso y reintento.
+            Comprobar lectura fallida, borrado parcial y que apagar memoria
+            sobreviva a borrar pruebas.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Estadísticas opcionales<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Permiso separado del probador y revocable. Existir en código no
+            demuestra que eventos enviados carezcan de datos personales.
+          </p>
+          <p>
+            <b>Qué probar. </b>Con datos sintéticos, comprobar rechazo,
+            revocación y eventos efectivos del perfil beta antes de describir
+            privacidad como validada.
+          </p>
+        </details>
+        <details data-area="estilo" data-score="7.5">
+          <summary>
+            <small>Mi estilo</small>Estilista<strong class="low"
+              >7,5 / 10</strong
+            >
+          </summary>
+          <div class="axes">
+            <span>Claridad <b>1,5/2</b></span
+            ><span>Continuidad <b>1,5/2</b></span
+            ><span>Utilidad <b>1,5/2</b></span
+            ><span>Voz <b>1,5/2</b></span
+            ><span>Confianza <b>1,5/2</b></span>
+          </div>
+          <p>
+            Solo desarrollo según documentación. Entrada condicionada por
+            disponibilidad. La beta no debe depender de un servidor local.
+            Distingue prendas propias de faltantes y explica envío de detalles
+            sin fotos.
+          </p>
+          <p>
+            <b>Qué probar. </b>Comprobar que el perfil distribuible oculta la
+            entrada si no hay ruta utilizable. Conservar clóset y preferencias
+            al fallar la consulta.
+          </p>
+        </details>
+      </section>
+      <section id="ios">
+        <div class="kicker">02 · iPhone 17 simulado · iOS 26.5</div>
+        <h2>La foto dentro del Espejo</h2>
+        <p>
+          Se eligieron dos imágenes de ejemplo. La chamarra ya estaba en la
+          segunda foto. No hubo generación ni envío a un proveedor. Desliza para
+          ver la secuencia y abre cualquier captura para ampliarla.
+        </p>
+        <div class="strip" tabindex="0" aria-label="Secuencia del simulador">
+          <figure>
+            <a href="capturas/foto.png"
+              ><img
+                loading="lazy"
+                alt="01 · Elegir. La primera foto aparece en Tenue."
+                src="capturas/foto.png"
+            /></a>
+            <figcaption>
+              <b>01 · Elegir</b>La primera foto aparece en Tenue.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/menu.png"
+              ><img
+                loading="lazy"
+                alt="02 · Abrir el menú. Se puede cambiar la foto. Cortes está oculto."
+                src="capturas/menu.png"
+            /></a>
+            <figcaption>
+              <b>02 · Abrir el menú</b>Se puede cambiar la foto. Cortes está
+              oculto.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/cancelar.png"
+              ><img
+                loading="lazy"
+                alt="03 · Cancelar. La imagen original se conserva."
+                src="capturas/cancelar.png"
+            /></a>
+            <figcaption>
+              <b>03 · Cancelar</b>La imagen original se conserva.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/cambio.png"
+              ><img
+                loading="lazy"
+                alt="04 · Cambiar. La segunda foto aparece antes de continuar."
+                src="capturas/cambio.png"
+            /></a>
+            <figcaption>
+              <b>04 · Cambiar</b>La segunda foto aparece antes de continuar.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/hoy.png"
+              ><img
+                loading="lazy"
+                alt="05 · Volver a Hoy. Cerrar sin continuar mantiene la primera foto."
+                src="capturas/hoy.png"
+            /></a>
+            <figcaption>
+              <b>05 · Volver a Hoy</b>Cerrar sin continuar mantiene la primera
+              foto.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/estantes.png"
+              ><img
+                loading="lazy"
+                alt="06 · Mi clóset. Prendas de ejemplo por categoría."
+                src="capturas/estantes.png"
+            /></a>
+            <figcaption>
+              <b>06 · Mi clóset</b>Prendas de ejemplo por categoría.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/estilo.png"
+              ><img
+                loading="lazy"
+                alt="07 · Mi estilo. Tu Tenue y Guardados sin la tarjeta de Cortes."
+                src="capturas/estilo.png"
+            /></a>
+            <figcaption>
+              <b>07 · Mi estilo</b>Tu Tenue y Guardados sin la tarjeta de
+              Cortes.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/usado.png"
+              ><img
+                loading="lazy"
+                alt="08 · Registrar uso. El corazón ya estaba activado."
+                src="capturas/usado.png"
+            /></a>
+            <figcaption>
+              <b>08 · Registrar uso</b>El corazón ya estaba activado.
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="capturas/deshecho.png"
+              ><img
+                loading="lazy"
+                alt="09 · Deshacer. El guardado se conserva."
+                src="capturas/deshecho.png"
+            /></a>
+            <figcaption>
+              <b>09 · Deshacer</b>El guardado se conserva.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="cambio">
+        <div class="kicker">03 · Comparación web · 390 px</div>
+        <h2>Qué dejó de aparecer</h2>
+        <div class="grid">
+          <aside>
+            <h3>Mi estilo</h3>
+            <div class="pair">
+              <figure>
+                <a href="capturas/estilo-antes.png"
+                  ><img
+                    loading="lazy"
+                    alt="Antes. "
+                    src="capturas/estilo-antes.png"
+                /></a>
+                <figcaption><b>Antes</b></figcaption>
+              </figure>
+              <figure>
+                <a href="capturas/estilo-ahora.png"
+                  ><img
+                    loading="lazy"
+                    alt="Ahora. "
+                    src="capturas/estilo-ahora.png"
+                /></a>
+                <figcaption><b>Ahora</b></figcaption>
+              </figure>
+            </div>
+          </aside>
+          <aside>
+            <h3>Menú del Espejo</h3>
+            <div class="pair">
+              <figure>
+                <a href="capturas/menu-antes.png"
+                  ><img
+                    loading="lazy"
+                    alt="Antes. "
+                    src="capturas/menu-antes.png"
+                /></a>
+                <figcaption><b>Antes</b></figcaption>
+              </figure>
+              <figure>
+                <a href="capturas/menu-ahora.png"
+                  ><img
+                    loading="lazy"
+                    alt="Ahora. "
+                    src="capturas/menu-ahora.png"
+                /></a>
+                <figcaption><b>Ahora</b></figcaption>
+              </figure>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section id="piloto">
+        <div class="kicker">04 · Prueba acompañada</div>
+        <h2>«Mañana sales. ¿Qué te pondrías?»</h2>
+        <p>
+          Antes de invitar, probar la actualización con ropa propia, permisos,
+          recuperación de datos y generación real si se ofrece el Espejo.
+          Después, pedir a cinco personas que elijan un conjunto y guarden otra
+          idea sin ayuda. Observar si cuatro pueden hacerlo y si todas entienden
+          dónde quedan sus fotos.
+        </p>
+        <div class="grid">
+          <aside>
+            <h3>Nombre en prueba</h3>
+            <p>
+              Conservar Tenue en privado. Escuchar cómo se dictan y recuerdan
+              Kasumu, Mofuli y Prendía. El nombre actual coincide con otros
+              servicios de ropa.
+            </p>
+            <a href="nombres.md">Ver búsquedas y riesgos</a>
+          </aside>
+          <aside>
+            <h3>Seguir con Expo</h3>
+            <p>
+              Reforzar las pruebas se estima en 48–84 horas. Un flujo nativo
+              requeriría 88–168. Migrar todo a SwiftUI para iPhone supondría
+              512–960 horas, con dificultad de 9/10.
+            </p>
+            <a href="swift.md">Ver cálculo y supuestos</a>
+          </aside>
+        </div>
+        <p>
+          <a href="README.md"
+            >Consultar el informe y las condiciones para invitar</a
+          >
+        </p>
+      </section>
+    </main>
+    <script>
+      const buttons = document.querySelectorAll('[data-filter]');
+      const entries = Array.from(document.querySelectorAll('details'));
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          const filter = button.dataset.filter;
+          buttons.forEach((b) =>
+            b.setAttribute('aria-pressed', String(button === b)),
+          );
+          for (const entry of entries)
+            entry.hidden = !(
+              filter === 'all' ||
+              entry.dataset.area === filter ||
+              (filter === 'low' && Number(entry.dataset.score) < 8)
+            );
+          document.getElementById('count').textContent =
+            entries.filter((e) => !e.hidden).length +
+            ' de ' +
+            entries.length +
+            ' valoraciones';
+        }),
+      );
+    </script>
+  </body>
+</html>

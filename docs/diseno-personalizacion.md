@@ -1,6 +1,8 @@
 # Diseño y personalización
 
-Actualizado: 9 de noviembre de 2026. Criterios de diseño de la app local de Expo, incluyendo la revisión de textos e ilustraciones. Prioridad: aprender móvil y explorar el producto. La evidencia de implementación está en [evaluación](evaluacion.md).
+**Revisión privada · 22/12/2026.** Se aprobó el diseño de la entrada en tienda, la web, la captura y el espejo del [prototipo de compra](marketplace/README.md). El recorrido sigue simulado: esta aprobación de diseño no autoriza publicar ni operar compras o ventas. La propuesta separa la chamarra de tienda de los outfits del clóset y permite comparar sus medidas. En la app, tema e idioma siguen en Mi estilo → Ajustes. La venta tiene un ensayo independiente.
+
+Actualizado: 22 de diciembre de 2026. Criterios de diseño de la app local de Expo, incluyendo la revisión de textos e ilustraciones. Prioridad: aprender móvil y explorar el producto. La evidencia de implementación está en [evaluación](evaluacion.md).
 
 ## Referencias y traducción al producto
 
@@ -26,7 +28,7 @@ En el primer inicio, «Hola, soy Tenue.» presenta al fantasma flotando sobre su
 2. **Elige un tema.** Se usan las tarjetas de Ajustes. Al elegir otro tema, una onda de color desciende desde la esquina superior derecha en 850 ms. El cuerpo de Tenue cambia con la pantalla y la camisa mantiene su color. En Ajustes se usa la misma transición. Se respeta Reducir movimiento y no se reproduce al cargar una preferencia guardada. En iOS, el módulo [ThemeInk](../modules/theme-ink/ios/ThemeInkModule.swift) conserva durante la animación una vista en memoria, sin archivos. En web se usa la transición del navegador cuando está disponible. En Android se conserva el fundido de la bienvenida.
 3. **¿Cómo es tu semana?** Se pueden elegir de cero a ocho actividades. Tenue se viste para la última marcada. Si se quita, vuelve a la anterior. El orden de los toques solo vive en esta sesión. Al reanudar se usa el orden del catálogo. La rutina no decide el plan de hoy ([ADR-016](adr/0016-rutina-y-plan-del-dia.md)).
 4. **Tus colores.** El selector de Mi estilo se presenta en tres columnas. Las muestras de la pestaña activa aparecen alrededor de Tenue y las de **Prefiero evitar** llevan un signo menos. Las tarjetas conservan el nombre y el estado de cada color.
-5. **¿Con qué ropa empezamos?** [Una caja ilustrada](../src/components/onboarding/ClosetBox.tsx) se abre y salen tres dibujos. Solo la elección explícita del ejemplo incorpora ropa de muestra. **Con mi ropa** abre el clóset vacío. Al volver a personalizar, el cierre conserva la ropa, las fotos, los guardados y el historial, sin ofrecer el ejemplo.
+5. **¿Con qué ropa empezamos?** [Tenue con suéter y dos tarjetas](../src/components/onboarding/StartStep.tsx) dan el mismo peso a la ropa propia y al ejemplo. Solo la elección explícita del ejemplo incorpora ropa de muestra. **Con mi ropa** abre el clóset vacío. Al volver a personalizar, el cierre conserva la ropa, las fotos, los guardados y el historial, sin ofrecer el ejemplo.
 
 **Atrás** está junto al progreso. **Lo hago después** y la acción principal quedan al pie de los cuatro primeros pasos. La escena deja espacio al teclado y las opciones se pueden desplazar. Con Reducir movimiento se muestran los estados finales sin flotación, desplazamientos ni esperas.
 
@@ -132,25 +134,25 @@ La altura de la mesa se calcula con la pantalla para que la acción principal qu
 
 ## Mi estilo como tablero
 
-Mi estilo deja de ser una lista de paneles con botón. Arriba, sobre el mismo fondo de puntos, van los estilos como stickers de palabra: **Así me visto** abre una hoja con solo esos estilos y **Quiero probar** abre la hoja Cambiar mi estilo, que ya no repite los actuales; los de objetivo llevan «✦», como Algo nuevo en Hoy. Sin estilos elegidos, cada fila muestra un hueco punteado que dice qué elegir. Cada fila es un solo botón con su texto de acción.
+El [tablero](../src/components/style/StyleBoard.tsx) empieza con **Guardados**, la vista previa del primer conjunto y el recuento. Al tocarlo se abre la misma cuadrícula de conjuntos que en Mi clóset. Sin guardados se muestra un corazón y la hoja explica cómo empezar.
 
-Debajo, **Guardados** es una fila que se desliza con cada outfit como collage pequeño; tocar uno abre el outfit. A ese tamaño los recortes van sin borde, porque mediría menos de un píxel.
+Cada fila abre una sola tarea. **Así me visto** muestra los estilos elegidos, **Quiero probar** abre el objetivo y **Tu Tenue** muestra el aspecto actual del fantasma. **Mi semana** edita la rutina. **Mis colores** reúne las preferencias. **Estilista** solo aparece cuando está disponible.
 
-**Colores** usa el mismo selector del onboarding ([ColorPicker.tsx](../src/components/ColorPicker.tsx)): una pestaña para «Me gustan» y otra para «Prefiero evitar» sobre una sola cuadrícula, en lugar de dos listas de doce.
+**Mis colores** usa el mismo selector del onboarding ([ColorPicker.tsx](../src/components/ColorPicker.tsx)): una pestaña para «Me gustan» y otra para «Prefiero evitar» sobre una sola cuadrícula, en lugar de dos listas de doce.
 
-La pantalla termina ahí: estilos, guardados y colores son lo que describe a la persona. Lo que solo cambia cómo se ve o se comporta la app va en la hoja **Ajustes** ([SettingsSheet.tsx](../src/screens/SettingsSheet.tsx)), que se abre con el botón redondo junto al título:
+Lo que solo cambia cómo se ve o se comporta la app va en la hoja **Ajustes** ([SettingsSheet.tsx](../src/screens/SettingsSheet.tsx)), que se abre con el botón redondo junto al título:
 
 - **Tema**: los temas en una fila que se desliza; cada tarjeta es una mini pantalla de Hoy con su paleta y los stickers. La fila abre en el tema en uso, con un poco del anterior a la vista.
 - **Vista**, **Explicaciones** y, en el teléfono, **Vibración**.
 - **Esperar para repetir una prenda**: Nada, 3, 7 o 14 días. La etiqueta sustituye al párrafo que lo explicaba.
 - **Volver a personalizar**: abre los cuatro pasos del inicio; conserva prendas, fotos, guardados e historial.
-- **Tus datos**: tres frases sin personaje sobre dónde se guarda todo, qué pasa al borrar la app y que solo Analizar foto envía la foto de una prenda a OpenAI. Debajo, cuántas prendas propias y usos hay, y el crédito de Open-Meteo que pide su licencia.
+- **Tus datos** conserva los avisos de privacidad y el crédito de Open-Meteo. Tocar el recuento abre [el detalle de usos](../src/components/style/WearCount.tsx). Cuenta las entradas de historial que se conservan en el dispositivo. Guardar un conjunto y registrar que se usó son acciones independientes.
 
 Un cambio en la hoja se guarda al tocarlo, como antes en la pantalla; no hay botón de aplicar.
 
 ## Mi clóset con Estantes
 
-[Prendas](../src/components/closet/Shelves.tsx) muestra las categorías con contenido en dos columnas. Cada estante presenta hasta dos stickers, el nombre y el total, incluso si hay ropa en lavandería. Se ordenan por parte de arriba, parte de abajo, capas, calzado, prendas completas y accesorios. Al entrar en un estante se abre la [vitrina](../src/components/closet/ShowcaseGrid.tsx) de esa categoría para consultar o editar cada prenda. Atrás vuelve a los estantes.
+[Prendas](../src/components/closet/Shelves.tsx) muestra seis estantes cuando hay ropa. Los cuatro primeros enseñan hasta dos stickers y cuántas prendas están disponibles. Prenda completa y Accesorios ocupan la última fila con sus totales. El detalle incluye las prendas no disponibles para que se puedan editar y muestra un aviso si el estante está vacío.
 
 **Outfits** abre las combinaciones guardadas, independientemente de si se usaron. **Espejo** abre el probador cuando está disponible. **Agregar** queda arriba y **Armar outfit** se mantiene junto a la navegación al recorrer el clóset propio con prendas. El clóset vacío conserva su invitación a agregar la primera prenda.
 
@@ -162,7 +164,7 @@ El clóset vacío muestra, en una burbuja, lo que necesita un outfit y tres stic
 
 En desarrollo, abajo a la izquierda hay una etiqueta pequeña «Prueba: Actual» que abre el selector de clósets de prueba ([CONTRIBUTING](../CONTRIBUTING.md)). Una app publicada no la muestra.
 
-Con el clóset vacío, Tenue dice el primer paso: agregar una prenda, y que con una de arriba, una de abajo y calzado arma el primer outfit. Debajo van tres huecos punteados con esos dibujos y **+ Agregar prenda**, con un borde que pasa despacio por los colores del tema ([GlowButton.tsx](../src/components/GlowButton.tsx)); con Reducir movimiento se queda quieto en el acento. **Ver el clóset de ejemplo** es un enlace debajo. Mientras está vacío no aparecen el botón de la cabecera ni **Armar outfit**.
+Con el clóset vacío, Tenue dice el primer paso: agregar una prenda, y que con una de arriba y una de abajo, o una prenda completa, arma el primer outfit. El calzado es opcional y se incluye si está disponible. Debajo van tres huecos punteados con esos dibujos y **+ Agregar prenda**, con un borde que pasa despacio por los colores del tema ([GlowButton.tsx](../src/components/GlowButton.tsx)); con Reducir movimiento se queda quieto en el acento. **Ver el clóset de ejemplo** es un enlace debajo. Mientras está vacío no aparecen el botón de la cabecera ni **Armar outfit**.
 
 Al guardar una prenda con foto, las seis categorías se ven a la vez, cada una con su dibujo, y ninguna viene elegida: así una chamarra no se guarda como parte de arriba por costumbre ([CategoryGrid.tsx](../src/components/capture/CategoryGrid.tsx)). La vista previa muestra la foto completa. Con varias fotos, el [Álbum](../src/components/capture/AlbumReview.tsx) muestra una fila por prenda y solo despliega los controles de la seleccionada. Guardar confirma el lote completo cuando todas las filas tienen categoría y color. **Analizar foto** ofrece una propuesta editable para cada foto pendiente y explica quién recibe las imágenes. Se pide una prenda por foto, sin personas.
 
@@ -179,16 +181,18 @@ Las hojas siguen la misma base que las pestañas: la prenda como sticker sobre e
 | Hoja | Qué muestra |
 |---|---|
 | **Tu outfit** | La misma mesa de Hoy con una sola idea: burbuja con los motivos, stickers que abren su cambio, Guardar y **Hoy me lo puse**. Sin **Prefiero otro**, porque no hay otra idea que la reemplace. Un guardado avisa en una línea que se muestra tal como estaba y no considera el clima de hoy. |
-| **Cambiar** | Un álbum de stickers de tres columnas con las prendas que pueden entrar. Arriba dice a cuál reemplazan y que solo hay prendas disponibles, sin los colores que la persona evita. |
+| **Cambiar** | En Hoy, la [fila de prendas](../src/components/today/SwapTray.tsx) deja el conjunto a la vista. Tocar prueba la pieza al instante. Deshacer retrocede un cambio cada vez. Tocar fuera, tocar la barra o deslizarla hacia abajo conserva el resultado en Hoy. No registra usos ni guarda un outfit. Las otras rutas conservan su álbum. |
 | **Combínala** | Las ideas en páginas, como en Hoy. La prenda elegida lleva la etiqueta invertida y no se toca; las demás abren su cambio. Al cerrar un cambio se vuelve a la idea que estaba a la vista. |
 | **Armar outfit** | Arriba, fija, una mesa pequeña con el outfit que se va formando: un sticker por prenda elegida y un hueco punteado con el nombre de cada categoría obligatoria que falta. Debajo, cada categoría es una fila de stickers que se desliza; tocar uno lo elige o lo quita, y el elegido lleva una palomita. **Guardar outfit** va al pie; si falta algo, dice qué categoría. |
 | **Agregar o editar prenda** | Arriba, la prenda como el sticker que verá el resto de la app, con su etiqueta de colores y nombre; cambia al elegir foto, categoría o color. **Guardar** va al pie. Al cerrar con cambios, la pregunta **¿Descartar cambios?** ocupa ese mismo pie. |
 
 En iPhone la hoja empieza bajo la barra de estado y su pie deja libre el indicador de inicio. Con el teclado arriba, el pie queda pegado al teclado y el campo de nombre del editor se desplaza para quedar a la vista. El fondo de puntos se dibuja con el tamaño medido de su contenedor, no con porcentajes: en nativo un porcentaje deja fuera el margen interior y no sigue a un contenedor que crece.
 
-El compositor sigue eligiendo por categorías; no es un lienzo para arrastrar prendas. En **Así me visto** y en Cambiar mi estilo los estilos se eligen como en el onboarding: stickers de palabra, hasta tres, y un cuarto se rechaza diciendo por qué ([StylePicker.tsx](../src/components/style/StylePicker.tsx)). La colorimetría no cambia de contenido.
+El compositor sigue eligiendo por categorías. [Así me visto](../src/components/style/StylePicker.tsx) usa dos columnas de opciones, con una marca y un contador de hasta tres. Al intentar agregar un cuarto estilo, explica cómo sustituir uno. Solo **Guardar estilos** confirma el borrador. Quiero probar y la colorimetría conservan sus selectores.
 
-**¿Qué tienes planeado?** (antes Clima y ocasión) pide solo lo que cambia una sugerencia, en el orden en que más se toca: primero el plan de hoy, uno solo, con los de la rutina primero y **Ver todos los planes** para el resto; tocar el elegido lo quita y deja un día ordinario. Después el clima, con dos pestañas. El control de Hoy dice el nombre del plan («22° · En casa») o «Día a día» sin plan. El plan dura solo ese día local; al volver otro día, Hoy abre con un día ordinario, o con la única actividad de la rutina si no es Eventos. En **Manual** hay una tarjeta con la temperatura, que se sube o baja con dos botones y sigue cambiando si se mantienen pulsados, y el interruptor de lluvia. En **Automático** va la ciudad en una fila con **Cambiar**, que despliega la búsqueda y **Usar mi ubicación** con su aviso de privacidad, y una línea que dice qué clima manual se usa cuando no hay dato reciente, con **Cambiar** para ajustarlo. **Ver outfits** va al pie. Ya no se preguntan la ciudad en modo manual ni la estación: ninguna sugerencia las usa, y sus valores guardados se conservan. La hoja tampoco nombra al proveedor del clima; su crédito, que la licencia de los datos exige, está una sola vez en Mi estilo → Almacenamiento.
+**El plan de hoy** muestra una fila con el clima efectivo. Si la lectura es válida, aparecen la ciudad y la hora de actualización. Sin ella se identifica el clima manual. Al desplegar se pueden ajustar modo, ciudad o respaldo y consultar el aviso antes de usar la ubicación. Los controles de temperatura admiten pulsación prolongada.
+
+Los accesos rápidos incluyen la selección vigente y priorizan la rutina. **Más** despliega el resto. Al quitar el plan se usa la única actividad habitual si corresponde o Día a día, según el [ADR-016](adr/0016-rutina-y-plan-del-dia.md). **Ver outfits** aplica el borrador del día. Cerrar lo descarta.
 
 ## Agregar prenda
 
@@ -219,7 +223,11 @@ La guía pide una foto propia de cuerpo completo, con ropa y buena luz, sin otra
 
 ## Cortes en el Espejo
 
-La decisión es qué peinado probar o qué referencia llevar a la estética. **Mi estilo → Cortes y peinados** está disponible con el clóset vacío. **Probar cortes** en Espejo abre el editor con la imagen disponible de la sesión, desde el menú de la foto o las opciones del editor. Cerrar devuelve a la selección de prendas.
+**En pausa desde el 19/12/2026, después de la versión 26.** El [punto de entrada compartido](../src/components/hair/Entry.tsx) mantiene desactivadas la tarjeta de Mi estilo y las acciones del Espejo. Las descripciones de permisos en español e inglés cubren clóset y Espejo. La pausa no elimina ideas guardadas. Para volver a mostrarlo hay que revisar también esos textos y [probar el editor](prueba-iphone.md) en un iPhone físico.
+
+### Recorrido conservado para una posible reactivación
+
+Con la función activa, **Mi estilo → Cortes y peinados** admite un clóset vacío. **Probar cortes** en Espejo abre el editor con la imagen disponible de la sesión, desde el menú de la foto o las opciones del editor. Cerrar devuelve a la selección de prendas.
 
 1. Tenue se prueba un corte. Tocar o deslizar cambia el peinado del fantasma sin elegir preferencias por la persona. **Elegir mi foto** abre el selector. **Tomar una selfie** solicita cámara frontal. Se puede ensayar con un ejemplo o **Ver ideas sin foto**.
 2. **Ajusta tu foto** conserva la proporción. En Encuadre, tocar acerca y arrastrar mueve la imagen ampliada. También hay botones de ajuste. **Aclarar foto** en Luz modifica la luminosidad de la vista. El brillo medio de la imagen completa orienta la sugerencia cuando está disponible en web e iOS. El ejemplo oscuro lleva una atenuación intencional. **Ver original** conserva los ajustes y **Restablecer** los descarta. El aviso de perfil solo se muestra con el ejemplo de perfil.
@@ -243,7 +251,7 @@ Se quedan, aunque sean texto: permisos y privacidad (qué foto sale del teléfon
 
 Las nueve ilustraciones de prendas siguen las referencias de Café Sinónimo aportadas por el usuario: una tinta, trazo redondo e irregular, espacios transparentes y caras pequeñas. Comparten recursos entre el clóset, los conjuntos y las vistas de apariencia. La tinta adapta el dibujo al tema; las muestras de color describen la prenda. Las fotos se muestran sin tintado.
 
-En Hoy cada dibujo se muestra como sticker: la misma ilustración sin carita sobre una silueta clara con borde troquelado. Las prendas con carita (`stickers/crew/`) ya no hablan en el onboarding; la chamarra con carita sigue en el probador, que solo existe en desarrollo. Todos se generan con [garment-stickers.py](../scripts/garment-stickers.py) a partir de los originales, que no cambian.
+En Hoy cada dibujo se muestra como sticker: la misma ilustración sin carita sobre una silueta clara con borde troquelado. Las prendas con carita (`stickers/crew/`) ya no hablan en el onboarding; la chamarra con carita sigue en el probador. En desarrollo puede usarse una simulación. En distribución la entrada depende de la ruta disponible o de pruebas locales previas. Todos se generan con [garment-stickers.py](../scripts/garment-stickers.py) a partir de los originales, que no cambian.
 
 Los dibujos son genéricos; su selección por categoría y algunas palabras del nombre no analiza la foto ni infiere estilo. La biblioteca todavía no distingue todos los tipos de prendas. [Archivos y prompts](../assets/garments/README.md). El nombre visible «Amplia» conserva el identificador persistido `editorial` para evitar un cambio de esquema innecesario.
 

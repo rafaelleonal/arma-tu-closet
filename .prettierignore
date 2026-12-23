@@ -10,3 +10,6 @@ pnpm-lock.yaml
 # Prose and data keep their manual layout
 *.md
 assets/
+
+# Standalone prototype embeds its own base64 photos and styles.
+scripts/marketplace/approved.html

@@ -1,3 +1,139 @@
+# Tenue en tienda · 01 E
+
+## Mis tallas en desarrollo
+
+### De la foto a la combinación · 22 de diciembre de 2026
+
+**Recomendación de producto.** Conservar el acceso directo para el piloto privado. La persona puede decidir si le gusta la combinación sin preparar una ficha ni elegir talla. Si hay que corregir una propuesta, **Editar** está visible junto al resultado. La ventaja depende de que el reconocimiento acierte con fotos reales y de que la persona detecte los errores antes de tomar una decisión.
+
+Se ejecutaron los dos ZIP extraídos en JSDOM con el [mismo controlador de interacción](../scripts/qa/native-session.mjs), la misma chamarra, vestido y zapatos de ejemplo. Se contaron los controles activados, incluido **Usar esta foto** cuando aparece en la demo. Las primeras tres tareas parten de Mi clóset y acaban en la combinación solicitada. Las dos últimas parten de la combinación y acaban al volver con el ajuste guardado. No se midió tiempo ni interacción con el selector nativo.
+
+| Tarea | Tenue-espejo-compra | Tenue-directo | Qué cambia |
+|---|---|---|---|
+| Captura de Bruma | 4 | 3 | Desaparece la revisión obligatoria. |
+| Cámara con chamarra azul | 5 | 3 | Con clasificación suficiente, se omiten categoría y confirmación. |
+| Captura y corrección de azul a negro | 8 | 7 | Un solo color sustituye al anterior. Agregar más sigue siendo opcional. |
+| Elegir M en una lista y recordar el ajuste | 4 | 4 | La lista no demuestra la talla que se probó. |
+| Leer una etiqueta adicional y recordar el ajuste | 5 | 5 | El selector simulado muestra la foto antes de aceptarla. Desaparece el botón separado de lectura. |
+
+El [control de esfuerzo](../scripts/qa/fit-review.mjs) comprueba que tras aceptar la foto suficiente ya está el conjunto. Si falta un dato, un toque lo completa. En el caso de prueba con **Talla M** ya visible en la primera foto de cámara se evita otra foto. La referencia se guarda en tres toques desde la combinación, al declarar la prueba física, elegir el ajuste y confirmar. Esa condición se inyectó en la lectura de prueba. No corresponde a la imagen sin texto del vídeo.
+
+- Pasaron 19 recorridos de `pnpm qa:fit` y uno más con la copia extraída de `Tenue-directo.zip`. Se cubrieron sustitución cancelada, corrección, etiqueta ilegible, talla de catálogo, cambio de talla y recuperación de nombre y referencia si falla una lectura posterior. Se revisaron las dos apariencias, el flujo en inglés y los dos datos faltantes por separado.
+- `pnpm qa:video:fit` produjo `Tenue-directo.mp4` con 17 estados, 51 segundos y 1,224 fotogramas H.264 decodificados. Se revisaron los 17 estados. Remotion usa la vista aproximada del DOM de React Native Web. La cámara, el recorte, la clasificación y la lectura son simulados. Las fotos de la modelo están preparadas y el almacenamiento del ejemplo vive en memoria.
+- Pasaron tipos, lint, formato, documentación, los 10 controles de la revisión aprobada, los seis de integración y 57 pruebas focalizadas. La suite completa dio 313 de 329. En los otros 16 casos, el entorno impidió abrir el puerto local con `listen EPERM`. Los intentos de abrir el ZIP extraído en Chromium y Firefox sin interfaz no iniciaron el navegador. La comprobación local del ZIP corresponde a JSDOM.
+- Se comprobó sintaxis Swift en Debug y Release y el paquete JS de desarrollo para iOS. `pnpm qa:release` comprobó que los marcadores y recursos experimentales vigilados están ausentes en los paquetes de distribución de iOS, Android y web. No se publicó nada. Siguen pendientes la compilación integrada y la [validación en iPhone](prueba-iphone.md#compra-y-tallas-en-desarrollo-privado).
+
+### Comparar antes de anotar la talla · 22 de diciembre de 2026
+
+Antecedente de la revisión directa. Esta sección describe los controles y el vídeo de la versión anterior.
+
+La [entrada de compra](../src/components/purchase/PurchaseSheet.tsx) conserva la foto original en la sesión temporal. Solo un recorte separado puede pasar al conjunto o a la confirmación del Espejo. Si no hay recorte, la app avisa y usa un dibujo. El nombre, la categoría y los colores son propuestas corregibles. Una captura por sí sola nunca acredita una talla probada.
+
+- En la [revisión interactiva](../scripts/qa/fit-entry.jsx), la captura de Bruma tiene un par de fotos de ejemplo de la modelo. La cámara de ejemplo permite observar la comparación normal de prendas sin servicio de Espejo. Ambos caminos simulan la selección, la lectura y el recorte. El vestido y los zapatos están precargados y la lista de tallas se pierde al recargar la demo.
+- La foto de la etiqueta se lee solo al tocar **Leer etiqueta**. La persona confirma el ajuste. Al guardar vuelve a la misma vista con la talla y una acción de edición. Puede descartar la idea de compra y conservar esa referencia.
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm qa:docs`, los 10 controles de la maqueta aprobada en `pnpm qa:review` y los seis recorridos de `pnpm qa:app`. En `pnpm qa:fit --zip` pasaron 12 escenarios y la copia extraída de `Tenue-espejo-compra.zip`. También se recorrieron las dos entradas desde ese HTML local en JSDOM y se inspeccionaron las vistas de ambas comparaciones, talla e historial.
+- `pnpm qa:video:fit` produjo `Tenue-espejo-compra.mp4` con 19 estados, 57 segundos y 1,368 fotogramas. Se verificó la decodificación completa y se revisaron los 19 estados. Remotion compone los componentes de React Native Web ejecutados en JSDOM mediante una representación aproximada del DOM con Satori. No se validó en un navegador real ni en el visor de ChatGPT.
+- `pnpm qa:release` confirmó la ausencia de los marcadores y recursos experimentales revisados en los paquetes de distribución de iOS, Android y web. No se publicó una versión.
+- En esta máquina la suite general registró 304 de 320 pruebas correctas. Los otros 16 casos recibieron `listen EPERM` al intentar abrir un puerto local. Pasaron las 48 pruebas focalizadas de compra, talla, etiqueta, caché del selector y comparación de chamarra.
+- La sintaxis Swift se comprobó en Debug y Release. El paquete JS de desarrollo para iOS contiene la interfaz. Pendientes en iPhone la compilación integrada con Expo, la calidad del recorte, la lectura de etiquetas, la revisión con VoiceOver y el Espejo real con confirmación. Se debe revisar también cómo queda el fondo al convertir el PNG a JPEG para el envío. No se enviaron fotos durante la revisión.
+
+### Antecedente con la captura completa en el conjunto
+
+**Revisión de la entrada · 22 de diciembre de 2026.** Rafael señaló que pedir una ficha copiada suponía que la persona ya tenía todos los datos en un formato útil. El [recorrido](marketplace/tallas.md) ahora parte de lo que sí tiene a mano. Se quitaron el cuadro de texto y la ficha pegada de ejemplo. Se mantienen las medidas aprobadas y la versión anterior de revisión como antecedente.
+
+- En `pnpm qa:fit --zip` pasaron nueve escenarios y la ejecución del ZIP extraído desde origen local en JSDOM. La [revisión](../scripts/qa/fit-entry.jsx) sustituye la cámara y la galería, suministra las líneas reconocidas y utiliza almacenamiento de sesión. El intérprete, las acciones de compra, la elección de talla y el guardado ejecutan el código de la app. Se probaron una captura con tres opciones, una foto sin texto y una etiqueta, volver, dejar pasar, guardar sin talla, una prenda propia, fallos, reintentos, correcciones, duplicados, olvido e inglés con Medianoche a 320 px.
+- Al revisar la comparación todavía se ve la captura completa junto a las prendas de prueba. No se ha validado extracción de producto, Compartir desde Safari, reconocimiento con Vision, persistencia en AsyncStorage, navegador real, VoiceOver o funcionamiento en iPhone. Sigue pendiente comprobar el recorte y que la copia temporal de lectura se retire sin alterar la foto de compra al cancelar.
+- Pasaron tipos y lint. En `pnpm test` pasaron 300 de 316 pruebas. Las otras 16 fallaron con `listen EPERM` al intentar escuchar en 127.0.0.1. La comprobación de las exportaciones de distribución es independiente de la compilación nativa.
+- `pnpm qa:video:fit` produjo `output/qa/Tenue-en-tienda.mp4` con 15 estados y 1,080 fotogramas en 45 segundos. Se decodificó el vídeo completo y se revisaron los estados representados en Niebla y Medianoche. `output/qa/Tenue-en-tienda.zip` incluye el recorrido interactivo. Ambos usan datos sintéticos o de ejemplo. Recargar el ZIP reinicia la sesión.
+- Pasaron las 21 pruebas de almacenamiento e interpretación, formato, documentación, maqueta y los seis recorridos de tienda en JSDOM. La exportación de desarrollo de iOS contiene los marcadores de ambas entradas. Las exportaciones de distribución de iOS, Android y web pasaron el control de exclusión.
+
+### Antecedente de revisión con texto pegado
+
+**22 de diciembre de 2026 · 02 A y B.** La [hoja de Mis tallas](../src/components/fit-notes/FitEntry.tsx) se revisó por separado de la comparación aprobada. Antes de validar una recomendación hay que saber si recordar una prenda ya probada evita trabajo. No hubo cuentas, llamadas a tiendas, pruebas con personas ni cambios de distribución.
+
+- Pasaron 20 pruebas de interpretación y almacenamiento. En `pnpm qa:fit --zip` pasaron cinco recorridos con React Native Web y JSDOM, además del ejemplo desde la copia extraída. Se revisaron texto, entrada manual, campos incompletos, selección, edición, cancelar, olvido, duplicados, recuperación de lectura y escritura e inglés con Medianoche a 320 px. El almacén en memoria del ZIP dura hasta recargar. No se ejercitó AsyncStorage nativo.
+- En la revisión se corrigieron la pérdida de texto al volver, las tallas de ejemplo que parecían datos leídos y la falta de advertencia de duración en la lista. El flujo permite completar un campo sin asignar la primera opción de una lista de tallas. La lectura se basa en reglas limitadas y necesita revisión humana.
+- Pasaron TypeScript, lint y los controles de la maqueta y del componente de tienda. La suite completa registró 299 de 315 pruebas exitosas. Las otras 16 requieren escuchar en 127.0.0.1 y fallaron con `listen EPERM` en este entorno.
+- El paquete JavaScript de desarrollo para iOS contiene las entradas de tienda y tallas. Las exportaciones de distribución iOS, Android y web pasaron el control de ausencia de marcadores. Detectar el módulo local y comprobar sintaxis de Swift y el núcleo de Vision por separado no valida la compilación de la app ni el binario de distribución.
+- El [recorrido de revisión](../scripts/qa/fit-story.mjs) ejecutó 15 pasos sobre el componente. En `pnpm qa:video:fit`, Remotion produjo `output/qa/Tenue-tallas.mp4` de 45 segundos y 1,080 fotogramas a 24 fps. Se comprobó la decodificación completa y se revisaron los 15 estados, con especial atención a la talla vacía en Medianoche. El vídeo representa el DOM con una aproximación de diseño. La ficha de Bruma es ficticia y la entrada es texto. El archivo interactivo `output/qa/Tenue-tallas.zip` contiene solo la revisión aislada.
+- **Por probar en iPhone.** Recompilar con el módulo local. Probar una etiqueta sintética en cámara y una captura, orientación, permiso denegado, imagen ilegible, cambio de imagen, cancelación durante la lectura y limpieza de caché. Confirmar una referencia, cerrar la app y volver. Corregirla, olvidarla y verificar tras otro reinicio. Comprobar que no cambia el clóset y que la distribución no ofrece el lector. Falta comprobar en navegador real, con teclado y con VoiceOver.
+
+## Integración de la fase 01 en desarrollo
+
+**22 de diciembre de 2026.** Segunda decisión de dirección, posterior a la aprobación de la maqueta. Se integró el recorrido en Expo bajo `__DEV__`. En ese momento la fase 02 seguía en pausa. No se publicó una versión.
+
+- El componente [PurchaseEntry](../src/components/purchase/PurchaseEntry.tsx) se montó en un entorno de prueba aislado. En `pnpm qa:app --zip` pasaron seis escenarios de React Native Web en JSDOM con red bloqueada. Incluyen selección con foto de muestra, cancelación, captura y validación de URL, montaje del Espejo sin servicio, descarte, recuperación por ID, medidas, clóset vacío, modo manual e inglés con tema Medianoche. El archivo descomprimido se comparó byte por byte con el HTML probado. También se abrió esa copia en JSDOM con un origen local y se recorrió hasta el espejo de ejemplo.
+- En la revisión se detectó un borrador que sobrevivía a «Dejar pasar». Se verificó el descarte al salir y que una idea distinta no elimine la anterior. Se comprobó la recuperación del outfit tanto con la chamarra como sin ella, también al deshacer. «Editar fotos» permite cambiar la foto de la persona sin reiniciar la selección. Queda pendiente esa interacción en iOS.
+- Las exportaciones locales de desarrollo con `expo export:embed` desde `index.ts` para iOS y Android contienen el marcador de la pantalla y ambas imágenes. En `pnpm qa:release` las tres exportaciones de distribución pasaron sin el marcador ni los dos recursos. Esta comprobación no excluye cambios compartidos del probador o catálogos de texto.
+- Pasaron TypeScript y lint. En `pnpm test` pasaron 279 de 295 pruebas. Las otras 16 fallaron por `listen EPERM` al abrir un puerto en 127.0.0.1. No se modificaron para omitir la restricción.
+- Evidencia de desarrollo en `output/qa/Tenue-tienda.mp4`, 19 pasos y 1,327 fotogramas a 24 fps. El vídeo combina la ejecución del componente con una aproximación visual del DOM. Usa un vestido y zapatos precargados en los dos primeros recorridos y un clóset vacío en el tercero. El espejo con modelo usa imágenes de muestra. FFmpeg decodificó el archivo completo. No se enviaron fotos.
+- Pendiente en iPhone con fotos de QA y consentimiento por envío. Comprobar permisos y recorte, regresar desde el enlace externo, confirmar sesión de Apple y ruta real del Espejo, verificar envío, cancelación, resultado y limpieza sin modificar el clóset. No se pudo conectar a CoreSimulator. La integración no se validó en navegador ni en dispositivo físico.
+
+## Antecedente de diseño
+
+**22 de diciembre de 2026.** Rafael aprobó el diseño para decidir si una chamarra combina con la ropa propia desde una tienda física o en línea. La [copia de revisión](../scripts/marketplace/approved.html) conserva ese flujo. Se probaron los [criterios de dirección](marketplace/prueba.md#revisión-de-dirección--01-e) sin cambiar la app de Expo ni avanzar a la fase 02.
+
+## Resultado del piloto
+
+| Caso | Evidencia y resultado |
+|---|---|
+| Tienda física | Abrir Tenue, tomar o elegir una foto de ejemplo, elegir outfit, simular la prueba, alternar con y sin chamarra, guardar y recuperar la idea. |
+| Compra online | Compartir el enlace de la tienda ficticia, elegir Tenue, confirmar la prenda, verla en el espejo y comparar medidas. Con 52 × 63 cm de referencia, 54 × 62 cm da 2 cm más de ancho y 1 cm menos de largo. Se rechazan medidas inválidas y los campos se limpian al salir. |
+| Enlace sin imagen | Volver a la tienda y compartir una captura, confirmar el recorte y ver la combinación sin inventar medidas de la prenda. También se probó elegir una captura de la galería simulada. |
+| Fallos detectados | El primer pase falló al descartar una idea que ya estaba guardada y al quitarla con el teclado. La copia de QA conserva el guardado al descartar otra prueba y devuelve el foco a «¿Lo compro?» al quitar la idea. Se aclaró que el guardado es temporal y se pierde al recargar la página. Son ajustes posteriores al visto bueno visual. |
+| Límites | Fotos y tienda de ejemplo. Sin captura del sistema, extensión de compartir, inferencia, pago, transmisión de fotos ni escritura en el clóset real. El estado de la maqueta solo recuerda el escenario entre aperturas si el anfitrión se lo devuelve. No se acreditan clóset vacío, denegación de permisos ni fallo de red real. |
+
+**Evidencia única.** `output/qa/Tenue-01E.mp4` se obtuvo con `pnpm qa:video --dom`. Son 43 pasos en 87.29 s, 2,095 fotogramas a 24 fps, H.264, 1440 × 900 y 1,550,297 bytes. Remotion usa vistas del DOM en ejecución maquetadas por Satori y fotos sintéticas del prototipo. Se verificó la decodificación completa y se inspeccionaron muestras visuales de los cuatro capítulos. Regeneración y política de espacio en [CONTRIBUTING](../CONTRIBUTING.md#revisión-de-tenue-en-local).
+
+- Pasaron los 10 casos de `pnpm qa:review` tras corregir ambos defectos. En `pnpm qa:docs` pasaron cuatro pruebas del verificador y se revisaron 74 documentos tras reparar anclas y quitar dos enlaces a un archivo privado. También pasaron `pnpm typecheck`, `pnpm lint` y `pnpm format:check`.
+- El control conjunto `pnpm qa:check` terminó con error. En `pnpm test` pasaron 268 de 284 pruebas. Las 16 restantes fallaron al escuchar en 127.0.0.1 con `EPERM`. Hace falta repetirlas en un entorno con loopback permitido.
+- `pnpm qa:browser` no logró iniciar Chromium en esta sesión de macOS. Quedan pendientes el aspecto y el comportamiento en navegador, iPhone, VoiceOver y uso por clientes. Tampoco se ejecutó el flujo remoto de GitHub. La entrega acredita el comportamiento de la maqueta en un DOM simulado.
+
+# ¿Lo compro? · revisión privada 01 D · 22/12/2026
+
+El [recorrido de la chamarra](marketplace/recorrido-01d.png), el [espejo](marketplace/espejo-01d.png) y las [medidas](marketplace/medidas-01d.png) muestran la propuesta HTML. Las láminas son composiciones estáticas de los componentes web renderizados en memoria a 390 px. Tipografía y espaciado pueden variar en un navegador.
+
+- Se generó el HTML con `pnpm exec node scripts/marketplace/build.mjs` y se comprobó que los tres accesos tienen contenido idéntico. El espejo usa dos pares de vistas sintéticas locales.
+- En un DOM simulado a 320, 390 y 1280 px se recorrieron ficha, cambio de outfit con y sin chamarra, comparación y borrado de medidas, guardado temporal, descarte, deshacer y vuelta al clóset. También se probó Medianoche en inglés a 390 px. No se usó el clóset de una persona.
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y 16 pruebas de compra, medidas, borrador y caché del selector.
+- Pendientes de verificación en navegador real e iPhone quedan el desplazamiento, la respuesta táctil, el foco y VoiceOver. No se realizaron pruebas con clientes, inferencias de talla ni publicaciones. La fase 02 sigue en pausa.
+
+# ¿Lo compro? · revisión 01 C · 22/12/2026
+
+La [revisión privada](marketplace/README.md) abre en el conjunto de muestra. El [estado inicial](marketplace/tenue-01c.png) y el [mismo conjunto sin chamarra](marketplace/sin-chamarra-01c.png) son vistas estáticas de componentes web a 390 px, renderizadas en memoria. El detalle y el borrador se abren por separado. La fase 02 sigue pendiente.
+
+- `pnpm exec node scripts/marketplace/build.mjs` generó los dos accesos locales a la misma demo. Se verificó que sus contenidos coinciden, con los recursos incluidos y las conexiones externas bloqueadas.
+- En el DOM simulado se recorrieron las tres ideas a 320 y 390 px. Al poner y quitar la chamarra se comprobaron la identidad, posición y dimensiones de las prendas base. También se revisaron el cálculo y borrado de medidas, la selección manual y su alternativa, el cambio de tema e idioma, la cancelación del selector, una foto de prueba y la edición y descarte del borrador. Se inspeccionaron vistas de Niebla y Medianoche y una composición de escritorio.
+- Con una entrada web aislada de Mi clóset se comprobó el caso vacío, la elección explícita de ejemplos, un color excluido y la conservación de las medidas al volver. No se usaron datos personales.
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y 16 pruebas de compra, medidas, borrador y caché del selector. Se exportaron web, iOS y Android con `EXPO_PUBLIC_PURCHASE_PREVIEW=1`.
+- Pendientes de verificación en navegador real y dispositivo físico quedan la respuesta táctil, el foco, VoiceOver, permisos, tipografía y desplazamiento. Las vistas y la exportación solo documentan el prototipo.
+
+# ¿Lo compro? · revisión 01 B · 21/12/2026
+
+Se actualizó la demostración privada y las hojas de la comparación en desarrollo. El [tablero](marketplace/README.md) enlaza las vistas revisadas de [compra](marketplace/comparacion-01b.png) y [selección y medidas](marketplace/recorridos-01b.png), así como las [decisiones de diseño](marketplace/referencias.md). La fase 02 sigue en pausa.
+
+- Se regeneró `output/marketplace/revision.html` con `pnpm exec node scripts/marketplace/build.mjs`. El paquete web incluye las imágenes locales y conserva la restricción de conexiones externas.
+- En un DOM simulado se probó la comparación directa, la misma base de ropa antes y después de quitar la chamarra, el cambio de idea, los dos accesos a medidas, conservación al volver y limpieza al cerrar, selección manual, clóset vacío y alternativo, venta con corrección y descarte, idioma y tema. Se verificaron por coordenadas, ancho y alto los tres complementos al alternar. Se simuló cancelar el selector web, elegir una foto de muestra, liberar la URL temporal y reiniciar.
+- Se inspeccionaron vistas estáticas de los componentes a 320 y 390 px, y de la portada a 790 y 1240 px. Se corrigieron el ancho de la columna en escritorio, la lectura en Medianoche y el contador en pantallas estrechas. Los gráficos aproximan la composición, sin reproducir el desplazamiento o el teclado.
+- Pasaron tipos, lint, formato y los 16 casos específicos. En el conjunto completo pasaron 268 de 284. Las 16 pruebas HTTP fallaron al abrir un puerto local con `EPERM`. Las exportaciones web, iOS y Android con el experimento habilitado terminaron correctamente.
+- Siguen pendientes las pruebas en navegador real, dispositivo, permisos, foco y lector de pantalla. No se publicó ninguna versión.
+
+# ¿Lo compro? · 21/12/2026 · revisión local
+
+La [primera entrega del marketplace](marketplace/README.md) añade una hoja de comparación en Mi clóset, disponible en desarrollo o con `EXPO_PUBLIC_PURCHASE_PREVIEW=1`. Una [lámina estática](marketplace/entrega-01.png) muestra la ficha ficticia y el cambio de conjunto. No se publicó una versión ni se activaron cuentas, anuncios, pagos o servicios de red para esta función.
+
+- Pasaron `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y los 16 casos específicos con `pnpm exec node --import tsx --test tests/purchase.test.ts tests/compare-jacket.test.ts tests/sale-draft.test.ts tests/picker-cache.test.ts`. Cubren las seis categorías, exclusiones, comparación sin modificar prendas, medidas y precio, selección de campos del borrador y rutas de caché permitidas.
+- En `pnpm test`, 268 de 284 pruebas pasaron. Las 16 que requieren un servidor HTTP fallaron al intentar escuchar en 127.0.0.1 con `EPERM`. Quedan por repetir en un entorno que permita abrir un puerto local.
+- `EXPO_PUBLIC_PURCHASE_PREVIEW=1 pnpm exec expo export --platform all` generó los tres destinos en un directorio temporal. La demostración se generó aparte con `pnpm exec node scripts/marketplace/build.mjs`.
+- En un DOM simulado en memoria con los componentes web compilados se recorrieron la selección manual, el clóset vacío y de ejemplo, las alternativas, las flechas, la comparación de 52 y 63 cm, volver, cerrar y restablecer medidas, la validación de desgaste, corrección y descarte de la venta y el cambio a inglés. Se revisaron vistas estáticas aproximadas a 390 px en Niebla y 320 px en Medianoche. Se simuló cancelar el selector y elegir una imagen del clóset de ejemplo, comprobar liberación de su URL y retirar la foto al reiniciar.
+- **Pendiente** abrir la demostración en un navegador real, revisar el recorrido completo dentro de la app, foco y lector de pantalla, permisos y archivos en dispositivo y probarlo con participantes. El entorno impidió abrir la página local y el simulador. Las vistas estáticas no acreditan la distribución del navegador ni el funcionamiento nativo.
+
+# Beta sin Cortes · 19/12/2026 · posterior a la versión 26
+
+Se ocultaron los accesos compartidos del Espejo y Mi estilo, y se actualizaron los permisos de cámara y fotos en español e inglés. El código de Cortes y las ideas locales se conservan. La versión 26 en TestFlight es anterior a la pausa. Esta revisión no subió otra versión.
+
+[Informe, capturas y límites](revision-beta/README.md) · [Revisión visual](revision-beta/index.html). En iPhone 17 simulado con iOS 26.5 se comprobó la foto de ejemplo dentro del Espejo, cancelar el cambio, previsualizar una segunda foto, entrar con el clóset de ejemplo, guardar, registrar uso y deshacer. Falta probar la actualización y la generación real en el iPhone físico. Se mantiene la invitación a cinco personas pendiente.
+
 # El espejo espera en Hoy · 19/12/2026
 
 Hoy muestra el outfit sin probar junto al espejo donde se va a ver, según la propuesta A del [lienzo](https://claude.ai/artifact/6TLBsshn6iKcSHV6Sa5RdW). En web se revisaron el clóset de ejemplo y las prendas con foto, a 390 px, y Medianoche en inglés a 320 × 568, sin desbordes. En un iPhone 17 simulado, con fotos sintéticas: sin foto propia, con ella, directo a la confirmación, **Ahora no**, **Editar**, la primera foto desde cero y una prueba ya hecha, que se sembró a mano porque ahí no hay generación. iOS recorta una imagen por fuera del borde; por eso el marco del espejo es una capa propia.
@@ -375,7 +511,7 @@ Recorrido en navegador en `color.localhost:8093` a 390 × 780, con una cara sint
 
 ## 9/11/2026 — Hoy como mesa de stickers
 
-Rediseño de Hoy según [la guía](diseno-personalizacion.md#hoy-como-mesa-de-stickers): outfit como stickers, una acción principal, clima en píldora y motivos con la voz de las prendas. Nueve stickers de dibujo nuevos en `assets/garments/stickers/`.
+Rediseño de Hoy según [la guía](diseno-personalizacion.md#hoy-y-espejo): outfit como stickers, una acción principal, clima en píldora y motivos con la voz de las prendas. Nueve stickers de dibujo nuevos en `assets/garments/stickers/`.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (102 pruebas) aprobados. Una prueba nueva recorre los motivos que escribe el recomendador y falla si alguno se queda sin voz. `npx expo export --platform all` terminó sin errores e incluyó los nueve stickers; exportar no prueba iOS ni Android.
 
@@ -395,7 +531,7 @@ Sin verificar: iOS y Android, deslizar las filas con el dedo, guardados creados 
 
 ## 9/11/2026 — Mi clóset como álbum de stickers
 
-La cuadrícula de ropa propia pasa a ser un álbum de stickers y el clóset vacío usa la burbuja y tres stickers de dibujo, según [la guía](diseno-personalizacion.md#mi-clóset-como-perchero). El perchero del clóset de ejemplo no cambia. La burbuja de Hoy se extrajo a un componente compartido.
+La cuadrícula de ropa propia pasa a ser un álbum de stickers y el clóset vacío usa la burbuja y tres stickers de dibujo, según [la guía](diseno-personalizacion.md#mi-clóset-con-estantes). El perchero del clóset de ejemplo no cambia. La burbuja de Hoy se extrajo a un componente compartido.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (102 pruebas) aprobados. No hay pruebas nuevas: el cambio es de presentación.
 
@@ -425,7 +561,7 @@ Sin verificar: iOS y Android (teclado sobre el pie fijo, áreas seguras, desliza
 
 ## 9/11/2026 — Onboarding con la base de stickers
 
-La bienvenida y los cuatro pasos siguen [la guía](diseno-personalizacion.md#bienvenida-y-cuatro-pasos): prendas que hablan como stickers con carita, burbuja compartida con Hoy, estilos como stickers de palabra y primer outfit como collage. `scripts/garment-stickers.py` genera además `assets/garments/stickers/crew/`; los nueve stickers sin carita salieron idénticos al regenerarlos. El sticker de palabra de Mi estilo se extrajo a `WordSticker.tsx`. Preguntas, opciones, textos y lo que se guarda no cambian.
+La bienvenida y los cuatro pasos siguen [la guía](diseno-personalizacion.md#bienvenida-y-cinco-pasos-con-tenue): prendas que hablan como stickers con carita, burbuja compartida con Hoy, estilos como stickers de palabra y primer outfit como collage. `scripts/garment-stickers.py` genera además `assets/garments/stickers/crew/`; los nueve stickers sin carita salieron idénticos al regenerarlos. El sticker de palabra de Mi estilo se extrajo a `WordSticker.tsx`. Preguntas, opciones, textos y lo que se guarda no cambian.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (102 pruebas) aprobados. No hay pruebas nuevas: el cambio es de presentación.
 
@@ -535,7 +671,7 @@ Sin verificar: cambiar un ajuste en iOS, abrir el enlace de crédito, Papel, Sal
 
 ## 10/11/2026 — Hoy: menos cosas bajo el botón
 
-Bajo **Hoy me lo puse** había un botón «Otra vuelta», un botón «Elegir con IA» y, con clima automático, un bloque fijo con ciudad, sensación, precipitación, hora del dato y un botón «Actualizar clima». Ahora, según [la guía](diseno-personalizacion.md#hoy-como-mesa-de-stickers): Otra vuelta es una fila con la prenda como sticker; Elegir con IA es un enlace de texto; y el clima solo aparece cuando falta el dato, en una línea con **Actualizar**. La píldora del título sigue diciendo «manual» cuando se usa el respaldo. No cambian las sugerencias ni lo que se guarda.
+Bajo **Hoy me lo puse** había un botón «Otra vuelta», un botón «Elegir con IA» y, con clima automático, un bloque fijo con ciudad, sensación, precipitación, hora del dato y un botón «Actualizar clima». Ahora, según [la guía](diseno-personalizacion.md#hoy-y-espejo): Otra vuelta es una fila con la prenda como sticker; Elegir con IA es un enlace de texto; y el clima solo aparece cuando falta el dato, en una línea con **Actualizar**. La píldora del título sigue diciendo «manual» cuando se usa el respaldo. No cambian las sugerencias ni lo que se guarda.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (102 pruebas) aprobados.
 
@@ -553,7 +689,7 @@ El rediseño de stickers se había revisado en Lino y Medianoche. En los otros c
 2. **Fila de temas en Ajustes.** Abría siempre en Lino, de modo que con Chicle o Malva el tema en uso quedaba fuera de la vista. Ahora abre en el tema elegido.
 3. **Interruptores en web.** Apagado no se veía el riel y encendido el botón era verde azulado en cualquier tema. Los seis interruptores usan ahora un componente compartido; en el teléfono no cambia nada.
 
-No se tocó ninguna paleta. Los dibujos de las prendas siguen en su tinta verde en todos los temas, como establece [la guía](diseno-personalizacion.md#hoy-como-mesa-de-stickers).
+No se tocó ninguna paleta. Los dibujos de las prendas siguen en su tinta verde en todos los temas, como establece [la guía](diseno-personalizacion.md#hoy-y-espejo).
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (103 pruebas, una nueva para lo que se escribe sobre papel de sticker) aprobados.
 
@@ -565,7 +701,7 @@ Sin verificar: la marca en su nuevo color en iOS (el clóset del simulador no ti
 
 ## 10/11/2026 — Los stickers se asientan al aparecer
 
-Cada sticker llega un poco más grande y girado y se asienta, según [la guía](diseno-personalizacion.md#hoy-como-mesa-de-stickers): en la mesa de Hoy y las hojas que la reutilizan, en los primeros doce del álbum y al elegir una prenda en Armar outfit. Es la única animación nueva; no cambia disposición, toques ni datos.
+Cada sticker llega un poco más grande y girado y se asienta, según [la guía](diseno-personalizacion.md#hoy-y-espejo): en la mesa de Hoy y las hojas que la reutilizan, en los primeros doce del álbum y al elegir una prenda en Armar outfit. Es la única animación nueva; no cambia disposición, toques ni datos.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm format:check` y `pnpm test` (103 pruebas) aprobados.
 

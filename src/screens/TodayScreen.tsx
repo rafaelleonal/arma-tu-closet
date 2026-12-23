@@ -14,6 +14,7 @@ import {
   ExploreGaps,
   ExploreToggle,
 } from '../components/style-goal/ExploreControl';
+import { useSwapTray } from '../components/today/SwapTray';
 import { DayCover } from '../components/today/DayCover';
 import { useTodayPhotos } from '../hooks/useTodayPhotos';
 import { usePersonPhoto } from '../hooks/usePersonPhoto';
@@ -40,8 +41,8 @@ interface TodayScreenProps {
   swaps: Record<string, Outfit>;
   onTab: (tab: Tab) => void;
   onAdd: () => void;
-  onEditContext: () => void;
-  onSwap: (swap: SwapTarget) => void;
+  onEditContext: (section: 'plan' | 'city') => void;
+  onSwap: (swap: SwapTarget, outfit: Outfit) => void;
   onCombine: (itemId: string) => void;
   onTryOn: (intent?: TodayIntent) => void;
   choice: DailyChoice;
@@ -103,7 +104,7 @@ export function TodayScreen(props: TodayScreenProps) {
             context={recs.context}
             plan={recs.plan}
             weather={weather}
-            onEdit={onEditContext}
+            onEdit={() => onEditContext('plan')}
           />
         </View>
       </View>
@@ -135,7 +136,10 @@ export function TodayScreen(props: TodayScreenProps) {
       ) : null}
       <ExploreGaps data={data} context={recs.context} />
       {data.weather.mode === 'automatic' ? (
-        <WeatherNotice weather={weather} onChooseCity={onEditContext} />
+        <WeatherNotice
+          weather={weather}
+          onChooseCity={() => onEditContext('city')}
+        />
       ) : null}
     </>
   );
@@ -159,6 +163,7 @@ function Recommendations({
   const pin = choice.pinned;
   const ai = useAiOutfitChoice(recs.recommendations, recs.context);
   const wearMore = recs.wearMoreItem;
+  const tray = useSwapTray(data.items, recs.context, onSwap);
   const shown = ai.outfits.map((idea) => swaps[idea.id] ?? idea);
   const ordered = orderCovers(shown, pin, photos);
   const ideaOf = (outfit: Outfit) =>
@@ -167,11 +172,12 @@ function Recommendations({
     <>
       <DayCover
         key={
-          ordered.map((o) => o.id).join(';') +
+          ordered.map((o) => ideaOf(o) ?? o.id).join(';') +
           ':' +
           (pin?.id ?? '') +
           String(choice.flat)
         }
+        preview={tray.preview}
         outfits={ordered}
         photos={photos}
         person={person}
@@ -185,7 +191,7 @@ function Recommendations({
         isSaved={actions.isSaved}
         onFavorite={actions.favorite}
         onItem={(outfit, item) =>
-          onSwap({ outfit, category: item.category, ideaId: ideaOf(outfit) })
+          tray.open({ outfit, category: item.category, ideaId: ideaOf(outfit) })
         }
         onDismiss={(outfit) => {
           update((current) => ({
@@ -202,6 +208,7 @@ function Recommendations({
           recs.regenerate();
         }}
       />
+      {tray.sheet}
       <ExploreToggle data={data} update={update} />
       {wearMore ? (
         <WearMoreNudge item={wearMore} onPress={() => onCombine(wearMore.id)} />

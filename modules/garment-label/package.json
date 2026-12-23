@@ -1,0 +1,10 @@
+{
+  "name": "garment-label",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development-only local garment label text recognition with Apple Vision.",
+  "license": "UNLICENSED",
+  "author": "Arma tu outfit",
+  "homepage": "https://github.com/",
+  "main": "index.ts"
+}

@@ -17,3 +17,8 @@ dist/
 /docs/
 
 *.ipa
+
+# Local design reviews and QA tools stay outside the EAS upload.
+/output/
+/scripts/qa/
+/scripts/marketplace/approved.html

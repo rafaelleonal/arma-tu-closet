@@ -8,10 +8,13 @@ const order: Category[] = [
   'accessory',
 ];
 export function shelfGroups(items: WardrobeItem[]) {
-  return order
-    .map((category) => ({
+  if (!items.length) return [];
+  return order.map((category) => {
+    const pieces = items.filter((i) => i.category === category);
+    return {
       category,
-      items: items.filter((i) => i.category === category),
-    }))
-    .filter((group) => group.items.length > 0);
+      items: pieces,
+      available: pieces.filter((i) => i.available).length,
+    };
+  });
 }

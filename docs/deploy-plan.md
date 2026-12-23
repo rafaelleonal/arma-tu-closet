@@ -35,7 +35,7 @@ Configuración preparada el 30/10/2026:
 | `testflight` | Hereda de producción. `EXPO_PUBLIC_TRY_ON_EXAMPLE=1` añade la [comparación local con IA](plan-probador.md#primera-generación-real--16122026) sin habilitar envíos de fotos personales. | Identificador de `app.json` |
 | `production` | Binario para tiendas; número de build incrementado por EAS (`appVersionSource: remote`) | Identificador de `app.json` |
 
-[app.config.js](../app.config.js) aplica el sufijo según `APP_VARIANT`, que solo fijan los perfiles de EAS; `expo run` local conserva el identificador de `app.json`. `eas submit --profile production` envía Android a la pista interna como `draft`. `ios.config.usesNonExemptEncryption: false` declara que la app solo usa el cifrado estándar del sistema (HTTPS); revisarlo si se añade cifrado propio.
+[app.config.js](../app.config.js) aplica el sufijo según `APP_VARIANT`. El perfil de EAS y los comandos de [prueba privada en iPhone](prueba-iphone.md#instalar-tenue-dev) seleccionan la variante de desarrollo. Un proyecto iOS ya generado puede conservar el identificador de tienda. `eas submit --profile production` envía Android a la pista interna como `draft`. `ios.config.usesNonExemptEncryption: false` declara que la app solo usa el cifrado estándar del sistema (HTTPS); revisarlo si se añade cifrado propio.
 
 El icono del fantasma está configurado en `app.json`, con variante clara y oscura en iOS. La versión de la app es 1.0.0, la misma que la versión 1.0 creada en App Store Connect; las builds de prueba anteriores salieron como 0.1.0. La pantalla de arranque muestra el fantasma sobre el hueso del icono Niebla ([splash.png](../assets/brand/splash.png), con su SVG al lado) y se queda hasta que la app lee el clóset guardado, con un límite de 4 s. `expo-splash-screen` está fijado en 58.0.11, la versión que trae el SDK. Pendiente antes de enviar a revisión: icono adaptable de Android, `scheme` y política de privacidad pública.
 
@@ -105,6 +105,12 @@ Las condiciones de tiendas y proveedores cambian. Revalidar los enlaces oficiale
 ### TestFlight con fotos propias
 
 El perfil `testflight-photos` fija la URL y la clave publicable de Supabase de `tenue staging` en `eas.json`. Requiere `EXPO_PUBLIC_API_URL` en EAS production. Con esa misma variable en la terminal, ejecutar `pnpm exec node --import tsx scripts/check-testflight.mjs` para validar Apple, las claves de firma y el estado remoto sin enviar imágenes. No sustituye una prueba autenticada en iPhone. El control de configuración detecta valores ausentes. Antes de compilar, comprobar también el acceso a Apple, la conexión a Supabase y que `GET /api/status` anuncia el probador habilitado, sin simulación, con procesadores y retención verificados. La clave de OpenRouter queda exclusivamente en el backend. Usar el perfil de envío `testflight` con el ID explícito de la build verificada.
+
+### Beta de compra y tallas
+
+Para un envío autorizado desde la Mac con sesión de Expo y firma configuradas, ejecutar `pnpm testflight:shop`. El [comando](../scripts/testflight-shop.sh) comprueba el servicio del Espejo, ejecuta pruebas y verifica el empaquetado. Luego compila localmente con el perfil `testflight-shop`, comprueba la firma, el identificador, el número de build y la presencia del recorrido y del lector en el IPA. El envío usa ese archivo exacto con el perfil `testflight`.
+
+Si el envío falla, conserva el IPA temporal e imprime el comando de reintento. Comprueba primero si Apple recibió la build para evitar duplicados. Tras un envío correcto se elimina el IPA temporal. Verifica el procesamiento y los grupos con acceso en App Store Connect antes de la [prueba en iPhone](prueba-iphone.md#compra-y-tallas-en-testflight). El perfil habitual de fotos sigue disponible para una versión sin el piloto.
 
 ### Compilar Tenue en la Mac para TestFlight
 

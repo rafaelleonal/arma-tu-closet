@@ -60,8 +60,9 @@ export function HomeShell(props: HomeShellProps) {
   const { palette } = useUI();
   const t = useCopy();
   const contentScroll = useContentScroll(tab);
+  const demoReady = () => autosave.noticeAfterSave(t.notices.demoReady);
   const [editor, setEditor] = useState<Editor>(null);
-  const [contextOpen, setContextOpen] = useState(false);
+  const [contextOpen, setContextOpen] = useState<'plan' | 'city'>();
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedOutfit, setSelectedOutfit] = useState<Outfit | null>(null);
   const [combineItemId, setCombineItemId] = useState<string | null>(null);
@@ -108,8 +109,11 @@ export function HomeShell(props: HomeShellProps) {
                 swaps={deckSwaps.byIdea}
                 onTab={onTab}
                 onAdd={() => setEditor('capture')}
-                onEditContext={() => setContextOpen(true)}
-                onSwap={setSwap}
+                onEditContext={setContextOpen}
+                onSwap={(swap, outfit) => {
+                  if (!swap.ideaId || !deckSwaps.keep(swap.ideaId, outfit))
+                    choice.focus(outfit, true);
+                }}
                 onCombine={setCombineItemId}
                 choice={choice}
                 covered={!!tryOn}
@@ -119,6 +123,7 @@ export function HomeShell(props: HomeShellProps) {
             {tab === 'closet' ? (
               <ClosetScreen
                 items={qa.items ?? data.items}
+                context={recs.context}
                 // A test closet is read-only, so nothing it shows reaches the local document.
                 update={qa.items ? () => {} : update}
                 onAdd={() => setEditor('capture')}
@@ -127,9 +132,7 @@ export function HomeShell(props: HomeShellProps) {
                 onOpen={setSelectedOutfit}
                 previewCloset={!!qa.items}
                 onTryOn={() => setTryOn({})}
-                onDemoReady={() =>
-                  autosave.noticeAfterSave(t.notices.demoReady)
-                }
+                onDemoReady={demoReady}
               />
             ) : null}
             {tab === 'style' ? (
@@ -185,11 +188,12 @@ export function HomeShell(props: HomeShellProps) {
       )}
       {contextOpen ? (
         <ContextEditor
+          startAtCity={contextOpen === 'city'}
           value={data.context}
           weather={data.weather}
           routine={data.lifestyle?.activities}
           plan={recs.plan}
-          onClose={() => setContextOpen(false)}
+          onClose={() => setContextOpen(undefined)}
           onSave={(value, settings, activity) => {
             update((current) =>
               withPlan(
@@ -198,7 +202,7 @@ export function HomeShell(props: HomeShellProps) {
                 recs.today,
               ),
             );
-            setContextOpen(false);
+            setContextOpen(undefined);
           }}
         />
       ) : null}
@@ -246,9 +250,7 @@ export function HomeShell(props: HomeShellProps) {
             );
             if (change.status !== 'swapped') return;
             setSwap(null);
-            // A swap made on Hoy stays on its page; any other opens the outfit it produced.
-            if (!swap.ideaId || !deckSwaps.keep(swap.ideaId, change.outfit))
-              setSelectedOutfit(change.outfit);
+            setSelectedOutfit(change.outfit);
           }}
         />
       ) : null}

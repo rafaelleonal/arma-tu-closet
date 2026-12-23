@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { capture } from '../analytics';
 import { ActivityIndicator, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AccountError } from '../account/api';
-import { signInWithApple } from '../account/session';
 import type { TryOnGenerator, TryOnRoute } from '../ai/tryOn';
 import type { Context, Outfit, WardrobeItem } from '../domain';
 import { useUI } from '../components/ui';
@@ -25,6 +23,7 @@ import {
 import { useAccount, useTryOnRoute } from '../hooks/useAccount';
 import { generatorFor, useTryOn } from '../hooks/useTryOn';
 import { useCopy } from '../i18n';
+import { useTryOnSignIn } from '../hooks/useTryOnSignIn';
 
 /**
  * Drafts and generated results share one editor. Only an explicit save can write
@@ -75,7 +74,7 @@ export function TryOnFlow({
     () => generate ?? (route ? generatorFor(route) : undefined),
   );
   const { signedIn } = useAccount();
-  const { signing, signInFailed, signIn } = useSignIn();
+  const { signing, signInFailed, signIn } = useTryOnSignIn();
   const [autoNone, setAutoNone] = useState(false);
   const tryOn = useTryOn(
     () => createTryOnSession(items, context, outfits, itemId),
@@ -268,25 +267,6 @@ function photoNotice(
   return !online ? c.localOnly : none ? c.autoNone : undefined;
 }
 
-function useSignIn() {
-  const [signing, setSigning] = useState(false);
-  const [signInFailed, setSignInFailed] = useState(false);
-  async function signIn() {
-    if (signing) return;
-    setSigning(true);
-    setSignInFailed(false);
-    try {
-      await signInWithApple();
-    } catch (error) {
-      // Closing Apple's sheet is a choice, not a failure.
-      if (!(error instanceof AccountError) || error.code !== 'cancelled')
-        setSignInFailed(true);
-    } finally {
-      setSigning(false);
-    }
-  }
-  return { signing, signInFailed, signIn };
-}
 /** Shown inside the mirror's own modal while a saved photo or earlier results are read. */
 function Opening() {
   const { palette } = useUI();

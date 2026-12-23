@@ -1,0 +1,64 @@
+import { useState } from 'react';
+import type { Category } from '../../domain';
+import type { PurchaseDraft } from './purchaseDraft';
+function draftColors(first?: PurchaseDraft['candidate']) {
+  return first ? [first.color, ...(first.otherColors ?? [])] : [];
+}
+
+export function useDraft(initial?: PurchaseDraft, sampleReview = false) {
+  const first = initial?.candidate;
+  const [category, setCategory] = useState<Category | undefined>(
+    first?.category,
+  );
+  const [savedName, setSavedName] = useState(initial?.name);
+  const [specific, setSpecific] = useState(!!initial?.specific);
+  const [colors, setColors] = useState<string[]>(() => draftColors(first));
+  const [listing, setListing] = useState(!!initial?.listing);
+  const [link, setLink] = useState(initial?.link);
+  const [ids, setIds] = useState(initial?.ownedIds ?? []);
+  const [sample, setSample] = useState(initial?.sample ?? sampleReview);
+  const [side, setSide] = useState<PurchaseDraft['side']>(
+    initial?.side ?? 'external',
+  );
+  function resetOutfit() {
+    setIds([]);
+    setSide('external');
+  }
+  function clear() {
+    setSavedName(undefined);
+    setCategory(undefined);
+    setSpecific(false);
+    setColors([]);
+    setListing(false);
+    resetOutfit();
+    setSample(sampleReview);
+    setLink(undefined);
+  }
+  return {
+    category,
+    specific,
+    savedName,
+    setCategory: (category: Category, exact = false) => {
+      setSavedName(undefined);
+      setSpecific(exact);
+      setCategory(category);
+    },
+    colors,
+    setColors: (values: string[]) => {
+      setSavedName(undefined);
+      setColors(values);
+    },
+    listing,
+    setListing,
+    link,
+    setLink,
+    ids,
+    setIds,
+    sample,
+    setSample,
+    side,
+    setSide,
+    resetOutfit,
+    clear,
+  };
+}

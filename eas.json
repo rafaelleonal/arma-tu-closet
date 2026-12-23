@@ -31,6 +31,14 @@
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_O9qWp9tLJx2S2GW018wn-g_P4KIIQyk"
       }
     },
+    "testflight-shop": {
+      "extends": "testflight-photos",
+      "ios": { "buildConfiguration": "Release" },
+      "env": {
+        "TENUE_SHOPPING_BETA": "1",
+        "EXPO_PUBLIC_TENUE_SHOPPING_BETA": "1"
+      }
+    },
     "testflight": {
       "extends": "production",
       "env": {

@@ -30,10 +30,18 @@ test('shelves retain unavailable pieces, complete garments and accessories, in c
     [...items, extra].map((i) => i.id).sort(),
   );
   assert.deepEqual(shelfGroups([]), []);
-  assert.deepEqual(
-    shelfGroups([extra]).map((g) => g.category),
-    ['top'],
-  );
+  assert.equal(groups[0].available, 1);
+  assert.equal(groups[1].available, 0);
+});
+
+test('a populated closet keeps six fixed shelves even when a category is empty', () => {
+  const single = shelfGroups([seedWardrobe[0]]);
+  assert.equal(single.length, 6);
+  assert.deepEqual(single[0].items, [seedWardrobe[0]]);
+  for (const shelf of single.slice(1)) {
+    assert.equal(shelf.available, 0);
+    assert.deepEqual(shelf.items, []);
+  }
 });
 
 test('a title follows the outermost garments across reordered suggestions, independent of category defaults', () => {

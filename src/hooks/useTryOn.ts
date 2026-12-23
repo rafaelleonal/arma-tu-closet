@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTryOnPicker } from './useTryOnPicker';
 import {
   TryOnError,
@@ -21,6 +21,7 @@ import {
   type TryOnSession,
 } from '../components/try-on/session';
 import { discardSessionPhotos } from '../storage/sessionPhotos';
+import { ownedSessionFiles } from '../components/try-on/queries';
 
 import type { Category } from '../domain';
 import { useTryOnRoute } from './useAccount';
@@ -46,8 +47,15 @@ export function useTryOn(
   generate?: TryOnGenerator,
   itemId?: string,
   intent?: import('../components/try-on/intent').TodayIntent,
+  options?: { ephemeral?: boolean; protectedUris?: string[] },
 ) {
   const [session, setSession] = useState(initial);
+  const [protectedUris] = useState(() => new Set(options?.protectedUris));
+  const discard = useCallback(
+    (uris: string[]) =>
+      discardSessionPhotos(ownedSessionFiles(uris, protectedUris)),
+    [protectedUris],
+  );
   const [generator] = useState(() => generate ?? developmentGenerator());
   const current = useRef(session);
   /** One per request on its way, by operation key. */
@@ -65,9 +73,7 @@ export function useTryOn(
     if (next === previous) return next;
     current.current = next;
     const kept = new Set(sessionFiles(next));
-    void discardSessionPhotos(
-      sessionFiles(previous).filter((uri) => !kept.has(uri)),
-    );
+    void discard(sessionFiles(previous).filter((uri) => !kept.has(uri)));
     if (active.current) setSession(next);
     return next;
   }
@@ -79,9 +85,9 @@ export function useTryOn(
     return () => {
       active.current = false;
       requests.forEach((controller) => controller.abort());
-      void discardSessionPhotos(sessionFiles(current.current));
+      void discard(sessionFiles(current.current));
     };
-  }, []);
+  }, [discard]);
 
   const { store, ...library } = useFittingLibrary(
     current,
@@ -90,6 +96,7 @@ export function useTryOn(
     publish,
     itemId,
     intent,
+    options?.ephemeral,
   );
   async function pickPerson(camera: boolean) {
     const uri = await pick(camera);
@@ -151,8 +158,7 @@ export function useTryOn(
       const local =
         canRemember && (await store(personUri, garment, result, valid));
       if (!valid()) {
-        if (result.imageUri !== personUri)
-          void discardSessionPhotos([result.imageUri]);
+        if (result.imageUri !== personUri) void discard([result.imageUri]);
         return;
       }
       report.settle();
@@ -163,7 +169,7 @@ export function useTryOn(
       });
       // Dropped because it was cancelled or its photo changed: its picture is not kept either.
       if (!sessionFiles(after).includes(result.imageUri))
-        void discardSessionPhotos([result.imageUri]);
+        void discard([result.imageUri]);
     } catch (error) {
       if (!active.current || controllers.current.get(operationId) !== abort)
         return;

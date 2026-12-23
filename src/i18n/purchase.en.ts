@@ -1,0 +1,65 @@
+export const purchase = {
+  addStoreLink: 'Add store link',
+  editStoreLink: (host: string) => 'Store link · ' + host,
+  storeLink: 'Store link',
+  storeLinkPrivacy: 'A reference only. We do not read the store page.',
+  invalidStoreLink:
+    'Use an https:// link with a domain and no username or password.',
+  saveStoreLink: 'Save link',
+  cancelStoreLink: 'Cancel',
+  removeStoreLink: 'Remove link',
+  openStoreLink: (host: string) => 'Open ' + host,
+  storeLinkFailed: 'We could not open the link. You can try again.',
+  forLater: 'For later',
+  removeDraft: 'Remove',
+
+  entryHint: 'Use a photo or screenshot',
+  cropLocal:
+    'Frame a single item. It is only sent if you confirm the fitting in the Mirror.',
+  replacePhoto: 'Choose another photo',
+  confirmDetails:
+    'Confirm its category and colors to see it with your clothes.',
+
+  options: 'More options',
+  putOn: 'Add',
+  takeOff: 'Remove',
+  dark: 'Dark mode',
+  light: 'Light mode',
+  switchLanguage: 'Español',
+  details: 'Details and measurements',
+  saleNav: 'Prepare a listing',
+  compareHeading: 'Outfit ideas',
+  title: 'Should I buy it?',
+  start: 'What caught your eye?',
+  camera: 'Take a photo',
+  library: 'Choose a photo or screenshot',
+  manual: 'Choose without a photo',
+  examples: 'Secondhand',
+  exampleLabel: 'Secondhand · Example',
+  sale: 'Try a sample listing',
+  local: 'The photo is only sent if you confirm the fitting in the Mirror.',
+  permission:
+    'Allow camera access in Settings to take a photo. You can also choose an image.',
+  unavailable:
+    'I couldn’t open the image. Try another or continue without a photo.',
+  edit: 'The item you saw',
+  colors: 'What colors does it have?',
+  compare: 'See outfits',
+  alternativeLabel: 'From closet',
+  candidate: 'In store',
+  drawn: 'Reference drawing',
+  mine: 'With your clothes',
+  sample: 'Sample closet',
+  option: (i: number, n: number) => 'Idea ' + i + ' of ' + n,
+  previous: 'Previous idea',
+  next: 'Next idea',
+  noMatch:
+    'I couldn’t find another available item in that category to compare.',
+  noLook:
+    'There aren’t enough available items to build an outfit with this piece.',
+  empty: 'Your closet is empty. Try sample clothes without saving them.',
+  excluded:
+    'This item has a color you prefer to avoid. I left it out of outfit ideas.',
+  example: 'Try with sample clothes',
+  again: 'Compare another item',
+};

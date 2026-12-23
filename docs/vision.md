@@ -4,6 +4,12 @@
 
 Hoy Tenue te ayuda a **descubrir qué ponerte con la ropa que ya tienes**. Queremos que, con cada sugerencia, te resulte un poco más fácil tomar la siguiente decisión por tu cuenta.
 
+## Un distintivo de Tenue
+
+**Que la persona tenga cada vez menos trabajo para decidir.** Si Tenue ya conoce una prenda o puede reconocerla en el dispositivo, la usa para ofrecer una combinación corregible. Si solo falta el color, pregunta por el color. La experiencia de cómo se siente puesta sí le corresponde a la persona. Puede omitirla.
+
+Esto aplica a la interfaz y a los procesos que la sostienen. Reintentar debe conservar lo que la persona ya hizo. El ahorro cuenta si permite llegar a una decisión acertada sin perder el control sobre fotos, datos o guardados.
+
 ## La primera prueba de valor
 
 Una persona abre el clóset antes de salir. Sabe que quiere usar los zapatos rojos, pero siempre se los pone con jeans. Tenue le muestra otra posibilidad con su vestido y su chamarra de mezclilla. Aunque cierre la app en ese momento, ya tiene una idea para hoy y una combinación que puede recordar mañana.

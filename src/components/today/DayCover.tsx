@@ -22,6 +22,7 @@ const COMPACT_HEIGHT = 360;
 
 type Props = {
   outfits: Outfit[];
+  preview?: Outfit;
   choice: DailyChoice;
   /** Pictures already made, by outfit. Undefined while they are being read. */
   photos?: Map<string, string>;
@@ -51,7 +52,7 @@ export function DayCover(props: Props) {
   const [flat, flip] = useState(choice.flat);
   const [broken, setBroken] = useState<string[]>([]);
   const index = Math.min(position, outfits.length - 1);
-  const outfit = outfits[index];
+  const outfit = props.preview ?? outfits[index];
   const usable = (uri?: string) =>
     uri && !broken.includes(uri) ? uri : undefined;
   const result = usable(photos?.get(fingerprint(outfit.items)));
@@ -61,14 +62,14 @@ export function DayCover(props: Props) {
     tried: !!result,
     person: !!person,
   });
-  const photo = !!result && !flat;
+  const photo = !!result && !flat && !props.preview;
   const height = useHeight(props.reserved);
   const move = (n: number) => {
     flip(false);
     set((index + n + outfits.length) % outfits.length);
   };
   const { pan, tap } = useSwipe(move);
-  const cue = outfit.id + String(photo);
+  const cue = outfits[index].id + String(photo);
   const entry = useArrival(cue, 355);
   function open() {
     const { items } = outfit;
@@ -149,34 +150,40 @@ export function DayCover(props: Props) {
           onPress={() => props.onFavorite(outfit)}
         />
       </View>
-      <Reveal cue={cue + String(choice.isWorn(outfit))}>
-        <OutfitSummary
-          key={outfit.id}
-          outfit={outfit}
-          note={coverNote(c, state, !!photos || !onOpen)}
-          index={index}
-          count={outfits.length}
-          move={move}
-          showReasons={props.showReasons}
-          onDismiss={
-            props.canDismiss(outfit)
-              ? () => {
-                  choice.focus();
-                  props.onDismiss(outfit);
-                }
-              : undefined
-          }
-        />
-        <DayActions
-          state={state}
-          outfit={outfit}
-          choice={choice}
-          name={props.name}
-          photo={photo}
-          onMirror={open}
-          onFlip={() => flip(!flat)}
-        />
-      </Reveal>
+      {/* Reserve the same space behind the open tray so its top edge never bisects a caption. */}
+      <View
+        style={props.preview && { opacity: 0 }}
+        aria-hidden={!!props.preview}
+      >
+        <Reveal cue={cue + String(choice.isWorn(outfit))}>
+          <OutfitSummary
+            key={outfit.id}
+            outfit={outfit}
+            note={coverNote(c, state, !!photos || !onOpen)}
+            index={index}
+            count={outfits.length}
+            move={move}
+            showReasons={props.showReasons}
+            onDismiss={
+              props.canDismiss(outfit)
+                ? () => {
+                    choice.focus();
+                    props.onDismiss(outfit);
+                  }
+                : undefined
+            }
+          />
+          <DayActions
+            state={state}
+            outfit={outfit}
+            choice={choice}
+            name={props.name}
+            photo={photo}
+            onMirror={open}
+            onFlip={() => flip(!flat)}
+          />
+        </Reveal>
+      </View>
     </>
   );
 }

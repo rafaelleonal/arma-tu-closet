@@ -2,7 +2,50 @@
 
 23/10/2026 · El usuario confirmó iPhone y Expo Go instalado desde App Store. Modelo, versión de iOS y resultados de hardware pendientes.
 
-## Cortes y peinados · pendiente en iPhone
+## Compra y tallas en TestFlight
+
+Cuando esté disponible la [beta de compra](deploy-plan.md#beta-de-compra-y-tallas), comprobar el número de build en TestFlight y actualizar Tenue sin desinstalarla. Usar un iPhone con iOS 17 o posterior para probar también el recorte. No hace falta Metro.
+
+1. Con tu clóset propio, abre **Mi clóset → ¿Lo compro? → Tomar una foto**. Prueba una prenda sola, sin texto visible. Revisa categoría, color y recorte. Si la señal es insuficiente, comprueba si pide únicamente el dato que falta.
+2. Tras probarte la prenda, toca **Me la probé en tienda**. Si ya se ve una talla única en la foto de cámara, revísala. Si falta, usa **Leer etiqueta con la cámara**. Compara con la etiqueta, corrige si hace falta e indica cómo te quedó. Guardar la referencia es opcional.
+3. Prueba también una captura de tienda con varias tallas y una etiqueta borrosa. Ninguna debe quedar marcada como tu talla por defecto. Comprueba que puedes seguir combinando sin guardar nada.
+
+Anota aciertos, correcciones y casos sin propuesta por separado para categoría, color y talla. Registra también cualquier talla inventada. Conserva las fotos personales fuera del informe. Leer una etiqueta en el dispositivo no requiere enviar imágenes al Espejo.
+
+## Instalar Tenue (dev)
+
+Es una app aparte con identificador `mx.rafaleon.outfit.dev`. Conserva la app TestFlight instalada. Cada una tiene su propio clóset. Usa un iPhone con iOS 17 o posterior para incluir el recorte.
+
+1. Desde la carpeta del proyecto en Terminal, ejecuta `pnpm iphone:dev`. El [control local](../scripts/check-iphone-dev.mjs) comprueba el perfil interno, la variante y el descubrimiento del lector. Luego EAS recibe las fuentes para compilar en la nube con el perfil `development`. Consume una compilación del plan de Expo. No ejecuta `submit` ni modifica grupos de TestFlight.
+2. Usa las cuentas Expo y Apple del proyecto. Si EAS pide registrar el iPhone, elige **Website**, abre el QR con Safari en ese teléfono y sigue las instrucciones de registro. Si la lista solo contiene otros dispositivos, cancela antes de compilar, ejecuta `pnpm dlx eas-cli@28.2.0 device:create` y repite el primer paso. Si Apple indica que el registro está en proceso, espera a que se complete.
+3. En **Select devices for the ad hoc build**, deja marcado únicamente ese iPhone. Usa la barra espaciadora para desmarcar otros dispositivos y confirma con Intro. Si ofrece reutilizar un perfil con más teléfonos, pide seleccionar los dispositivos de nuevo. Mantén privado el enlace de instalación.
+4. Cuando EAS termine, abre el enlace de instalación desde el iPhone e instala **Tenue (dev)**. Si iOS lo pide, activa **Ajustes → Privacidad y seguridad → Modo de desarrollador**, reinicia y confirma.
+5. Usa la misma Wi-Fi de confianza en el Mac y el iPhone. Mantén Terminal abierta, permite la red local y abre el QR de Metro con Cámara. El QR de Metro abre el código de desarrollo. En sesiones posteriores basta `pnpm iphone:start`. Solo vuelve a compilar al cambiar código o configuración nativos.
+
+Referencias de Expo para [registro e instalación](https://docs.expo.dev/tutorial/eas/ios-development-build-for-devices/), [modo de desarrollador](https://docs.expo.dev/guides/ios-developer-mode/) y [conexión a Metro](https://docs.expo.dev/develop/development-builds/use-development-builds/).
+
+## Compra y tallas en desarrollo privado
+
+Usar una compilación Debug con el módulo de lectura y un iPhone con iOS 17 o posterior. Identificar versión y equipo. Mantener intacto el clóset existente y usar prendas de prueba. No subir imágenes ni registrar fotos personales.
+
+Para la primera prueba, deja el selector de QA en **Actual**. Si el clóset de desarrollo está vacío, basta una prenda completa, por ejemplo un vestido, para combinar una chamarra. Abre **Mi clóset → ¿Lo compro? → Tomar una foto**. Para guardar una referencia usa **Me la probé en tienda → Leer etiqueta con la cámara**. Solo se lee una talla impresa. La persona decide cómo le quedó. Este recorrido local no requiere activar **Analizar foto** ni enviar fotos al Espejo.
+
+1. Partir de una tienda y comparar una captura con título, referencia y varias tallas, una foto sin texto y una foto de prenda con etiqueta. Medir tiempo hasta la primera combinación **correcta**, datos repetidos y correcciones. Anotar aparte permisos y selector de iOS.
+2. Incluir una manga cortada, fondo cargado, foto de una persona, varias prendas y texto contradictorio. Revisar cuándo se abstiene, qué queda por elegir y si se reconoce un dibujo de referencia. Comprobar que nunca aparece la captura completa sobre el conjunto.
+3. Pedir que se identifique la prenda de tienda, cambiar el color, cancelar una sustitución y recuperar la misma idea. Verificar con VoiceOver, texto grande y ambas apariencias que se puede corregir sin orientación y distinguir la idea temporal del ajuste guardado.
+4. Confirmar que la galería no propone una talla probada. Tras declarar una prueba física, revisar una etiqueta con M, una ilegible y otra con varias tallas. Cancelar, corregir y verificar que cambiar la talla pide de nuevo el ajuste. Guardar, reabrir y olvidar. Comprobar archivos temporales al salir.
+5. Comparar con la versión anterior alternando el orden entre participantes. Si aumentan los errores inadvertidos o el trabajo de corrección elimina el ahorro, revisar la propuesta antes de distribuir. El número de toques por sí solo no decide la experiencia.
+
+## Beta sin Cortes · después de la versión 26
+
+Usar una actualización de prueba que incluya la pausa. La versión 26 todavía muestra Cortes. Registrar número, dispositivo, iOS y procedencia del binario antes de empezar. [Evidencia local y límites](revision-beta/README.md).
+
+1. Actualizar sobre datos de prueba sin desinstalar. Revisar prendas, preferencias, guardados y usos. En Mi estilo, comprobar que se puede elegir el aspecto de Tenue y llegar a Guardados sin la tarjeta de cortes ni Mis versiones.
+2. En el Espejo, revisar sin foto, con foto y en ambas hojas de opciones. No deben aparecer enlaces a Cortes. Con instalación de prueba aparte, revisar los permisos de cámara y fotos en ambos idiomas.
+3. Usar dos imágenes de ejemplo diferentes. Elegir A, verla completa, entrar a prendas, cambiar foto y cancelar. Comprobar visualmente que sigue A. Elegir B y comprobar que sustituye a A, confirmar el uso de B, salir y reabrir. Probar una foto HEIC y la denegación de permisos. Si hay un recuadro vacío o una imagen vieja, detener la prueba y guardar el estado, sin borrar datos.
+4. Seguir la [prueba de decisión y persistencia](revision-beta/README.md#antes-de-invitar). Registrar por separado el envío consentido y el resultado real. La simulación nunca cubre ese paso.
+
+## Cortes y peinados · solo para evaluar una reactivación
 
 Usar [fotos sintéticas](../assets/hair/README.md) y cotejar con el [recorrido web](evidence/cortes-guia/README.md).
 
@@ -10,6 +53,20 @@ Usar [fotos sintéticas](../assets/hair/README.md) y cotejar con el [recorrido w
 2. Comprobar primero que la foto elegida se ve nítida en **Ajusta tu foto** y que **Probar este outfit** no deja la pantalla en blanco con la primera foto; ambos fallaban hasta el 19/12/2026. Abrir una foto vertical desde Espejo. Acercar, mover, girar y aclarar. Alternar original y ajustes. Revisar que las proporciones se mantengan y que cerrar conserve el conjunto y la imagen de partida.
 3. En iOS con el módulo actualizado, solicitar puntos con una toma frontal. Verificar posición después del zoom, corregir y confirmar los puntos. Repetir con foto de perfil, sin rostro y con dos rostros. Comprobar que se puede marcar a mano u omitir la guía. En Expo Go comprobar la ruta manual.
 4. Cambiar la altura, revisar los motivos y guardar una idea. Forzar una escritura fallida en una copia de prueba y reintentar. Reabrir Mis versiones y comprobar una referencia anterior junto a otra nueva. Verificar descarte de la copia temporal y ausencia de tráfico de la guía.
+
+## Siete pantallas · 19/12/2026
+
+Usar un clóset de prueba. Conservar las fotos y preferencias personales. [Guía de diseño](diseno-personalizacion.md) y [capturas de revisión](evidence/siete-pantallas/README.md).
+
+| Pantalla | Comprobación en el dispositivo |
+|---|---|
+| 7 · Elección inicial | Las dos opciones tienen el mismo peso. Solo el ejemplo carga prendas. Editar el perfil conserva el clóset. |
+| 11 · Cambiar una prenda | Probar dos prendas, deshacer dos veces, cerrar arrastrando y volver a abrir. Verificar la selección, también con una sola opción, colores excluidos, historial previo y vista compacta. No debe guardar ni registrar uso. |
+| 12 · El plan de hoy | Alternar automático y manual, elegir un plan de Más y cerrar sin aplicarlo. Repetir con Ver outfits. Probar con ciudad, sin conexión y con una sola actividad habitual. |
+| 15 · Estantes | Comparar total y disponibilidad. Abrir una categoría vacía y una con ropa en lavandería. Volver sin perder prendas. |
+| 40 · Mi estilo | Abrir Guardados vacío y con prendas, cambiar Tu Tenue y revisar Mi semana y Mis colores tras reiniciar. |
+| 41 · Así me visto | Tocar una cuarta opción. Comprobar el límite, descartar y después guardar una selección. Quiero probar debe conservar su valor. |
+| 45 · Usos | Tocar el recuento en Ajustes → Tus datos. Comprobar que guardar no suma, que usar sí suma y que deshacer lo revierte. Entendido vuelve a Ajustes. |
 
 ## De Hoy a Espejo y de vuelta · 18/12/2026
 

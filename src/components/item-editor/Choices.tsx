@@ -12,16 +12,18 @@ import { colorHex, FieldLabel, useUI } from '../ui';
 export function CategoryChoices({
   value,
   onChange,
+  readable = false,
 }: {
-  value: Category;
+  value: Category | undefined;
   onChange: (value: Category) => void;
+  readable?: boolean;
 }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const t = useCopy();
   return (
     <>
-      <FieldLabel>{t.itemEditor.whatIsIt}</FieldLabel>
+      <ChoiceLabel readable={readable}>{t.itemEditor.whatIsIt}</ChoiceLabel>
       <View accessibilityRole="radiogroup" style={styles.grid}>
         {CATEGORIES.map((category) => {
           const selected = category === value;
@@ -35,10 +37,21 @@ export function CategoryChoices({
               onPress={() => onChange(category)}
               style={({ pressed }) => [
                 styles.kind,
+                readable && {
+                  paddingVertical: 10,
+                  minHeight: 110,
+                  borderRadius: 16,
+                  backgroundColor: selected ? palette.wash : 'transparent',
+                },
                 pressed && { opacity: 0.72 },
               ]}
             >
-              <View style={[styles.drawing, !selected && { opacity: 0.4 }]}>
+              <View
+                style={[
+                  styles.drawing,
+                  !selected && { opacity: readable ? 0.9 : 0.4 },
+                ]}
+              >
                 <DrawingSticker
                   kind={categoryDrawing[category]}
                   maxWidth={76}
@@ -55,7 +68,11 @@ export function CategoryChoices({
               ) : null}
               <Text
                 numberOfLines={2}
-                style={[styles.kindLabel, selected && { fontWeight: '700' }]}
+                style={[
+                  styles.kindLabel,
+                  readable && { fontSize: 14, lineHeight: 20 },
+                  selected && { fontWeight: '700' },
+                ]}
               >
                 {t.categories[category]}
               </Text>
@@ -73,19 +90,23 @@ export function ColorChoices({
   onChange,
   error,
   label,
+  readable = false,
 }: {
   value: string[];
   onChange: (colors: string[]) => void;
   error?: string;
   /** Replaces the question the editor asks. */
   label?: string;
+  readable?: boolean;
 }) {
   const { palette } = useUI();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const t = useCopy();
   return (
     <>
-      <FieldLabel>{label ?? t.itemEditor.whichColor}</FieldLabel>
+      <ChoiceLabel readable={readable}>
+        {label ?? t.itemEditor.whichColor}
+      </ChoiceLabel>
       <View style={styles.grid}>
         {COLOR_OPTIONS.map((color) => {
           const selected = value.includes(color);
@@ -105,6 +126,7 @@ export function ColorChoices({
               }
               style={({ pressed }) => [
                 styles.color,
+                readable && { width: '24%', minHeight: 74, paddingVertical: 4 },
                 pressed && { opacity: 0.72 },
               ]}
             >
@@ -130,7 +152,11 @@ export function ColorChoices({
               </View>
               <Text
                 numberOfLines={1}
-                style={[styles.colorLabel, selected && { fontWeight: '700' }]}
+                style={[
+                  styles.colorLabel,
+                  readable && { fontSize: 14, lineHeight: 20 },
+                  selected && { fontWeight: '700' },
+                ]}
               >
                 {t.colors[color]}
               </Text>
@@ -144,6 +170,32 @@ export function ColorChoices({
         </Text>
       ) : null}
     </>
+  );
+}
+
+function ChoiceLabel({
+  children,
+  readable,
+}: {
+  children: React.ReactNode;
+  readable: boolean;
+}) {
+  const { palette } = useUI();
+  return readable ? (
+    <Text
+      accessibilityRole="header"
+      style={{
+        color: palette.ink,
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '600',
+        marginBottom: 12,
+      }}
+    >
+      {children}
+    </Text>
+  ) : (
+    <FieldLabel>{children}</FieldLabel>
   );
 }
 

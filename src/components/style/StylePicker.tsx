@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { WardrobeIcon } from '../WardrobeIcon';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STYLE_IDS, type StyleId } from '../../domain';
 import { useCopy } from '../../i18n';
 import { useFeedback } from '../Feedback';
@@ -15,6 +16,7 @@ export function StylePicker({
   onChange,
   mark,
   prefix,
+  grid,
 }: {
   value: StyleId[];
   onChange: (next: StyleId[]) => void;
@@ -22,6 +24,7 @@ export function StylePicker({
   mark?: string;
   /** Read before each word by assistive technology: «Estilo», «Quiero probar». */
   prefix: string;
+  grid?: boolean;
 }) {
   const { palette } = useUI();
   const t = useCopy();
@@ -34,13 +37,14 @@ export function StylePicker({
           const selected = value.includes(id);
           const word = t.styles[id].label;
           return (
-            <WordChoice
+            <StyleOption
               key={id}
-              word={word}
-              mark={mark}
-              tilt={wordTilt(index)}
-              label={`${prefix} ${word}`}
+              prefix={prefix}
+              grid={grid}
               selected={selected}
+              word={word}
+              index={index}
+              mark={mark}
               onPress={() => {
                 if (!selected && value.length >= MAX_STYLES) {
                   setFull(true);
@@ -58,17 +62,95 @@ export function StylePicker({
           );
         })}
       </View>
+      {(!grid || full) && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={{
+            color: full ? palette.rust : palette.muted,
+            fontSize: grid ? 14 : 11,
+            marginTop: 14,
+          }}
+        >
+          {grid
+            ? t.styleBoard.removeOne
+            : full
+              ? t.styleBoard.full
+              : t.itemEditor.upToThree}
+        </Text>
+      )}
+    </>
+  );
+}
+
+function StyleOption({
+  word,
+  selected,
+  index,
+  mark,
+  onPress,
+  grid,
+  prefix,
+}: {
+  word: string;
+  selected: boolean;
+  index: number;
+  mark?: string;
+  onPress: () => void;
+  grid?: boolean;
+  prefix: string;
+}) {
+  const { palette: p } = useUI();
+  const label = prefix + ' ' + word;
+  if (!grid)
+    return (
+      <WordChoice
+        word={word}
+        selected={selected}
+        tilt={wordTilt(index)}
+        label={label}
+        mark={mark}
+        onPress={onPress}
+      />
+    );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      aria-pressed={selected}
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{
+        flexBasis: '45%',
+        flexGrow: 1,
+        paddingVertical: 12,
+        paddingHorizontal: 13,
+        borderRadius: 16,
+        minHeight: 58,
+        backgroundColor: p.white,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 4,
+        borderWidth: 2,
+        borderColor: selected ? p.rust : p.white,
+      }}
+    >
       <Text
-        accessibilityLiveRegion="polite"
         style={{
-          color: full ? palette.rust : palette.muted,
-          fontSize: 11,
-          marginTop: 14,
+          flexShrink: 1,
+          fontSize: 16,
+          fontWeight: selected ? '600' : '500',
+          color: selected ? p.rust : p.ink,
         }}
       >
-        {full ? t.styleBoard.full : t.itemEditor.upToThree}
+        {word}
       </Text>
-    </>
+      {selected && (
+        <View style={{ padding: 3, backgroundColor: p.rust, borderRadius: 12 }}>
+          <WardrobeIcon name="check" size={14} color={p.paper} />
+        </View>
+      )}
+    </Pressable>
   );
 }
 
@@ -88,10 +170,19 @@ export function StylesSheet({
     <Sheet
       title={t.styleBoard.current}
       onClose={onClose}
-      footer={<Button label={t.common.save} onPress={() => onSave(draft)} />}
+      counter={t.styleBoard.counter(draft.length, MAX_STYLES)}
+      softFooter
+      footer={
+        <Button
+          style={{ minHeight: 54, borderRadius: 28 }}
+          label={t.styleBoard.save}
+          onPress={() => onSave(draft)}
+        />
+      }
     >
       <View style={{ marginTop: 14 }}>
         <StylePicker
+          grid
           value={draft}
           onChange={setDraft}
           prefix={t.styleBoard.stylePrefix}

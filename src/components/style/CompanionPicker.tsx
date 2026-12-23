@@ -28,63 +28,60 @@ export function CompanionPicker({
   value: CompanionLook;
   onChange: (look: CompanionLook) => void;
 }) {
-  const { s, palette } = useUI();
+  const { palette } = useUI();
   const copy = useCopy().companion;
   return (
-    <View style={styles.section}>
-      <Text accessibilityRole="header" style={s.sectionTitle}>
-        {copy.title}
-      </Text>
-      <Text style={s.subtitle}>{copy.hint}</Text>
-      <View accessibilityRole="radiogroup" style={styles.options}>
-        {COMPANION_LOOKS.map((look) => {
-          const selected = look === value;
-          return (
-            <Pressable
-              key={look}
-              accessibilityRole="radio"
-              accessibilityLabel={copy.looks[look]}
-              accessibilityState={{ checked: selected }}
-              aria-checked={selected}
-              onPress={() => onChange(look)}
-              style={[
-                styles.option,
-                {
-                  backgroundColor: palette.white,
-                  borderColor: selected ? palette.rust : palette.line,
-                  borderWidth: selected ? 2 : 1,
-                },
-              ]}
+    <View accessibilityRole="radiogroup" style={styles.options}>
+      {COMPANION_LOOKS.map((look) => {
+        const selected = look === value;
+        return (
+          <Pressable
+            key={look}
+            accessibilityRole="radio"
+            accessibilityLabel={copy.looks[look]}
+            accessibilityState={{ checked: selected }}
+            aria-checked={selected}
+            onPress={() => onChange(look)}
+            style={[
+              styles.option,
+              {
+                backgroundColor: palette.white,
+                borderColor: selected ? palette.rust : palette.line,
+                borderWidth: selected ? 2 : 1,
+              },
+            ]}
+          >
+            <Companion look={look} size={50} />
+            <Text
+              style={{
+                color: palette.ink,
+                textAlign: 'center',
+                fontSize: 14,
+                fontWeight: selected ? '700' : '400',
+              }}
             >
-              <Companion look={look} size={50} />
+              {copy.looks[look]}
+            </Text>
+            {selected && (
               <Text
-                style={{
-                  color: palette.ink,
-                  fontWeight: selected ? '700' : '400',
-                }}
+                accessible={false}
+                style={[styles.check, { color: palette.rust }]}
               >
-                {copy.looks[look]}
+                ✓
               </Text>
-              {selected && (
-                <Text
-                  accessible={false}
-                  style={[styles.check, { color: palette.rust }]}
-                >
-                  ✓
-                </Text>
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
+            )}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  section: { marginTop: 28 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   option: {
+    width: '31%',
     minWidth: 76,
+    flexGrow: 0,
     padding: 8,
     alignItems: 'center',
     borderRadius: 14,

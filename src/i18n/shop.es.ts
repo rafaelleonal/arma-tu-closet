@@ -1,0 +1,28 @@
+export const shop = {
+  pieces: {
+    top: 'Playera',
+    bottom: 'Pantalón',
+    'one-piece': 'Vestido',
+    shoes: 'Zapatos',
+    layer: 'Chamarra',
+    accessory: 'Bolsa',
+  },
+  moreColors: 'Más de un color',
+  other: 'Otra prenda',
+  check: 'Editar prenda',
+  usePhoto: 'Cambiar foto',
+  piece: 'Prenda de tienda',
+  what: '¿Qué prenda es?',
+  whichColor: '¿De qué color es?',
+  read: 'Preparando la prenda…',
+  reference: 'No pude separar la prenda. Verás un dibujo de referencia.',
+  sizes: 'Tallas guardadas',
+  save: 'Guardar idea',
+  tried: 'Me la probé en tienda',
+  adjust: 'Editar',
+  privacy:
+    'El recorte y la lectura se hacen aquí. Solo se envían fotos si confirmas la prueba en el Espejo.',
+  look: 'Tu combinación',
+  another: 'Cambiar',
+  titleCase: (part: string, color: string) => part + ' · ' + color,
+};

@@ -62,6 +62,9 @@ export function Sheet({
   scrollRef,
   pinned,
   footer,
+  counter,
+  softFooter,
+  hideHeader,
 }: {
   title: string;
   onClose: () => void;
@@ -71,6 +74,9 @@ export function Sheet({
   pinned?: React.ReactNode;
   /** The sheet's main action, always in view under the content. */
   footer?: React.ReactNode;
+  counter?: string;
+  softFooter?: boolean;
+  hideHeader?: boolean;
 }) {
   const { palette } = useUI();
   const t = useCopy();
@@ -99,19 +105,33 @@ export function Sheet({
             },
           ]}
         >
-          <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.common.close}
-              onPress={onClose}
-              style={styles.close}
-            >
-              <Text style={{ fontSize: 25, color: palette.ink }}>×</Text>
-            </Pressable>
-          </View>
+          {!hideHeader && (
+            <View style={styles.header}>
+              <Text accessibilityRole="header" style={styles.title}>
+                {title}
+              </Text>
+              {counter && (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={{
+                    color: palette.muted,
+                    fontSize: 14,
+                    marginLeft: 'auto',
+                  }}
+                >
+                  {counter}
+                </Text>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t.common.close}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <Text style={{ fontSize: 25, color: palette.ink }}>×</Text>
+              </Pressable>
+            </View>
+          )}
           {pinned}
           <ScrollView
             ref={scrollRef}
@@ -128,7 +148,20 @@ export function Sheet({
           >
             {children}
           </ScrollView>
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          {footer ? (
+            <View
+              style={[
+                styles.footer,
+                softFooter && {
+                  borderTopWidth: 0,
+                  paddingTop: 0,
+                  paddingBottom: Math.max(12, 26 - insets.bottom),
+                },
+              ]}
+            >
+              {footer}
+            </View>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>

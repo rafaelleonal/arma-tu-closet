@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+    />
+    <title>Tenue · Clóset de ejemplo</title>
+    <style>
+      html,
+      body,
+      #root {
+        margin: 0;
+        height: 100%;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+      }
+
+      [role='button']:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #627fbd;
+        outline-offset: 2px;
+      }
+      body {
+        background: #f4f2ed;
+      }
+      [role='heading']:focus {
+        outline: none;
+      }
+      [data-testid='outfit'] {
+        touch-action: pan-y;
+        user-select: none;
+      }
+      @media (hover: hover) {
+        [role='button']:hover {
+          cursor: pointer;
+          opacity: 0.82;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      /* MARKETPLACE_BUNDLE */
+    </script>
+  </body>
+</html>

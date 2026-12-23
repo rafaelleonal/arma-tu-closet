@@ -40,7 +40,7 @@ function TabIcon({
     );
   }
   return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" accessible={false}>
+    <Svg width={22} height={22} viewBox="0 0 24 24" aria-hidden>
       {tab === 'closet' ? (
         <Path
           d="M9.5 6a2.5 2.5 0 1 1 4.2 1.8L12 9.2v1.9l9 5.2c1.1.6.7 2.4-.6 2.4H3.6c-1.3 0-1.7-1.8-.6-2.4l9-5.2"

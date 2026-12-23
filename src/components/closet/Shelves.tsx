@@ -6,7 +6,7 @@ import { useUI } from '../ui';
 import { ShelfGrid } from './ShelfGrid';
 import { WardrobeIcon } from '../WardrobeIcon';
 import { ShowcaseGrid } from './ShowcaseGrid';
-import { OutfitCollage } from '../OutfitCollage';
+import { SavedShelf } from '../style/SavedShelf';
 import { shelfGroups } from './shelfGroups';
 
 type ViewKey = 'items' | 'saved' | Category;
@@ -44,6 +44,7 @@ export function Shelves({ items, saved, onOpen, onEdit, onTryOn }: Props) {
             {t.categories[category.category]} · {category.items.length}
           </Text>
         </Pressable>
+        {!category.items.length && <Text style={s.subtitle}>{c.noItems}</Text>}
         <ShowcaseGrid
           items={category.items}
           labelFor={(i) => c.edit(i.name)}
@@ -120,7 +121,7 @@ export function Shelves({ items, saved, onOpen, onEdit, onTryOn }: Props) {
       </View>
       {outfits ? (
         saved.length ? (
-          <Saved outfits={saved} onOpen={onOpen} />
+          <SavedShelf outfits={saved} onOpen={onOpen} />
         ) : (
           <Text style={s.subtitle}>{t.saved.empty}</Text>
         )
@@ -128,48 +129,5 @@ export function Shelves({ items, saved, onOpen, onEdit, onTryOn }: Props) {
         <ShelfGrid groups={groups} open={set} />
       )}
     </>
-  );
-}
-function Saved({
-  outfits,
-  onOpen,
-}: {
-  outfits: Outfit[];
-  onOpen: (outfit: Outfit) => void;
-}) {
-  const { palette: p } = useUI();
-  const t = useCopy();
-  const [width, set] = useState(0);
-  const w = Math.floor((width - 12) / 2);
-  return (
-    <View
-      onLayout={(e) => set(e.nativeEvent.layout.width)}
-      style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}
-    >
-      {w > 0 &&
-        outfits.map((o) => (
-          <Pressable
-            key={o.id}
-            accessibilityRole="button"
-            accessibilityLabel={t.saved.open(
-              o.items.map((i) => i.name).join(', '),
-            )}
-            onPress={() => onOpen(o)}
-            style={{
-              width: w,
-              backgroundColor: p.white,
-              borderRadius: 22,
-              alignItems: 'center',
-              padding: 8,
-            }}
-          >
-            <OutfitCollage
-              outfit={o}
-              width={w - 16}
-              height={Math.min(230, w * 1.15)}
-            />
-          </Pressable>
-        ))}
-    </View>
   );
 }

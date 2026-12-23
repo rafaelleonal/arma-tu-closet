@@ -1,5 +1,9 @@
 # Primera beta de Tenue con cinco personas
 
+**19/12/2026 · Invitaciones pendientes.** La pausa de Cortes es posterior a la versión 26. Antes de distribuir, seguir la [revisión de la beta](revision-beta/README.md) y el [recorrido en iPhone](prueba-iphone.md).
+
+## Historial de comprobaciones
+
 En la build 18, comprobar **Navidad automática** e **Ícono Nochebuena** en **Mi estilo → Ajustes**. Activar el ícono, revisar el aviso de iOS y la pantalla de inicio. Apagar Navidad y verificar que se recuperan el tema y el ícono habituales al reabrir. Comprobar que el saludo solo se repite al tocarlo ese día.
 
 La build 17 suma la transición de tema, cuatro prendas de Tenue, el encuadre asistido y el cambio de outfits completos en Espejo. Mantiene la personalización, las categorías del clóset y el permiso de estadísticas de PostHog. Primero la prueba el titular en su iPhone. Las invitaciones siguen pendientes.

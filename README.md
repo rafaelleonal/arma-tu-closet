@@ -6,9 +6,15 @@ App para elegir qué ponerse con la ropa del propio clóset. Es un proyecto indi
 
 La [visión de Tenue](docs/vision.md) explica cómo podría crecer a partir del clóset y qué preguntas guían las decisiones de producto y marca.
 
+**Entrega 01 E · UI aprobada el 22/12/2026.** El recorrido privado de [¿Lo compro? y marketplace](docs/marketplace/README.md) reúne entrada en tienda física y online, captura y espejo. La maqueta aprobada está en [`scripts/marketplace/approved.html`](scripts/marketplace/approved.html). Sigue siendo una simulación, sin compras ni ventas reales. Ejecuta `pnpm qa:review` y `pnpm qa:docs` para sus controles; el [contrato de revisión](docs/design-review.md) y la [definición de terminado](docs/definition-of-done.md) separan aprobación visual, comprobaciones y autorización de publicación. La revisión 01 D queda como antecedente.
+
 **Estado:** prototipo funcional de Expo con datos locales. El clóset funciona sin cuenta ni respaldo en la nube. Las versiones con IA remota pueden pedir una sesión de Apple para analizar prendas o usar el probador. También hay un servidor local opcional para analizar prendas. La utilidad del producto y la disposición a pagar todavía no se han validado.
 
 ## Qué puedes hacer
+
+**¿Lo compro? en desarrollo y en el perfil de [beta para iPhone](docs/prueba-iphone.md#compra-y-tallas-en-testflight).** Desde Mi clóset se elige una foto o captura. Si se reconocen la categoría y el color se abre directamente la combinación. De faltar alguno, se pide solo lo pendiente. **Editar** permite corregirla, cambiar la foto o agregar el enlace. La combinación usa únicamente el recorte de la prenda o un dibujo identificado, nunca la captura completa. El Espejo con fotos propias exige una ruta real activa y confirmación de cada envío. Consulta [alcance y límites](docs/marketplace/README.md#integración-en-desarrollo).
+
+**Tallas en la prueba de compra.** La talla es voluntaria dentro de ¿Lo compro?, la marca es opcional y ninguna talla disponible en una captura se toma como talla probada. Una etiqueta de cámara legible puede proponer una talla después de tocar **Me la probé en tienda**. Corregirla y guardar el ajuste son decisiones de la persona. El historial se abre desde **¿Lo compro? → Tallas guardadas**. La lectura y el recorte locales requieren una build Debug compatible o la beta `testflight-shop` y siguen sin validación en iPhone. La [guía](docs/marketplace/tallas.md) distingue estas capacidades de la demo web simulada.
 
 - Conocer a Tenue en la [bienvenida y los cinco pasos](docs/diseno-personalizacion.md#bienvenida-y-cinco-pasos-con-tenue). El fantasma reacciona a tu nombre, cambia con el tema, se viste según tus actividades y muestra tus colores. Puedes omitir las preguntas y elegir con qué ropa empezar.
 - Usar la app en español o en inglés: sigue el idioma del teléfono, o elige uno en **Ajustes → Idioma** ([ADR-012](docs/adr/0012-idiomas-con-catalogos-tipados.md)).
@@ -17,8 +23,9 @@ La [visión de Tenue](docs/vision.md) explica cómo podría crecer a partir del 
 - Personalizar la apariencia con los temas Niebla (por defecto), Lino, Papel, Medianoche, Salvia, Chicle y Malva, vista Amplia o Compacta y explicaciones opcionales.
 - Agregar prendas con lo esencial (categoría y colores; foto y nombre opcionales) y ajustar en **Más detalles** tipo, estampado y corte (opcionales; el tipo depende de la categoría), ocasiones, abrigo, lluvia y estilos. Editar también la disponibilidad, o eliminar una prenda: se van con ella los outfits guardados que la usan, y lo avisa antes.
 - Obtener hasta tres sugerencias con clima automático de Open-Meteo o clima manual, y el plan del día (En casa, Ejercicio, Salidas…), que dura solo ese día; cambiar una prenda o pedir otra combinación.
-- Armar conjuntos por categorías, guardarlos y registrar cuándo los usaste. Guardar y usar son acciones distintas.
-- Explorar **Mi clóset** por estantes de prendas, abrir los outfits guardados y pasar al Espejo. [Comparación de las pantallas](docs/evidence/tenue-estantes/index.html).
+- Probar alternativas sin perder de vista el conjunto en Hoy. **Deshacer** vuelve a la pieza anterior. Cerrar el selector conserva la combinación, sin guardarla ni registrar uso.
+- Armar conjuntos por categorías, guardarlos y registrar cuándo los usaste. **Mi estilo** abre los guardados y las preferencias por separado. El recuento de **Ajustes → Tus datos** explica qué suma un uso.
+- Explorar **Mi clóset** por estantes de prendas, abrir los outfits guardados y pasar al Espejo. [Revisión de las siete pantallas](docs/evidence/siete-pantallas/README.md).
 - En iOS 17+ con la build de desarrollo, **Quitar fondo** recorta la foto de una prenda en el teléfono y conserva la original ([ADR-006](docs/adr/0006-recorte-de-fondo-en-dispositivo.md)).
 - Conservar el clóset, preferencias, fotos y uso en el dispositivo. Puedes empezar con ropa propia o elegir una demo identificada como ejemplo, con fotos de prendas recortadas ([créditos](assets/demo/README.md)).
 
@@ -28,13 +35,13 @@ Desde **Mi clóset**, abre una prenda guardada y toca **Combínala**. La app pro
 
 Marca **Quiero usarla más** al editar una prenda. Si encaja con el contexto y la rotación, Hoy puede mostrar un acceso para volver a combinarla.
 
-En **Mi estilo → Cortes y peinados** puedes explorar 18 cortes y 6 peinados por largo, textura y esfuerzo diario. Puedes empezar sin foto, elegir una o tomar una selfie. **Probar cortes** en Espejo abre la imagen de la sesión. Ajusta encuadre, luz y giro. Para un corte, la guía opcional permite marcar entrecejo y barbilla y probar la altura del fleco o del corte. En una app iOS con el módulo actualizado puedes pedir sugerencias de puntos y corregirlas. **Mis versiones** conserva solo la referencia. Los tres dibujos siguen en **Probar los tres dibujos**. [Recorrido y límites](docs/diseno-personalizacion.md#cortes-en-el-espejo) · [Capturas](docs/evidence/cortes-guia/README.md).
+**Cortes y peinados está en pausa.** Las entradas de Mi estilo y del Espejo están ocultas en el código actual. Se conservan el editor, sus correcciones y las referencias locales. La versión 26 distribuida antes del cambio todavía las muestra. [Alcance de la pausa](docs/diseno-personalizacion.md#cortes-en-el-espejo) · [Revisión para la beta](docs/revision-beta/README.md).
 
 En **Mi estilo → Quiero probar**, indica cómo te vistes hoy y cómo quieres verte. La **prueba de colorimetría** compara colores junto a tu selfie, como una prueba con telas, y propone tu paleta; la foto no sale del teléfono ni se guarda ([ADR-010](docs/adr/0010-colorimetria-en-el-dispositivo.md)). Hoy muestra entonces **Algo nuevo**: combina hacia ese objetivo con tu ropa y avisa qué categorías no tienen prendas de ese estilo.
 
 En desarrollo, **Elegir con IA** puede priorizar una opción de Hoy entre conjuntos que ya encajan con el contexto. El proxy local admite OpenRouter con Claude Sonnet 5.5 para comparar esa elección con el orden local. [Configuración para iOS](docs/integraciones.md#elección-de-conjunto-en-hoy) · [Criterios](docs/recomendaciones.md#elección-opcional-con-ia).
 
-En desarrollo, con el servidor local, **Mi estilo → Estilista · IA** arma un look pedido con tus palabras («old money», «rock»), y **Combínala** ofrece pedirlo con esa prenda fija. Muestra un resumen, las prendas tuyas que ya lo sostienen, hasta tres looks que pasan las reglas del clóset (puedes cambiar prendas, guardarlos o registrar el uso) y, aparte, lo que te falta, sin enlaces ni compras. Solo se consulta al tocar **Pedir opinión**: se envían nombre y detalles de las prendas disponibles, nunca fotos. El último look pedido se guarda en tu objetivo de estilo. [Criterios](docs/recomendaciones.md#estilista) · [ADR-013](docs/adr/0013-estilista-con-ia.md).
+En desarrollo, con el servidor local, **Mi estilo → Estilista** arma un look pedido con tus palabras («old money», «rock»), y **Combínala** ofrece pedirlo con esa prenda fija. Muestra un resumen, las prendas tuyas que ya lo sostienen, hasta tres looks que pasan las reglas del clóset (puedes cambiar prendas, guardarlos o registrar el uso) y, aparte, lo que te falta, sin enlaces ni compras. Solo se consulta al tocar **Pedir opinión**: se envían nombre y detalles de las prendas disponibles, nunca fotos. El último look pedido se guarda en tu objetivo de estilo. [Criterios](docs/recomendaciones.md#estilista) · [ADR-013](docs/adr/0013-estilista-con-ia.md).
 
 En **Hoy**, toca la foto de una combinación ya probada para abrirla en **Espejo**. Si aún no la pruebas, verás la ropa junto a tu espejo: toca **Ver cómo me queda**, o **Poner mi foto** la primera vez. Elige una foto de cuerpo completo. El iPhone intenta centrarte. **Cambiar prendas** abre las categorías. Revisa las imágenes antes de confirmar el envío a los servicios de IA. **Editar** vuelve a las prendas. Desliza para ver otros resultados, mantén la foto para ver la original o toca **Comparar** para elegir entre dos. El corazón guarda el conjunto en Mi estilo. **Me pongo este** registra su uso y vuelve a Hoy, donde puedes deshacerlo.
 
@@ -42,7 +49,7 @@ En **Mi estilo → Ajustes → Tus datos**, **Recordar mis pruebas** empieza act
 
 ## Empezar
 
-El perfil `testflight-photos` ofrece [estadísticas opcionales de la beta](docs/beta-cinco-personas.md). Puedes rechazarlas o dejar de compartirlas desde **Mi estilo → Ajustes → Estadísticas de uso**. PostHog recibe eventos de uso con un identificador aleatorio, sin fotos ni grabaciones. El permiso del probador se pide por separado.
+Los perfiles `testflight-photos` y `testflight-shop` ofrecen [estadísticas opcionales de la beta](docs/beta-cinco-personas.md). Puedes rechazarlas o dejar de compartirlas desde **Mi estilo → Ajustes → Estadísticas de uso**. PostHog recibe eventos de uso con un identificador aleatorio, sin fotos ni grabaciones. El permiso del probador se pide por separado.
 
 Entorno usado en la validación del 27/10/2026: **Node.js 24.12.0 y pnpm 10.33.2**. Es la combinación comprobada, no una declaración de versión mínima. El clóset y Open-Meteo funcionan sin claves. El análisis opcional necesita un servidor local y una clave de OpenAI que nunca se incluye en Expo.
 
@@ -57,6 +64,9 @@ Opciones de desarrollo:
 |---|---|
 | `pnpm web` | Vista web de desarrollo con Metro. |
 | `pnpm ios` | Iniciar Expo y solicitar apertura en iOS; requiere el entorno o dispositivo correspondiente. |
+| `pnpm iphone:check` | Comprobar localmente el perfil privado de iPhone y que Expo detecta el lector. No compila ni sube archivos. |
+| `pnpm iphone:dev` | [Primera instalación privada](docs/prueba-iphone.md#instalar-tenue-dev) o cambio nativo. Compila en EAS para dispositivos seleccionados y al terminar inicia Metro. |
+| `pnpm iphone:start` | Reabrir Tenue (dev) con Metro en la red local, sin otra compilación. |
 | `pnpm android` | Iniciar Expo y solicitar apertura en Android; requiere el entorno o dispositivo correspondiente. |
 
 Usa la URL que indique Expo. En navegador, `localhost` y `127.0.0.1` tienen almacenamientos independientes: cambiar de origen puede mostrar un clóset distinto. Para el iPhone, el proyecto abre directamente en Expo Go de App Store; sigue la [guía de prueba](docs/prueba-iphone.md). La copia temporal SDK 54 que se usó antes queda como histórica.
@@ -82,6 +92,8 @@ El servidor escucha en `127.0.0.1:8787`. En navegador local no hace falta `.env`
 En **Agregar prenda → Elegir fotos**, selecciona hasta 12 fotos, una prenda por foto y sin personas. **Analizar foto** envía solo las fotos pendientes al servicio indicado. Revisa las sugerencias de nombre, categoría y colores, toca cada fila que necesites corregir y confirma el lote completo al guardar. También puedes completar todo a mano.
 
 ## Build de desarrollo (iOS)
+
+Para probar **¿Lo compro?** con fotos propias en paralelo a TestFlight, usa [Tenue (dev)](docs/prueba-iphone.md#instalar-tenue-dev). El directorio local `ios/` puede conservar el identificador de la app principal o módulos de una versión anterior.
 
 Expo Go no incluye el módulo de recorte. Para probar **Quitar fondo** se necesitan Xcode y CocoaPods (por ejemplo `brew install cocoapods`):
 
@@ -139,7 +151,7 @@ pnpm export:web
 npx expo export --platform all
 ```
 
-**Última evidencia de implementación, 27/10/2026:** 76 pruebas aprobadas, TypeScript sin errores y exportación de bundles web/iOS/Android con SDK 58. Hubo recorridos en navegador y en el simulador de iOS con Expo Go; la evidencia del 23/10/2026 incluye persistencia tras recarga y revisión visual a 390 y 320 px. [Resultados y capturas](docs/evaluacion.md).
+**Evidencia histórica de implementación, 27/10/2026:** pruebas automatizadas aprobadas, TypeScript sin errores y exportación de bundles web/iOS/Android con SDK 58. Hubo recorridos en navegador y en el simulador de iOS con Expo Go; la evidencia del 23/10/2026 incluye persistencia tras recarga y revisión visual a 390 y 320 px. [Resultados y capturas](docs/evaluacion.md).
 
 La exportación no genera binarios firmados ni acredita funcionamiento en un teléfono. Quedan pendientes cámara, permisos, teclado, lector de pantalla y persistencia nativa después de cerrar la app. Los avisos de dependencias registrados también deben reevaluarse antes de distribuirla.
 

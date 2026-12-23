@@ -26,6 +26,7 @@ export function useFittingLibrary(
   publish: (a: TryOnSession, b: TryOnSession) => TryOnSession,
   itemId?: string,
   intent?: TodayIntent,
+  ephemeral = false,
 ) {
   const requested = useRef(intent);
   function focusRequested() {
@@ -66,7 +67,7 @@ export function useFittingLibrary(
     if (!uri) return;
     if (cancelled()) return discardSessionPhotos([uri]);
     const base = apply({ type: 'person', uri });
-    if (hasResults) await restore(base, cancelled);
+    if (!ephemeral && hasResults) await restore(base, cancelled);
     if (!cancelled() && focusRequested()) return;
     if (
       !cancelled() &&
@@ -94,6 +95,7 @@ export function useFittingLibrary(
     if (!personUri || personUri !== originalUri) return;
     setOpening(true);
     try {
+      if (ephemeral) return;
       await saveTryOnPhoto(personUri);
       if (!Object.keys(base.variants).length) await restore(base, () => false);
     } catch {
@@ -107,7 +109,7 @@ export function useFittingLibrary(
     apply({ type: 'another' });
     const base = apply({ type: 'reset-base' });
     setOpening(true);
-    await restore(base, () => false);
+    if (!ephemeral) await restore(base, () => false);
     if (active.current) setOpening(false);
   }
 
@@ -119,6 +121,7 @@ export function useFittingLibrary(
   ) {
     let local = false;
     if (
+      !ephemeral &&
       valid() &&
       remember &&
       !saveFailed &&

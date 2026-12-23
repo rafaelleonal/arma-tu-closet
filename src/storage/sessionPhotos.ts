@@ -20,13 +20,19 @@ export function isSessionPhoto(uri: string, folder: string | undefined) {
 }
 
 /** Moves a photo the picker just wrote to its own cache into the session folder. */
-export async function adoptSessionPhoto(uri: string): Promise<string> {
+export async function adoptSessionPhoto(
+  uri: string,
+  purpose: 'label' | 'standard' = 'standard',
+): Promise<string> {
   const folder = directory();
   if (!folder || !uri.startsWith('file://')) return uri;
   await FileSystem.makeDirectoryAsync(folder, { intermediates: true });
   const extension =
     /\.(png|webp|heic)$/i.exec(uri)?.[0].toLowerCase() ?? '.jpg';
-  const path = newPath(folder, extension);
+  const path = newPath(
+    purpose === 'label' ? folder + 'label-' : folder,
+    extension,
+  );
   await FileSystem.moveAsync({ from: uri, to: path });
   return path;
 }
@@ -38,6 +44,27 @@ export async function copySessionPhoto(uri: string) {
   const to = newPath(folder, '.jpg');
   await FileSystem.copyAsync({ from: uri, to });
   return to;
+}
+
+/** A purchase image stays owned by its picker; only this OCR copy is disposable. */
+export async function withPurchaseLabelPhoto<T>(
+  uri: string,
+  read: (copyUri: string) => Promise<T>,
+): Promise<T> {
+  const folder = directory();
+  const match =
+    folder && uri.startsWith(folder)
+      ? /^[0-9]+-[a-z0-9]+\.(jpg|png|webp|heic)$/.exec(uri.slice(folder.length))
+      : null;
+  if (!folder || !match) throw new Error('InvalidPurchasePhoto');
+  const copy = newPath(folder + 'label-', `.${match[1]}`);
+  try {
+    await FileSystem.copyAsync({ from: uri, to: copy });
+    return await read(copy);
+  } finally {
+    // Also remove a partial copy after a failed copyAsync. Never delete uri.
+    await FileSystem.deleteAsync(copy, { idempotent: true });
+  }
 }
 
 export async function discardSessionPhotos(uris: string[]): Promise<void> {

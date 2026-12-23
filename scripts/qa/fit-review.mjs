@@ -1,0 +1,450 @@
+import assert from 'node:assert/strict';
+import { buildReview } from './native-app.mjs';
+import { journey } from './native-session.mjs';
+import { mkdir, mkdtemp, writeFile, rm, rename } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const html = await buildReview('fit');
+const inputs = (s) =>
+  [...s.root().querySelectorAll('input:not([type=file]),textarea')].map(
+    (n) => n.value,
+  );
+const disabled = (s, label) =>
+  assert.equal(s.find(label).getAttribute('aria-disabled'), 'true', label);
+async function click(s, ...steps) {
+  for (const label of steps) await s.click(label);
+}
+async function test(name, opts, run, source = html) {
+  const s = await journey(source, opts);
+  try {
+    await run(s);
+    s.check();
+    console.log('✓', name);
+  } finally {
+    s.close();
+  }
+}
+const start = '¿Lo compro?',
+  gallery = 'Elegir foto o captura',
+  camera = 'Tomar una foto',
+  choose = 'Usar esta foto',
+  see = 'Ver con mi ropa',
+  tried = 'Me la probé en tienda',
+  list = 'Tallas guardadas',
+  inlineLabel = 'Leer etiqueta con la cámara',
+  edit = 'Editar prenda',
+  good = 'Como me gusta',
+  other = 'Agregar otra prenda';
+const checked = (s, key) =>
+  assert.equal(s.find(key).getAttribute('aria-checked'), 'true', key);
+const absent = (s, pattern) =>
+  assert.doesNotMatch(s.root().textContent, pattern);
+const source = (s) => s.root().querySelector('img')?.getAttribute('src');
+async function sample(s) {
+  absent(s, /Mis tallas|Tallas guardadas/);
+  await click(s, start, gallery);
+  const raw = source(s);
+  assert(raw?.startsWith('data:image/'));
+  await s.click(choose);
+  s.expect('Chamarra Índigo');
+  absent(
+    s,
+    /Revisa la prenda|¿Qué prenda es\?|¿De qué color es\?|Ver con mi ropa/,
+  );
+  absent(s, /Cómo te quedó|Pega|BR-1420/);
+  const art = source(s);
+  assert(art && raw !== art, 'Store screenshot cannot be the garment');
+  s.portrait(0, true);
+  s.expect('Modelo de ejemplo');
+  const photos = [...s.root().querySelectorAll('img')].map((e) =>
+    e.getAttribute('src'),
+  );
+  assert(!photos.includes(raw) && photos.includes(art), 'Use only the cutout');
+  await s.click('Sin chamarra');
+  s.portrait(0, false);
+  await click(s, 'Con chamarra', tried);
+  s.expect('BR-1420');
+  s.expect('Chamarra Índigo');
+  const sizes = s.root().querySelector('[role=radiogroup]');
+  assert.deepEqual(
+    [...sizes.querySelectorAll('[role=radio]')].map((e) => e.textContent),
+    ['S', 'M', 'L'],
+  );
+  assert.equal(s.root().querySelectorAll('[aria-checked=true]').length, 0);
+  assert.deepEqual(inputs(s), []);
+  absent(s, /¿Cómo te quedó|Guardar en mis tallas/);
+  await s.click('L');
+  disabled(s, 'Guardar en');
+  await click(s, 'Más amplia', 'Guardar en');
+  s.portrait(0, true);
+  s.find('L · Más amplia · Editar');
+  await s.click('L ·');
+  s.expect('¿Cómo te quedó la L?');
+  await s.click('Corregir talla');
+  checked(s, 'Más amplia');
+  await click(s, 'M', good, 'Guardar cambios');
+  s.portrait(0, true);
+  s.find('M · Como me gusta');
+  await click(s, 'Guardar idea', 'Para después');
+  s.portrait(0, true);
+  s.find('M · Como me gusta');
+  await click(s, 'Dejar pasar', 'Volver a mi clóset');
+  absent(s, /Para después/);
+  await click(s, start, list);
+  s.find('MBRUMAChamarra Índigo');
+  absent(s, /LBRUMA/);
+}
+await test(
+  'Captura real de la demo aislada, antes y después, talla voluntaria, corrección y regreso',
+  {},
+  sample,
+);
+await test(
+  'Foto sin texto y etiqueta leída solo al confirmar',
+  { dark: true },
+  async (s) => {
+    await click(s, start, camera, choose);
+    absent(
+      s,
+      /BRUMA|BR-1420|¿Qué prenda es\?|¿De qué color es\?|Ver con mi ropa/,
+    );
+    await click(s, tried, inlineLabel, choose);
+    s.expect('¿Cómo te quedó la M?');
+    absent(s, /¿Qué talla te probaste\?/);
+    s.find('Corregir talla');
+    s.expect('BRUMA');
+    s.expect('100% algodón');
+    disabled(s, 'Guardar en');
+    await click(s, good, 'Guardar en');
+    assert(s.root().querySelector('[data-testid=candidate] img'));
+    assert(!s.root().querySelector('[data-testid^=portrait]'));
+    absent(s, /Modelo de ejemplo|Probar en el Espejo|Dibujo de referencia/);
+    s.find('M · Como me gusta');
+  },
+);
+await test(
+  'Cancelar selección y sustitución conserva la candidata y la combinación',
+  {},
+  async (s) => {
+    await click(s, start, gallery, 'Cancelar');
+    s.find(camera);
+    await click(s, gallery, choose);
+    s.portrait(0, true);
+    await click(s, edit);
+    s.find(see);
+    await click(s, 'Cambiar foto', camera, 'Cancelar');
+    s.expect('Chamarra Índigo');
+    await s.click(see);
+    s.portrait(0, true);
+    await click(s, edit, 'Cambiar foto', camera, choose);
+    absent(s, /BRUMA|Índigo/);
+    assert(s.root().querySelector('[data-testid=candidate] img'));
+    await click(s, 'Quitar', tried, 'Cerrar');
+    assert(!s.root().querySelector('[data-testid=candidate]'));
+    s.find('Poner');
+    await click(s, 'Cerrar', start, list);
+    absent(s, /BRUMA|Chamarra/);
+  },
+);
+await test(
+  'Sin recorte se usa un dibujo, sin foto ni Espejo ficticio',
+  { fault: 'cutout' },
+  async (s) => {
+    await click(s, start, gallery);
+    const raw = source(s);
+    await s.click(choose);
+    absent(s, /Ver con mi ropa/);
+    assert(!s.root().querySelector('[data-testid=isolated-piece]'));
+    s.expect('Dibujo de referencia');
+    assert(!s.root().querySelector('[data-testid^=portrait]'));
+    absent(s, /Probar en el Espejo/);
+    assert(
+      ![...s.root().querySelectorAll('img')].some(
+        (e) => e.getAttribute('src') === raw,
+      ),
+    );
+  },
+);
+for (const [fault, question, answer, unnecessary] of [
+  ['unknown', '¿Qué prenda es?', 'Chamarra', /¿De qué color es\?/],
+  ['color', '¿De qué color es?', 'Azul', /¿Qué prenda es\?/],
+]) {
+  await test('Solo pide el faltante: ' + fault, { fault }, async (s) => {
+    await click(s, start, camera, choose);
+    s.expect(question);
+    absent(s, unnecessary);
+    absent(s, /Ver con mi ropa|Me la probé/);
+    await s.click(answer);
+    absent(s, /¿Qué prenda es\?|¿De qué color es\?|Ver con mi ropa/);
+    assert(s.root().querySelector('[data-testid=candidate] img'));
+    s.find(edit);
+  });
+}
+await test(
+  'Lectura fallida permite completar solo categoría y corregir desde el resultado',
+  { fault: 'reader' },
+  async (s) => {
+    await click(s, start, gallery, choose);
+    s.expect('¿Qué prenda es?');
+    absent(s, /BRUMA|¿De qué color es\?/);
+    await click(s, 'Chamarra', edit);
+    await click(s, 'Azul', 'Negro', see);
+    s.expect('Negro');
+    assert(!s.root().querySelector('[data-testid^=portrait]'));
+    assert(s.root().querySelector('[data-testid=candidate] img'));
+    await click(s, edit, 'Capa exterior', 'Otra prenda', 'Parte de arriba');
+    s.expect('Parte de arriba');
+    await s.click(see);
+  },
+);
+await test(
+  'Clóset propio, sin marca, talla distinta y eliminación reversible hasta confirmar',
+  {},
+  async (s) => {
+    await click(s, start, list, 'Elegir de mi clóset', 'Vestido');
+    s.expect('Vestido blanco');
+    assert.deepEqual(inputs(s), []);
+    await click(s, 'Atrás', 'Zapatos rojos', 'Otra talla');
+    await s.type('24.5');
+    await click(s, good, 'Guardar en', '24.5Zapatos rojos', 'Editar datos');
+    assert.deepEqual(inputs(s), ['', 'Zapatos rojos', '24.5', '']);
+    await s.type('25', 2);
+    await click(
+      s,
+      'Continuar',
+      'Guardar cambios',
+      '25Zapatos',
+      'Olvidar',
+      'Conservar',
+    );
+    s.expect('Zapatos rojos');
+    await click(s, 'Olvidar', 'Sí, olvidar');
+    s.expect('Talla eliminada');
+    absent(s, /Zapatos/);
+  },
+);
+await test(
+  'Lectura de etiqueta fallida y reintento sin perder la foto',
+  { fault: 'reader' },
+  async (s) => {
+    await click(s, start, list, other, inlineLabel, choose, 'Reintentar');
+    s.expect('¿Cómo te quedó?');
+  },
+);
+await test(
+  'La ficha de segunda mano no permite anotar una talla ficticia',
+  {},
+  async (s) => {
+    await click(s, start, 'Chamarra de mezclilla', see);
+    absent(s, /Me la probé|Cómo te quedó/);
+  },
+);
+await test(
+  'Carga fallida sin reemplazar datos',
+  { fault: 'load' },
+  async (s) => {
+    await click(s, start, list);
+    s.expect('No se pudieron abrir tus tallas');
+    await s.click('Reintentar');
+    s.find(other);
+  },
+);
+await test(
+  'Entrada manual, fallo de escritura, reintento y duplicado',
+  { fault: 'write' },
+  async (s) => {
+    await click(s, start, list, other, 'Escribir a mano');
+    disabled(s, 'Continuar');
+    await s.type('BRUMA');
+    await s.type('BR-1420', 1);
+    await s.type('M', 2);
+    await click(s, 'Continuar', good, 'Guardar en');
+    s.expect('No se pudo completar el cambio');
+    absent(s, /Talla guardada/);
+    await s.click('Guardar en');
+    s.expect('Talla guardada');
+    await click(s, other, inlineLabel, choose, 'Más amplia', 'Guardar en');
+    s.expect('Ya guardaste esta talla');
+    await click(s, 'Cerrar', list, 'MBRUMA');
+    checked(s, good);
+  },
+);
+await test(
+  'Una escritura fallida mantiene el ajuste editable y no confirma la talla',
+  { fault: 'write' },
+  async (s) => {
+    await click(s, start, gallery, choose, tried, 'M', good, 'Guardar en');
+    s.expect('No se pudo completar el cambio');
+    checked(s, 'M');
+    checked(s, good);
+    await s.click('Guardar en');
+    s.find('M · Como me gusta');
+    await click(
+      s,
+      'Cerrar',
+      start,
+      gallery,
+      choose,
+      tried,
+      'M',
+      'Más amplia',
+      'Guardar en',
+    );
+    s.expect('Ya tienes esta prenda');
+    await s.click('Actualizar prueba');
+    s.find('M · Más amplia');
+  },
+);
+await test(
+  'English, Midnight, 320 px',
+  { width: 320, lang: 'en', dark: true },
+  async (s) => {
+    await click(
+      s,
+      'Should I buy',
+      'Choose a photo or screenshot',
+      'Use this photo',
+      'I tried it in store',
+      'M',
+      'Just how I like it',
+      'Save to my sizes',
+    );
+    s.portrait(0, true);
+    s.find('M · Just how I like it');
+    s.find('Save idea');
+  },
+);
+await test(
+  'La etiqueta en la foto de cámara evita una segunda toma, la captura de tienda no elige por ti',
+  { fault: 'tag' },
+  async (s) => {
+    await click(s, start, camera, choose);
+    absent(s, /¿Cómo te quedó|Corregir talla|¿Qué talla/);
+    await s.click(tried);
+    s.expect('¿Cómo te quedó la M?');
+    absent(s, /Leer etiqueta|¿Qué talla/);
+    await click(s, good, 'Corregir talla', 'L');
+    disabled(s, 'Guardar en');
+    await click(s, good, 'Guardar en');
+    s.find('L · Como me gusta');
+    await click(s, 'Cerrar', start, gallery, choose, tried);
+    absent(s, /¿Cómo te quedó|Guardar en mis tallas/);
+    assert.equal(s.root().querySelectorAll('[aria-checked=true]').length, 0);
+  },
+);
+await test(
+  'Error de lectura adicional conserva la selección y permite repetir con la misma imagen',
+  { fault: 'label' },
+  async (s) => {
+    await click(
+      s,
+      start,
+      camera,
+      choose,
+      tried,
+      'S',
+      good,
+      inlineLabel,
+      choose,
+    );
+    s.expect('No pude leerla');
+    checked(s, 'S');
+    checked(s, good);
+    await click(s, inlineLabel, choose);
+    s.expect('¿Cómo te quedó la M?');
+    disabled(s, 'Guardar en');
+    await click(s, 'Cerrar', 'Cerrar', start, list);
+    absent(s, /BRUMA/);
+  },
+);
+await test(
+  'La idea conserva nombre y ajuste aunque falle la segunda lectura',
+  { fault: 'restore' },
+  async (s) => {
+    await click(
+      s,
+      start,
+      gallery,
+      choose,
+      tried,
+      'S',
+      good,
+      'Guardar en',
+      'Guardar idea',
+      'Para después',
+    );
+    s.expect('Chamarra Índigo');
+    s.find('S · Como me gusta');
+  },
+);
+await test(
+  'Cancelar la foto de etiqueta no borra la respuesta, un color adicional sigue disponible',
+  {},
+  async (s) => {
+    await click(
+      s,
+      start,
+      camera,
+      choose,
+      tried,
+      'S',
+      good,
+      inlineLabel,
+      'Cancelar',
+    );
+    checked(s, 'S');
+    checked(s, good);
+    await click(
+      s,
+      'Cerrar',
+      edit,
+      'Azul',
+      'Más de un color',
+      'Negro',
+      'Listo',
+      see,
+    );
+    s.expect('Azul');
+    s.expect('Negro');
+  },
+);
+await test(
+  'Galería desde Tallas guardadas reutiliza el título y deja las tres tallas libres',
+  {},
+  async (s) => {
+    await click(s, start, list, other, 'Leer desde una foto', choose);
+    s.expect('Chamarra Índigo');
+    s.expect('BR-1420');
+    s.expect('¿Qué talla te probaste?');
+    assert.deepEqual(inputs(s), []);
+    for (const size of ['S', 'M', 'L']) s.find(size);
+    disabled(s, 'Continuar');
+    await click(s, 'S', 'Continuar', good, 'Guardar en');
+    s.expect('Talla guardada');
+  },
+);
+if (process.argv.includes('--zip')) {
+  const dir = await mkdtemp(join(tmpdir(), 'tenue-fit-zip-'));
+  try {
+    const file = join(dir, 'index.html'),
+      archive = join(dir, 'Tenue-directo.zip');
+    await writeFile(file, html);
+    execFileSync('zip', ['-q', '-X', '-j', archive, file]);
+    const restored = execFileSync('unzip', ['-p', archive, 'index.html'], {
+      maxBuffer: 12 * 1024 * 1024,
+    });
+    assert(restored.equals(Buffer.from(html)));
+    await test(
+      'ZIP extraído con origen local en JSDOM',
+      { localFile: true },
+      sample,
+      restored.toString(),
+    );
+    await mkdir('output/qa', { recursive: true });
+    await rename(archive, 'output/qa/Tenue-directo.zip');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}

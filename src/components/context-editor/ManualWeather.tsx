@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Palette } from '../../theme/ThemeProvider';
 import { useUI } from '../ui';
-import { Toggle } from '../Toggle';
+import { WardrobeIcon } from '../WardrobeIcon';
 import { useCopy } from '../../i18n';
 
 export const MIN_TEMPERATURE = -30;
@@ -88,79 +88,87 @@ export function ManualWeather({
   const t = useCopy();
   const degrees = Math.round(temperatureC);
   return (
-    <View style={styles.card}>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t.manualWeather.temperature}</Text>
-        <View style={styles.stepper}>
-          <StepButton
-            sign="−"
-            label={t.manualWeather.lower}
-            disabled={degrees <= MIN_TEMPERATURE}
-            onStep={() => onTemperature(-1)}
-          />
-          <Text
-            accessibilityLabel={t.manualWeather.degrees(degrees)}
-            accessibilityLiveRegion="polite"
-            style={styles.value}
-          >
-            {degrees}°
-          </Text>
-          <StepButton
-            sign="+"
-            label={t.manualWeather.raise}
-            disabled={degrees >= MAX_TEMPERATURE}
-            onStep={() => onTemperature(1)}
-          />
-        </View>
-      </View>
-      <View style={[styles.row, styles.divided]}>
-        <Text style={styles.label}>{t.manualWeather.rain}</Text>
-        <Toggle
-          label={t.manualWeather.raining}
-          value={raining}
-          onChange={onRaining}
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        gap: 8,
+      }}
+    >
+      <View style={styles.stepper}>
+        <StepButton
+          sign="−"
+          label={t.manualWeather.lower}
+          disabled={degrees <= MIN_TEMPERATURE}
+          onStep={() => onTemperature(-1)}
+        />
+        <Text
+          accessibilityLabel={t.manualWeather.degrees(degrees)}
+          accessibilityLiveRegion="polite"
+          style={styles.value}
+        >
+          {degrees}°
+        </Text>
+        <StepButton
+          sign="+"
+          label={t.manualWeather.raise}
+          disabled={degrees >= MAX_TEMPERATURE}
+          onStep={() => onTemperature(1)}
         />
       </View>
+      <Pressable
+        accessibilityRole="switch"
+        aria-checked={raining}
+        accessibilityState={{ checked: raining }}
+        accessibilityLabel={t.manualWeather.raining}
+        onPress={() => onRaining(!raining)}
+        style={{
+          backgroundColor: raining ? palette.rust : palette.white,
+          minHeight: 44,
+          borderRadius: 24,
+          paddingHorizontal: 9,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 7,
+        }}
+      >
+        <WardrobeIcon
+          name="rain"
+          size={18}
+          color={raining ? palette.paper : palette.ink}
+        />
+        <Text
+          style={{
+            fontSize: 14,
+            fontWeight: '600',
+            color: raining ? palette.paper : palette.ink,
+          }}
+        >
+          {raining ? t.plans.rain : t.plans.dry}
+        </Text>
+      </Pressable>
     </View>
   );
 }
 
 const createStyles = (palette: Palette) =>
   StyleSheet.create({
-    card: {
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: palette.line,
-      backgroundColor: palette.white,
-      paddingHorizontal: 16,
-    },
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      paddingVertical: 8,
-      gap: 12,
-    },
-    // Padding, not a minimum height: with one, the native switch sat above the row's middle.
-    divided: {
-      borderTopWidth: 1,
-      borderTopColor: palette.line,
-      paddingVertical: 14,
-    },
-    label: { fontSize: 15, color: palette.ink },
-    stepper: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    stepper: { flexDirection: 'row', alignItems: 'center', gap: 3 },
     step: {
       width: 44,
       height: 44,
       borderRadius: 22,
       borderWidth: 1,
       borderColor: palette.line,
+      backgroundColor: palette.wash,
       alignItems: 'center',
       justifyContent: 'center',
     },
     sign: { fontSize: 20, lineHeight: 24, color: palette.ink },
     value: {
-      minWidth: 52,
+      minWidth: 48,
       textAlign: 'center',
       fontSize: 20,
       letterSpacing: -0.4,

@@ -10,6 +10,11 @@ const paths = {
   next: 'm9 5 7 7-7 7',
   camera: 'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   photo: 'M3 5h18v14H3zM4 17l5-5 3 3 3-2 5 5M17 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  undo: 'M9 4 3 10l6 6M4 10h9a7 7 0 0 1 7 7v2',
+  heart: 'M12 21 3.9 13C-2 7 5.7-.2 11 5l1 1 1-1c5.3-5.2 13 2 7.1 8Z',
+  check: 'm4 12 5 5L20 6',
+  rain: 'M5 16a4 4 0 0 1 0-8 7 7 0 0 1 13.7 1A3.5 3.5 0 0 1 19 16M8 15l-1 4m6-2-1 4m5-6-1 4',
+  thermometer: 'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 10v8',
   plus: 'M5 12h14M12 5v14',
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
 };
@@ -23,7 +28,7 @@ export function WardrobeIcon({
   size?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <Path
         d={paths[name]}
         stroke={color}

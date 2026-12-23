@@ -1,0 +1,14 @@
+{
+  "name": "tenue-review",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jsdom": "30.0.0",
+    "sharp": "0.34.5",
+    "remotion": "4.0.547",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "satori": "0.16.0",
+    "@remotion/player": "4.0.547"
+  }
+}

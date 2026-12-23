@@ -11,7 +11,18 @@ import type { TryOnSession } from '../try-on/session';
 import { HairGhost } from './Art';
 import { HairFlow } from './HairFlow';
 
+// Paused for the friends beta. Keep the editor and saved references intact.
+const showHair = false;
+
 export function HairEntry() {
+  return showHair ? <StyleEntry /> : null;
+}
+
+export function HairLink(props: React.ComponentProps<typeof MirrorEntry>) {
+  return showHair ? <MirrorEntry {...props} /> : null;
+}
+
+function StyleEntry() {
   const c = useCopy().hair;
   const { palette: p } = useUI();
   const insets = useSafeAreaInsets();
@@ -61,7 +72,7 @@ export function HairEntry() {
   );
 }
 
-export function HairLink({
+function MirrorEntry({
   insets,
   session,
   activeKey,

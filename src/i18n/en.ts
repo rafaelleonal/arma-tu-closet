@@ -1,3 +1,8 @@
+import { purchaseFittingEn } from './purchaseFitting.en';
+import { marketReview } from './marketReview.en';
+import { listing } from './listing.en';
+import { purchase } from './purchase.en';
+import { sale } from './sale.en';
 import { hairCatalogEn } from './hairCatalogEn';
 import { photoEditorEn } from './photoEditorEn';
 import { hairWelcomeEn } from './hairWelcomeEn';
@@ -19,6 +24,11 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
 
 /** English. TypeScript keeps it in step with the Spanish catalog. */
 export const en: Copy = {
+  listing,
+  purchase,
+  purchaseFitting: purchaseFittingEn,
+  marketReview,
+  sale,
   hair: {
     catalog: hairCatalogEn,
     editor: photoEditorEn,
@@ -200,10 +210,14 @@ export const en: Copy = {
     events: { label: 'Events', hint: 'Celebrations and special occasions' },
   },
   plans: {
-    title: 'What’s the plan?',
+    title: 'Today’s plan',
+    question: 'What do you have in mind?',
     everyday: 'Day to day',
-    seeAll: 'See all plans',
-    seeLess: 'Only my plans',
+    seeAll: 'More',
+    seeLess: 'Less',
+    manual: 'Manual weather',
+    rain: 'Rain',
+    dry: 'No rain',
     apply: 'See outfits',
   },
   occasions: {
@@ -365,6 +379,9 @@ export const en: Copy = {
     addLabel: 'Add',
     garments: 'Items',
     outfits: 'Outfits',
+    stock: (available: number, total: number) =>
+      `${available}${available === total ? '' : ` of ${total}`} available`,
+    noItems: 'No items on this shelf yet.',
     shelves: {
       top: 'Tops',
       bottom: 'Bottoms',
@@ -444,6 +461,11 @@ export const en: Copy = {
       'When you tap Analyze photo, OpenRouter forwards the pending garment photos to Claude, Anthropic’s AI. These services don’t keep the photos after responding.',
     dataPrivacyStylist:
       'The stylist sends item names and details to the AI, never photos.',
+    wears: (count: number) => `${count} ${count === 1 ? 'wear' : 'wears'}`,
+    rotationHint: 'I use what you wore to vary your next outfits.',
+    favoriteHint: 'Keep the idea for another day.',
+    wearHint: 'Adds one wear. You can undo it in Today.',
+    understood: 'Got it',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'item of your own' : 'items of your own'} · ${worn} ${worn === 1 ? 'wear logged' : 'wears logged'}`,
     weatherCredit: 'Automatic weather: data from Open-Meteo',
@@ -805,6 +827,16 @@ export const en: Copy = {
       'Found an outfit you’d wear again? Tap the heart in Today and I’ll keep it here.',
   },
   styleBoard: {
+    week: 'My week',
+    routine: 'Routine',
+    colors: 'My colors',
+    stylist: 'Stylist',
+    request: 'Request a look',
+    outfits: (count: number) =>
+      `${count} ${count === 1 ? 'outfit' : 'outfits'}`,
+    counter: (count: number, max: number) => `${count} of ${max}`,
+    save: 'Save styles',
+    removeOne: 'Remove one to choose another.',
     current: 'How I dress',
     currentEmpty: 'Choose your styles',
     goal: 'I want to try',
@@ -1231,9 +1263,9 @@ export const en: Copy = {
         ? `Which clothes should we start with, ${name}?`
         : 'Which clothes should we start with?',
     ownClothes: 'With my clothes',
-    ownClothesHint: 'Open your closet and add your first item.',
+    ownClothesHint: 'Add your first item.',
     demoClothes: 'With the example closet',
-    demoClothesHint: 'Try sample clothes. You can remove them anytime.',
+    demoClothesHint: (count: number) => `${count} items you can remove.`,
     editSay: 'Your clothes and outfits are right where you left them.',
     done: 'Done!',
     closeLabel: 'Close personalization',

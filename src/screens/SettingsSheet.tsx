@@ -8,6 +8,7 @@ import { AppearanceSettings } from '../components/AppearanceSettings';
 import { Sheet, SHEET_BLEED } from '../components/Sheet';
 import { Button, Chip, FieldLabel, useUI } from '../components/ui';
 import { LanguageSetting } from '../components/LanguageSetting';
+import { WearCount } from '../components/style/WearCount';
 import { SavedPhotoSetting } from '../components/SavedPhotoSetting';
 import { useTryOnRoute } from '../hooks/useAccount';
 import { useGarmentAnalysis } from '../hooks/useGarmentAnalysis';
@@ -105,12 +106,10 @@ export function SettingsSheet({
           <Text style={note}>{t.settings.dataPrivacyTryOn}</Text>
         ) : null}
         <SavedPhotoSetting />
-        <Text style={note}>
-          {t.settings.dataCounts(
-            data.items.filter((item) => !item.isDemo).length,
-            data.wearHistory.length,
-          )}
-        </Text>
+        <WearCount
+          own={data.items.filter((item) => !item.isDemo).length}
+          count={data.wearHistory.length}
+        />
         {/* The weather data's license asks for credit; this is the one place that gives it. */}
         <Text
           accessibilityRole="link"

@@ -1,3 +1,8 @@
+import { purchaseFittingEs } from './purchaseFitting.es';
+import { marketReview } from './marketReview.es';
+import { listing } from './listing.es';
+import { purchase } from './purchase.es';
+import { sale } from './sale.es';
 import { hairCatalogEs } from './hairCatalogEs';
 import { photoEditorEs } from './photoEditorEs';
 import { hairWelcomeEs } from './hairWelcomeEs';
@@ -33,6 +38,11 @@ function missingBase(missing: MissingPiece[], onePieceWouldDo: boolean) {
  * guide in docs/diseno-personalizacion.md; functions receive what changes in a sentence.
  */
 export const es = {
+  listing,
+  purchase,
+  purchaseFitting: purchaseFittingEs,
+  marketReview,
+  sale,
   hair: {
     catalog: hairCatalogEs,
     editor: photoEditorEs,
@@ -224,10 +234,14 @@ export const es = {
     { label: string; hint: string }
   >,
   plans: {
-    title: '¿Qué tienes planeado?',
+    title: 'El plan de hoy',
+    question: '¿Qué tienes en mente?',
     everyday: 'Día a día',
-    seeAll: 'Ver todos los planes',
-    seeLess: 'Ver solo mis planes',
+    seeAll: 'Más',
+    seeLess: 'Ver menos',
+    manual: 'Clima manual',
+    rain: 'Con lluvia',
+    dry: 'Sin lluvia',
     apply: 'Ver outfits',
   },
   occasions: {
@@ -392,6 +406,9 @@ export const es = {
     addLabel: 'Agregar',
     garments: 'Prendas',
     outfits: 'Outfits',
+    stock: (available: number, total: number) =>
+      `${available}${available === total ? '' : ` de ${total}`} ${available === 1 ? 'disponible' : 'disponibles'}`,
+    noItems: 'Aún no hay prendas en este estante.',
     shelves: {
       top: 'Arriba',
       bottom: 'Abajo',
@@ -473,6 +490,12 @@ export const es = {
       'Al tocar Analizar foto, envías las fotos de prendas pendientes a Claude, la inteligencia artificial de Anthropic, a través de OpenRouter. Estos servicios no las conservan después de responder.',
     dataPrivacyStylist:
       'El estilista envía a la IA nombres y detalles de prendas, sin fotos.',
+    wears: (count: number) => `${count} ${count === 1 ? 'uso' : 'usos'}`,
+    rotationHint:
+      'Tomo en cuenta lo que usaste para variar tus próximos outfits.',
+    favoriteHint: 'Conserva la idea para otro día.',
+    wearHint: 'Suma un uso. Puedes deshacerlo en Hoy.',
+    understood: 'Entendido',
     dataCounts: (own: number, worn: number) =>
       `${own} ${own === 1 ? 'prenda propia' : 'prendas propias'} · ${worn} ${worn === 1 ? 'uso registrado' : 'usos registrados'}`,
     weatherCredit: 'Clima automático: datos de Open-Meteo',
@@ -836,6 +859,16 @@ export const es = {
       '¿Un outfit que quieras repetir? Toca el corazón en Hoy y te lo guardo aquí.',
   },
   styleBoard: {
+    week: 'Mi semana',
+    routine: 'Rutina',
+    colors: 'Mis colores',
+    stylist: 'Estilista',
+    request: 'Pedir un look',
+    outfits: (count: number) =>
+      `${count} ${count === 1 ? 'conjunto' : 'conjuntos'}`,
+    counter: (count: number, max: number) => `${count} de ${max}`,
+    save: 'Guardar estilos',
+    removeOne: 'Quita uno para elegir otro.',
     current: 'Así me visto',
     currentEmpty: 'Elige tus estilos',
     goal: 'Quiero probar',
@@ -1261,10 +1294,9 @@ export const es = {
     startWith: (name: string) =>
       name ? `¿Con qué ropa empezamos, ${name}?` : '¿Con qué ropa empezamos?',
     ownClothes: 'Con mi ropa',
-    ownClothesHint: 'Abre tu clóset y agrega tu primera prenda.',
+    ownClothesHint: 'Agrega tu primera prenda.',
     demoClothes: 'Con el clóset de ejemplo',
-    demoClothesHint:
-      'Prueba con ropa de muestra. Puedes quitarla cuando quieras.',
+    demoClothesHint: (count: number) => `${count} prendas que puedes quitar.`,
     editSay: 'Tu ropa y tus outfits siguen en su lugar.',
     done: '¡Listo!',
     closeLabel: 'Cerrar personalización',

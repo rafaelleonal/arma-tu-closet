@@ -6,6 +6,16 @@ const VARIANTS = {
 };
 
 module.exports = ({ config }) => {
+  const shopping = process.env.EXPO_PUBLIC_TENUE_SHOPPING_BETA === '1';
+  const profile = process.env.EAS_BUILD_PROFILE;
+  if (
+    shopping !== (process.env.TENUE_SHOPPING_BETA === '1') ||
+    (profile && shopping !== (profile === 'testflight-shop'))
+  ) {
+    throw new Error(
+      'Shopping UI and native reader require the testflight-shop profile together',
+    );
+  }
   if (process.env.TENUE_REQUIRE_TRY_ON === '1') {
     for (const name of ['EXPO_PUBLIC_API_URL', 'EXPO_PUBLIC_SUPABASE_URL']) {
       const url = new URL(process.env[name] || 'about:blank');

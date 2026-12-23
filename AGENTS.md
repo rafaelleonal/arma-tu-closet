@@ -17,6 +17,16 @@ Antes de cambiar código, lee [README.md](README.md), el documento del área afe
 - Al incorporar una dependencia nativa, comprueba su compatibilidad con el SDK instalado. Prefiere las capacidades de Expo que ya están disponibles.
 - Si el usuario solicita varios agentes, prioriza GPT-6.1 Sol salvo otra indicación. Delimita archivos o responsabilidades para evitar escrituras simultáneas; el agente principal revisa e integra las entregas. No presentes la finalización de un agente como verificación independiente.
 
+## Memoria de trabajo de Tenue
+
+Preferencia de Rafael para funcionalidades grandes, cambios de experiencia y rediseños. Antes de construir, consultar el [contrato de revisión de diseño](docs/design-review.md) y acordar el problema del cliente, las entradas, la decisión final y el límite de la fase. Mantener una interfaz mínima y reconocible de Tenue. Conservar la última versión aprobada y distinguir cualquier ajuste posterior.
+
+- Hacer que Tenue le ahorre trabajo a la persona en toda la app y en los procesos del sistema. Mostrar el primer resultado útil con los datos disponibles. Si falta un dato imprescindible, pedir solo ese dato y conservar lo demás. Una propuesta local reversible se puede corregir desde el resultado. Conservar las decisiones explícitas para guardar, enviar fotos o cambiar datos. Comparar acciones hasta el resultado, correcciones y recuperación con la versión anterior según el [contrato de revisión](docs/design-review.md).
+- Desde la primera implementación, recorrer la situación anterior a abrir Tenue. Para cada dato solicitado comprobar de dónde lo obtiene la persona, para qué lo necesita ahora y si Tenue ya lo tiene o puede reutilizarlo con permiso. Evitar copiar, transcribir o repetir tareas por conveniencia técnica. Probar qué pasa si falta el dato y mantener la tarea principal disponible siempre que sea posible. Una prueba con información preparada debe declarar el origen y cubrir también el caso incompleto.
+- Separar criterio de producto, revisión independiente de UX, arte y referencias, copy y calidad técnica. En trabajo multiagente, asignar los roles de [equipo](docs/marketplace/equipo.md). El responsable principal recorre personalmente la versión integrada desde la necesidad original, reproduce fallos y revisa jerarquía, acciones, mensajes, cancelación y salida.
+- Para un recorrido nuevo, entregar la maqueta interactiva y un solo MP4 compacto con Remotion, generado desde el código de esa versión. Identificar qué es simulación y qué datos ya estaban cargados. Reutilizar cachés, limpiar solo temporales propios y no versionar renders. Si un visor falla, cambiar la vía de entrega y explicar qué se pudo abrir de verdad.
+- Aplicar la [definición de terminado](docs/definition-of-done.md). El visto bueno al diseño no acredita funcionamiento, integración nativa, publicación ni permiso para seguir a otra fase. Dejar los riesgos visibles y esperar la decisión de dirección antes de avanzar.
+
 ## Límites de arquitectura
 
 | Área | Responsabilidad |
@@ -28,7 +38,7 @@ Antes de cambiar código, lee [README.md](README.md), el documento del área afe
 | `src/hooks/` | Carga, guardado con avisos y sugerencias del día. |
 | `src/components/` | Piezas de interfaz reutilizables; las que tienen varias partes usan una carpeta propia. Evita duplicar reglas de dominio. |
 | `src/weather/` y `src/ai/` | Adaptadores de red y validación. La IA solo devuelve propuestas; no guarda prendas. |
-| `src/account/` | Cuenta opcional con Apple y Supabase, solo para enviar fotos desde el probador. La sesión va en el llavero; nunca entra al documento. |
+| `src/account/` | Cuenta opcional con Apple y Supabase para el probador y el análisis remoto de prendas, cuando sus capacidades están habilitadas. La sesión va en el llavero; nunca entra al documento. |
 | `server/` | Clave y llamada al proveedor; límites de origen, tamaño, tiempo y uso. Solo loopback en este prototipo. |
 | `src/theme/` | Roles de color de la interfaz. No decide preferencias de vestuario. |
 | `src/i18n/` | Catálogos de texto por idioma y el idioma activo. El dominio y los adaptadores devuelven códigos; no importan esta carpeta. |
@@ -54,7 +64,7 @@ Antes de cambiar código, lee [README.md](README.md), el documento del área afe
 - Los datos inválidos o de versión desconocida deben producir un error recuperable, sin sustituirlos por valores iniciales.
 - Respeta la carga inicial, la cola de escrituras y los avisos de éxito posteriores al guardado. Un error de escritura no debe presentarse como éxito.
 - El límite web se comprueba sobre el documento completo. No elimines esa protección para acomodar una imagen de prueba.
-- Las fotos de usuario no reciben el tintado de las ilustraciones. Solo la acción explícita Analizar foto puede enviarlas al servidor local y a OpenAI; seleccionar una foto no autoriza un envío automático. La selfie de la colorimetría no se guarda ni sale del dispositivo. En el probador, la foto de la persona y la de cada prenda elegida solo salen al confirmar ese envío; las fotos de la sesión viven en la caché privada, fuera del documento, y se borran al cerrar. En los documentos privados de la app, también fuera del documento, se conservan dos cosas que se borran en Ajustes: la foto propia para el probador, si la persona decide guardarla ([ADR-014](docs/adr/0014-probador-con-foto-de-la-persona.md)), y en iPhone hasta 20 resultados reales, con **Recordar mis pruebas** activado de inicio ([ADR-019](docs/adr/0019-memoria-local-del-espejo.md)). Utiliza imágenes sintéticas o de ejemplo para QA y evita incluir fotos personales en evidencia, registros o commits.
+- Las fotos de usuario no reciben el tintado de las ilustraciones. Solo la acción explícita Analizar foto puede enviar fotos de prendas al servidor local y a OpenAI, o, en builds con cuenta y la capacidad habilitada, a la API de la app, OpenRouter y Anthropic según el aviso visible ([integraciones](docs/integraciones.md#análisis-de-una-foto)); seleccionar una foto no autoriza un envío automático. La selfie de la colorimetría no se guarda ni sale del dispositivo. En el probador, la foto de la persona y la de cada prenda elegida solo salen al confirmar ese envío; las fotos de la sesión viven en la caché privada, fuera del documento, y se borran al cerrar. En los documentos privados de la app, también fuera del documento, se conservan dos cosas que se borran en Ajustes: la foto propia para el probador, si la persona decide guardarla ([ADR-014](docs/adr/0014-probador-con-foto-de-la-persona.md)), y en iPhone hasta 20 resultados reales, con **Recordar mis pruebas** activado de inicio ([ADR-019](docs/adr/0019-memoria-local-del-espejo.md)). Utiliza imágenes sintéticas o de ejemplo para QA y evita incluir fotos personales en evidencia, registros o commits.
 
 ## Interfaz y contenido
 
@@ -65,7 +75,7 @@ Antes de cambiar código, lee [README.md](README.md), el documento del área afe
 
 ## Comprobaciones y entrega
 
-Sigue la matriz de [CONTRIBUTING.md](CONTRIBUTING.md). Para cambios de lógica o almacenamiento, prueba invariantes y regresiones; no añadas tests que solo repitan el texto de la implementación. Para UI, inspecciona el resultado real además del análisis estático. En un cambio documental, comprueba rutas, enlaces y correspondencia con código; no hace falta reconstruir la app.
+Sigue la matriz de [CONTRIBUTING.md](CONTRIBUTING.md). Ejecuta `pnpm qa:docs` si cambian las guías, `pnpm qa:review` para la maqueta aprobada y `pnpm qa:video` para su evidencia. Para la integración de tienda ejecuta `pnpm qa:app` y `pnpm qa:release`. Al entregar vídeo de esa integración usa `pnpm qa:video:app` para mostrar el componente de la app. Para Mis tallas ejecuta `pnpm qa:fit` y `pnpm qa:release`. Usa `pnpm qa:video:fit` para su evidencia. Verifica la lectura de etiquetas en un iPhone antes de presentarla como validada ([ADR-021](docs/adr/0021-referencias-de-talla.md)). Explica fallos o pasos pendientes, sin sustituir la verificación humana por controles automáticos. Para cambios de lógica o almacenamiento, prueba invariantes y regresiones; no añadas tests que solo repitan el texto de la implementación. Para UI, inspecciona el resultado real además del análisis estático. En un cambio documental, comprueba rutas, enlaces y correspondencia con código; no hace falta reconstruir la app.
 
 Reporta qué cambió, por qué, qué comandos o recorridos se ejecutaron y qué quedó sin verificar. Distingue siempre tests, exportación, navegador y dispositivo nativo. No declares probado iOS o Android solo porque se exportó un bundle.
 

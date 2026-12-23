@@ -69,7 +69,9 @@ export function PhotoStage({
   notice,
   onCrop,
   onClose,
+  privacy,
 }: {
+  privacy?: string;
   personUri?: string;
   isOriginal: boolean;
   canFrame: boolean;
@@ -200,7 +202,7 @@ export function PhotoStage({
       ) : null}
       {showingPhoto && <FrameStatus frame={frame} />}
       <Text style={[s.subtitle, styles.privacy]}>
-        {showingPhoto ? photoNote : copy.photoPrivacy}
+        {privacyText(privacy, showingPhoto, photoNote, copy.photoPrivacy)}
       </Text>
     </Mirror>
   );
@@ -265,4 +267,13 @@ function photoPrivacy(original: boolean, c: Copy['tryOn']) {
 }
 function startLabel(fromToday: boolean | undefined, c: Copy['tryOn']) {
   return fromToday ? c.testChosen : c.autoLook;
+}
+
+function privacyText(
+  custom: string | undefined,
+  shown: boolean,
+  saved: string,
+  initial: string,
+) {
+  return custom ?? (shown ? saved : initial);
 }

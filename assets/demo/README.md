@@ -4,7 +4,7 @@ Fotos de prendas de ejemplo para el clóset demo y el perchero de **Mi clóset**
 
 ## Origen y licencia
 
-Las 10 fotos vienen de [Unsplash](https://unsplash.com) con la [Licencia de Unsplash](https://unsplash.com/license): uso gratuito, comercial o no, y modificación permitida, sin pedir permiso. No se pueden vender sin modificaciones importantes ni reunir para montar un servicio parecido o competidor. Se eligieron solo fotos gratuitas (ninguna de Unsplash+), sin personas y sin logos visibles.
+Las fotos de prendas de la tabla vienen de [Unsplash](https://unsplash.com) con la [Licencia de Unsplash](https://unsplash.com/license): uso gratuito, comercial o no, y modificación permitida, sin pedir permiso. No se pueden vender sin modificaciones importantes ni reunir para montar un servicio parecido o competidor. Se eligieron solo fotos gratuitas (ninguna de Unsplash+), sin personas y sin logos visibles.
 
 | Archivo | Prenda | Autor | Foto original |
 |---|---|---|---|
@@ -36,3 +36,18 @@ Las imágenes `mirror-original.jpg`, `mirror-denim.jpg` y `mirror-blazer.jpg` so
 ## Comparación de TestFlight
 
 `tenue-try-on-original.jpg` es un recorte de una maqueta sintética de Tenue generada con ImageGen. `tenue-try-on-result.jpg` es la edición de Nano Banana 3 con la chamarra de Caio Coelho acreditada arriba. La instrucción pide conservar la persona, postura, encuadre, fondo y demás ropa de la primera referencia y vestirla con la prenda de la segunda. [Prueba y costo](../../docs/plan-probador.md#primera-generación-real--16122026). Las dos vistas se muestran localmente en desarrollo y en el perfil de TestFlight.
+
+## Espejo de la revisión privada del marketplace · 22/12/2026
+
+Dos imágenes sintéticas generadas con ImageGen para el [recorrido de la chamarra](../../docs/marketplace/README.md). Cada archivo de 1254 × 1254 contiene dos vistas de 627 × 1254. La demo local encuadra una mitad a la vez. No se usaron fotos personales. Las prendas de referencia conservan sus créditos arriba.
+
+Instrucciones de generación resumidas
+
+- [Vestido](market-dress-pair.png). Usar como referencias `tenue-try-on-original.jpg`, `tenue-try-on-result.jpg`, `vestido-blanco.png`, `zapatos-rojos.png` y `chamarra-mezclilla.png`. Crear un díptico cuadrado con la división exacta al centro. Misma persona adulta sintética, pose, encuadre de cuerpo completo y habitación de luz cálida, tomando una foto en el espejo. Vestido blanco largo de encaje sin mangas y zapatos bajos rojos con agujetas. Solo a la derecha añadir la chamarra de mezclilla azul oscuro abierta con cuello color camel. Sin interfaz ni texto.
+- [Jeans](market-jeans-pair.png). Usar el primer díptico y las referencias `playera-blanca.png`, `jeans-azules.png` y `chamarra-mezclilla.png`. En ambas mitades sustituir el vestido por una playera blanca fajada y jeans azules de tiro alto y pierna ancha. Mantener zapatos rojos, modelo, pose, fondo y encuadre. La chamarra se lleva solo a la derecha.
+
+## Foto de tienda de la entrega 01 E · 22/12/2026
+
+Imagen sintética generada con ImageGen, integrada como WebP en la [maqueta aprobada](../../scripts/marketplace/approved.html), para la entrada en tienda física del [recorrido simulado](../../docs/marketplace/README.md). No representa una tienda ni una venta real. La foto de referencia conserva el crédito de Caio Coelho y la licencia indicados arriba.
+
+**Prompt resumido:** usar `chamarra-mezclilla.png` como referencia y conservar la misma chamarra índigo sobre un gancho de madera en una boutique, con un perchero a la derecha, pared marfil y luz de sol desde la izquierda. Sin textos ni personas.
