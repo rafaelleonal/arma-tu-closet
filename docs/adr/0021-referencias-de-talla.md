@@ -17,7 +17,16 @@ Una persona quiere recordar qué talla se probó y cómo le quedó aunque todav�
 
 El título visible puede proponer nombre y categoría. El color se toma del título, de un campo de color explícito o del recorte. Vision clasifica solo el sujeto aislado y validado. El [filtro de categorías](../../src/domain/visualCategory.ts) exige una puntuación de al menos 0.85 y un margen de al menos 0.25 frente a alternativas incompatibles consideradas. Son criterios iniciales sin calibrar en dispositivo. Si el título contradice la categoría, se pide esta última. La combinación es local, corregible y temporal. Una talla identificada en una foto de cámara solo se propone al declarar una prueba física. Las tallas de catálogo nunca se convierten automáticamente en la talla probada.
 
-El recorte de compra usa Vision local en iOS 17+ y Debug cuando la imagen contiene una sola prenda. Vive temporalmente fuera del documento del clóset. La combinación admite únicamente el recorte o un dibujo identificado si falla o no está disponible; no la captura entera. Esto conserva la separación de datos y no añade un proveedor. El Espejo con fotos propias requiere por separado una ruta real activa y el permiso de envío del [ADR-014](0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro). Ambas capacidades nativas siguen sin validación en iPhone.
+El recorte de compra usa Vision local en iOS 17+ y Debug cuando la imagen contiene una sola prenda. Vive temporalmente fuera del documento del clóset. Si una persona la lleva puesta, se aplica la [sección siguiente](#prenda-puesta-en-una-persona). La combinación admite únicamente el recorte o un dibujo identificado si falla o no está disponible; no la captura entera. Esto conserva la separación de datos y no añade un proveedor. El Espejo con fotos propias requiere por separado una ruta real activa y el permiso de envío del [ADR-014](0014-probador-con-foto-de-la-persona.md#permiso-único-en-lo-compro). Ambas capacidades nativas siguen sin validación en iPhone.
+
+### Prenda puesta en una persona
+
+Añadido el 23 de diciembre de 2026. Las tiendas suelen fotografiar la ropa en modelos y hasta la build 29 esas fotos se rechazaban enteras. Ahora [WornPiece](../../modules/garment-label/ios/WornPiece.swift) busca en el dispositivo a la persona principal, quita el fondo y a los demás, y separa por zonas del cuerpo lo que lleva: arriba, capa, prenda completa, abajo y calzado. El corte empieza debajo de la cara. Pueden quedar cuello, manos y parte de otra prenda.
+
+- La categoría elige la zona. Sale del título y, si no se lee, se pregunta **¿Qué prenda es?**. El color se mide solo en esa zona y se pregunta cuando no es claro.
+- Con dos personas de tamaño parecido, una pose que no se distingue o una zona fuera de la foto, queda el dibujo identificado y se sugiere otra foto. Los accesorios puestos no se recortan.
+- La postura solo sirve para cortar. No se guarda, no se envía y no se infieren talla, género ni medidas.
+- Los recortes viven en la caché de la sesión y se borran al salir. La idea guardada conserva el de su categoría.
 
 La demo web usa dos fotos sintéticas precargadas para el conjunto de la captura, selector, recorte, clasificación y lectura simulados y referencias en memoria. La entrada por cámara de ejemplo muestra la comparación de recortes sin servicio remoto. No acredita la persistencia ni el procesamiento nativo.
 

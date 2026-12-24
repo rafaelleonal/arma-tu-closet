@@ -1,4 +1,5 @@
 import { parseGarmentLabel, printedSizes, printsSize } from './garmentLabel';
+import { readPrice } from './purchasePrice';
 import { COLOR_OPTIONS, type Category, type ColorId } from './types';
 
 type Words = Partial<Record<Category, string>>;
@@ -151,6 +152,7 @@ export function purchaseReading(
     info: { ...label, size: '' },
     options,
     tagSize,
+    price: readPrice(safeRows),
     jacket: category === 'layer' && !name && subject?.kind === 'jacket',
   };
 }

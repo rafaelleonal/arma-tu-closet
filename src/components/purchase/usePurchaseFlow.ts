@@ -83,8 +83,10 @@ export function usePurchaseFlow({
   );
   const scroll = useRef<ScrollViewInstance>(null);
   const [changing, setChanging] = useState(false);
-  const visual = usePurchaseVisual(photo.uri);
-  const { category, colors, name } = useDetails(draft, visual);
+  const { visual, category, colors, name, price } = useDetails(
+    draft,
+    usePurchaseVisual(photo.uri),
+  );
   const candidate = draft.listing ? example : selection(category, colors);
   const stage = resolveStep(step, changing, !!photo.uri, !!candidate);
   function resetScroll() {
@@ -144,6 +146,7 @@ export function usePurchaseFlow({
       fitId,
       camera: photo.source ? photo.source === 'camera' : initialDraft?.camera,
       link: draft.link,
+      price: draft.listing ? undefined : price,
       listing: draft.listing,
       candidate,
       ownedIds,
@@ -167,6 +170,7 @@ export function usePurchaseFlow({
     category,
     colors,
     name,
+    price,
     photo: { ...photo, pick },
     changePhoto: () => {
       resetScroll();
@@ -250,14 +254,39 @@ function visibleName(
   return reading.name;
 }
 
+/** What the person said, or what the photo shows of the piece in that category. */
+function pieceOf(
+  draft: ReturnType<typeof useDraft>,
+  read: ReturnType<typeof usePurchaseVisual>,
+) {
+  const category = draft.category ?? read.reading.category;
+  // On a person, the piece is the part of the photo for its category.
+  const worn = category && read.worn?.[category];
+  const colors = [
+    draft.colors,
+    read.reading.colors,
+    worn?.color ? [worn.color] : [],
+  ].find((found) => found.length);
+  return {
+    visual: { ...read, art: read.art ?? worn?.uri },
+    category,
+    colors: colors ?? [],
+    // Null is the person leaving it out, which the photo does not bring back.
+    price:
+      draft.price === undefined
+        ? read.reading.price
+        : (draft.price ?? undefined),
+  };
+}
+
 function useDetails(
   draft: ReturnType<typeof useDraft>,
-  visual: ReturnType<typeof usePurchaseVisual>,
+  read: ReturnType<typeof usePurchaseVisual>,
 ) {
   const t = useCopy(),
     c = useShopCopy();
-  const category = draft.category ?? visual.reading.category;
-  const colors = draft.colors.length ? draft.colors : visual.reading.colors;
+  const piece = pieceOf(draft, read);
+  const { category, colors, visual } = piece;
   const name =
     (draft.specific || (!draft.category && visual.reading.jacket)) && category
       ? c.pieces[category]
@@ -266,5 +295,5 @@ function useDetails(
           ? c.titleCase(t.categories[category], colorName(t, colors[0]))
           : undefined));
 
-  return { category, colors, name: draft.savedName ?? name };
+  return { ...piece, name: draft.savedName ?? name };
 }

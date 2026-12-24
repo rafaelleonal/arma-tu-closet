@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { formatPrice } from '../../domain/purchasePrice';
 import { useCopy } from '../../i18n';
 import type { Idea } from '../../storage/purchaseIdeas';
 import { STICKER_PAPER } from '../../theme/palettes';
@@ -22,6 +23,16 @@ import { FootLabel, MainAction, Says } from './Scene';
 import { IdeaPicture } from './ShopHero';
 import { useShopCopy } from './useShopCopy';
 import { useViewsCopy } from './useViewsCopy';
+
+/** The price is what is left to weigh; then, whether there are pictures to look at. */
+function hintOf(
+  { price, views, uri }: Idea,
+  c: ReturnType<typeof useViewsCopy>['idea'],
+) {
+  const pictures = views?.length ? c.seen : uri ? c.unseen : undefined;
+  const parts = [price && formatPrice(price), pictures].filter(Boolean);
+  return parts.join(' · ') || undefined;
+}
 
 /** A saved idea waits for one decision. Its pictures are already made: looking sends nothing. */
 export function IdeaPage({
@@ -107,7 +118,7 @@ export function IdeaPage({
             mood="look"
             size={76}
             say={ideaName(t, idea)}
-            hint={views.length ? c.seen : wearable ? c.unseen : undefined}
+            hint={hintOf(idea, c)}
           />
           {views.length > 0 && (
             <Pictures idea={idea} shown={shown} onShow={setShown} />

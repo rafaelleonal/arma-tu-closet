@@ -194,6 +194,14 @@ const setup = {
   preview: true,
   async isolate(uri) {
     if (fail === 'cutout') return;
+    // The store photographed it on a person: one piece per category, never the photo.
+    if (uri === capture && fail?.startsWith('model'))
+      return {
+        worn: {
+          layer: { uri: jacket, color: 'azul' },
+          bottom: { uri: '__QA_JEANS__', color: 'negro' },
+        },
+      };
     // Only the catalog sample has a paired portrait. The camera path exercises
     // the ordinary comparison when the real fitting service is unavailable.
     if (uri === photo)
@@ -241,6 +249,14 @@ const setup = {
     }
     if (uri === photo) return fail === 'tag' ? ['Talla: M', 'BRUMA'] : [];
     if (uri === capture && fail === 'restore') fail = 'reader';
+    if (uri === capture && fail?.startsWith('model'))
+      return [
+        'BRUMA',
+        ...(fail === 'model' ? ['Chamarra Índigo'] : []),
+        '$1,899.00',
+        '$1,299.00',
+        'Hasta 6 MSI de $216.50',
+      ];
     if (uri === capture)
       return [
         'BRUMA',

@@ -206,3 +206,27 @@ test('an idea saved before there were pictures still opens', async () => {
   phone.state.raw = JSON.stringify(old);
   await assert.rejects(phone.store().load(), code('invalid-data'));
 });
+
+test('the price is kept, corrected and dropped with the idea; older ideas have none', async () => {
+  const phone = device();
+  const store = phone.store();
+  const price = { amount: 1299, currency: 'MXN' } as const;
+  const [saved] = await store.save({ ...draft, price });
+  assert.deepEqual((await phone.store().load())[0].price, price);
+  await store.save({ ...draft, price: { amount: 999 } }, saved.id);
+  assert.deepEqual((await phone.store().load())[0].price, { amount: 999 });
+  await store.save(draft, saved.id);
+  const good = JSON.parse(phone.state.raw!);
+  assert.equal(good.ideas[0].price, undefined);
+  assert.equal((await phone.store().load())[0].price, undefined);
+  for (const bad of [
+    null,
+    1299,
+    { amount: -1 },
+    { amount: 5, currency: '?' },
+  ]) {
+    good.ideas[0].price = bad;
+    phone.state.raw = JSON.stringify(good);
+    await assert.rejects(phone.store().load(), code('invalid-data'));
+  }
+});

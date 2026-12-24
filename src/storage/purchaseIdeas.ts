@@ -5,6 +5,7 @@ import {
   type ColorId,
 } from '../domain/types';
 import type { PurchaseCandidate } from '../domain/purchase';
+import { CURRENCIES, PRICE_LIMIT, type Price } from '../domain/purchasePrice';
 
 /** The person wearing the piece, and which of their garments went with it. */
 export type IdeaView = { uri: string; ownedIds: string[] };
@@ -19,6 +20,8 @@ export type IdeaDraft = {
   name?: string;
   specific?: boolean;
   link?: string;
+  /** What the store asked for it when it was saved. */
+  price?: Price;
   candidate: PurchaseCandidate;
   listing: boolean;
   ownedIds: string[];
@@ -130,12 +133,24 @@ function viewsOf(value: unknown): StoredView[] | undefined {
   });
 }
 
+/** Absent when the photo did not show it, and in older ideas. */
+function priceOf(value: unknown): Price | undefined {
+  if (value === undefined) return undefined;
+  check(typeof value === 'object' && value !== null);
+  const { amount, currency } = value as Record<string, unknown>;
+  check(typeof amount === 'number' && amount > 0 && amount <= PRICE_LIMIT);
+  const known = CURRENCIES.find((id) => id === currency);
+  check(currency === undefined || known);
+  return { amount, ...(known ? { currency: known } : {}) };
+}
+
 function validate(value: unknown): Stored {
   check(typeof value === 'object' && value !== null && !Array.isArray(value));
   const v = value as Record<string, unknown>;
   check(typeof v.savedAt === 'string' && !Number.isNaN(Date.parse(v.savedAt)));
   const ownedIds = idsOf(v.ownedIds);
   const views = viewsOf(v.views);
+  const price = priceOf(v.price);
   check(typeof v.listing === 'boolean' && typeof v.sample === 'boolean');
   check(v.side === 'external' || v.side === 'closet');
   const id = optional(v.id, 60, idPattern);
@@ -156,6 +171,7 @@ function validate(value: unknown): Stored {
     sample: v.sample,
     side: v.side,
     ...(views ? { views } : {}),
+    ...(price ? { price } : {}),
   };
 }
 

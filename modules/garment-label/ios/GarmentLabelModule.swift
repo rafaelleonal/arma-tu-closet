@@ -119,12 +119,13 @@ public class GarmentLabelModule: Module {
     guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     else { throw ReaderError.invalidPhoto }
     let handler = VNImageRequestHandler(cgImage: image, orientation: .up)
-    // A person wearing the item cannot be safely treated as the product itself.
+    // The person is not the product: only the part of them that wears the piece is kept.
     let people = VNDetectHumanRectanglesRequest()
     let faces = VNDetectFaceRectanglesRequest()
     try handler.perform([people, faces])
-    guard (people.results ?? []).isEmpty, (faces.results ?? []).isEmpty
-    else { throw ReaderError.invalidPhoto }
+    if !(people.results ?? []).isEmpty || !(faces.results ?? []).isEmpty {
+      return ["worn": try worn(image, input: input, uri: uri, cache: cache)]
+    }
     let request = VNGenerateForegroundInstanceMaskRequest()
     try handler.perform([request])
     guard let result = request.results?.first, result.allInstances.count == 1
@@ -138,28 +139,55 @@ public class GarmentLabelModule: Module {
       let cg = CIContext().createCGImage(cut, from: cut.extent),
       hasUsefulTransparency(cg)
     else { throw ReaderError.invalidPhoto }
-    // Revalidate ownership after processing, before writing next to the original.
-    let checkedInput = try sessionFile(uri, cache: cache, purchase: true)
-    guard checkedInput == input else { throw ReaderError.invalidPhoto }
-    let output = input.deletingLastPathComponent()
-      .appendingPathComponent("cutout-\(UUID().uuidString).png")
-    var completed = false
-    defer { if !completed { try? FileManager.default.removeItem(at: output) } }
-    guard let destination = CGImageDestinationCreateWithURL(
-      output as CFURL, UTType.png.identifier as CFString, 1, nil)
-    else { throw ReaderError.invalidPhoto }
-    CGImageDestinationAddImage(destination, cg, nil)
-    guard CGImageDestinationFinalize(destination) else { throw ReaderError.invalidPhoto }
-    // Preserve the caller's cache URL spelling (/var versus /private/var).
-    // The actual destination above is still the verified, resolved cache folder.
-    guard let original = URL(string: uri) else { throw ReaderError.invalidPhoto }
-    let returnedURL = original.deletingLastPathComponent()
-      .appendingPathComponent(output.lastPathComponent)
-    completed = true
-    var response: [String: Any] = ["uri": returnedURL.absoluteString]
-    if let color = dominantColor(cg) { response["color"] = color }
+    let written = try write([cg], input: input, uri: uri, cache: cache)[0]
+    var response: [String: Any] = ["uri": written]
+    if let color = GarmentColor.dominant(cg) { response["color"] = color }
     if let evidence = categoryEvidence(cg) { response["classifications"] = evidence }
     return response
+  }
+
+  /// One cut-out per category the person may be looking at; the app keeps the one it needs.
+  @available(iOS 17.0, *)
+  private static func worn(
+    _ image: CGImage, input: URL, uri: String, cache: URL
+  ) throws -> [String: [String: Any]] {
+    let pieces = try WornPiece.pieces(in: image)
+    let files = try write(pieces.map(\.image), input: input, uri: uri, cache: cache)
+    return Dictionary(uniqueKeysWithValues: zip(pieces, files).map { piece, file in
+      var value: [String: Any] = ["uri": file]
+      if let color = piece.color { value["color"] = color }
+      return (piece.category, value)
+    })
+  }
+
+  /// All of them or none: a failure halfway leaves no file behind.
+  private static func write(
+    _ images: [CGImage], input: URL, uri: String, cache: URL
+  ) throws -> [String] {
+    // Revalidate ownership after processing, before writing next to the original.
+    guard try sessionFile(uri, cache: cache, purchase: true) == input,
+      let original = URL(string: uri)
+    else { throw ReaderError.invalidPhoto }
+    var outputs: [URL] = []
+    var completed = false
+    defer { if !completed { outputs.forEach { try? FileManager.default.removeItem(at: $0) } } }
+    for image in images {
+      let output = input.deletingLastPathComponent()
+        .appendingPathComponent("cutout-\(UUID().uuidString).png")
+      outputs.append(output)
+      guard let destination = CGImageDestinationCreateWithURL(
+        output as CFURL, UTType.png.identifier as CFString, 1, nil)
+      else { throw ReaderError.invalidPhoto }
+      CGImageDestinationAddImage(destination, image, nil)
+      guard CGImageDestinationFinalize(destination) else { throw ReaderError.invalidPhoto }
+    }
+    completed = true
+    // Preserve the caller's cache URL spelling (/var versus /private/var).
+    // The actual destination above is still the verified, resolved cache folder.
+    return outputs.map {
+      original.deletingLastPathComponent()
+        .appendingPathComponent($0.lastPathComponent).absoluteString
+    }
   }
 
   // Classify only the validated isolated product. Failure never discards its cutout.
@@ -194,68 +222,6 @@ public class GarmentLabelModule: Module {
     }
     // Fail closed for empty masks, wisps and rectangular screenshot-sized masks.
     return opaque > side * side / 10 && transparent > side * side / 20
-  }
-
-  private static func dominantColor(_ image: CGImage) -> String? {
-    let side = 96
-    guard let context = CGContext(data: nil, width: side, height: side,
-      bitsPerComponent: 8, bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
-      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue), let data = context.data
-    else { return nil }
-    context.clear(CGRect(x: 0, y: 0, width: side, height: side))
-    context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-    let pixels = data.assumingMemoryBound(to: UInt8.self)
-    var counts: [String: Int] = [:]
-    var samples = 0
-    for index in 0..<(side * side) {
-      let offset = index * 4
-      // Ignore transparent background and feathered edges, including their RGB.
-      guard pixels[offset + 3] >= 250 else { continue }
-      samples += 1
-      if let color = pixelColor(
-        Double(pixels[offset]) / 255, Double(pixels[offset + 1]) / 255,
-        Double(pixels[offset + 2]) / 255) {
-        counts[color, default: 0] += 1
-      }
-    }
-    let ranked = counts.sorted { $0.value > $1.value }
-    guard samples >= 150, let first = ranked.first,
-      Double(first.value) / Double(samples) >= 0.65,
-      first.value >= (ranked.dropFirst().first?.value ?? 0) * 2
-    else { return nil }
-    return first.key
-  }
-
-  // Deliberately leave boundaries and poorly lit chromatic pixels unclassified.
-  private static func pixelColor(_ red: Double, _ green: Double, _ blue: Double) -> String? {
-    let high = max(red, green, blue)
-    let low = min(red, green, blue)
-    let delta = high - low
-    let saturation = high > 0 ? delta / high : 0
-    if high < 0.12 { return saturation < 0.22 ? "negro" : nil }
-    if saturation < 0.12 {
-      if low > 0.85 { return "blanco" }
-      if high > 0.22 && high < 0.78 { return "gris" }
-      return nil
-    }
-    guard saturation >= 0.3, high >= 0.2 else { return nil }
-    var hue: Double
-    if high == red { hue = 60 * ((green - blue) / delta) }
-    else if high == green { hue = 60 * ((blue - red) / delta + 2) }
-    else { hue = 60 * ((red - green) / delta + 4) }
-    if hue < 0 { hue += 360 }
-    switch hue {
-    case 0..<12, 350...360: return "rojo"
-    case 20..<42:
-      if high < 0.65 { return "cafe" }
-      return saturation > 0.65 ? "naranja" : nil
-    case 48..<65: return high > 0.65 ? "amarillo" : nil
-    case 80..<160: return "verde"
-    case 195..<267: return "azul"
-    case 270..<300: return "morado"
-    case 315..<340: return high > 0.65 ? "rosa" : nil
-    default: return nil
-    }
   }
 
   private enum ReaderError: Error { case invalidPhoto }

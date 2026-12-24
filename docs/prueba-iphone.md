@@ -10,7 +10,7 @@ Cuando esté disponible la [beta de compra](deploy-plan.md#beta-de-compra-y-tall
 2. Toca **Con otra ropa** y **Comparar**. Guarda con **Guardar y pensarlo**, cierra la app por completo y comprueba que la idea vuelve con sus vistas.
 3. Elige otra prenda: ya no debe preguntar. En **Mi estilo → Ajustes → Tus datos → Fotos en ¿Lo compro?**, toca **Volver a preguntar** y comprueba que la siguiente sí pregunta.
 4. Abre una idea y toca **Ya la compré**. La prenda debe entrar a Mi clóset una sola vez y la idea debe irse. Con otra, prueba **Mejor no**.
-5. Con **Elegir sin foto**, o si el recorte no sale limpio, revisa categoría, color y dibujo. Si la señal es insuficiente, comprueba si pide únicamente el dato que falta.
+5. Con **Elegir sin foto**, o si el recorte no sale limpio, revisa categoría, color y dibujo. Si la señal es insuficiente, comprueba si pide únicamente el dato que falta. Repite con una captura donde alguien lleve la prenda puesta: debe verse solo esa parte, sin cara, y el precio en la idea guardada.
 6. Tras probarte la prenda, toca **Me la probé en tienda**. Si ya se ve una talla única en la foto de cámara, revísala. Si falta, usa **Leer etiqueta con la cámara**. Compara con la etiqueta, corrige si hace falta e indica cómo te quedó. Guardar la referencia es opcional.
 7. Prueba también una captura de tienda con varias tallas y una etiqueta borrosa. Ninguna debe quedar marcada como tu talla por defecto. Comprueba que puedes seguir combinando sin guardar nada.
 

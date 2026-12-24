@@ -11,15 +11,21 @@ import {
 } from 'react-native';
 import { CATEGORIES, COLOR_OPTIONS, type Category } from '../../domain';
 import { useCopy, colorName } from '../../i18n';
-import { useUI, colorHex } from '../ui';
-import { WardrobeIcon } from '../WardrobeIcon';
+import { useUI } from '../ui';
+import type { Price } from '../../domain/purchasePrice';
 import { PurchaseLink } from './PurchaseLink';
+import { Choice } from './Choice';
+import { PurchasePrice } from './PurchasePrice';
 import { useShopCopy } from './useShopCopy';
 import { Tried } from '../fit-notes/useStoreFit';
 
 type Props = {
   uri?: string;
   hasPhoto: boolean;
+  /** Someone in the photo wears it, along with other clothes. */
+  worn?: boolean;
+  price?: Price;
+  onPrice: (price: Price | null) => void;
   name?: string;
   brand?: string;
   category?: Category;
@@ -61,6 +67,7 @@ export function PurchaseEditor(props: Props) {
             onPress={() => setField('colors')}
             edit
           />
+          <PurchasePrice price={props.price} onChange={props.onPrice} />
         </View>
       )}
       {!editing && (
@@ -135,56 +142,6 @@ function Choices({
     </View>
   );
 }
-function Choice({
-  label,
-  onPress,
-  selected,
-  edit,
-  color,
-}: {
-  label: string;
-  onPress: () => void;
-  selected?: boolean;
-  edit?: boolean;
-  color?: string;
-}) {
-  const { palette: p } = useUI();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 44,
-        paddingVertical: 8,
-        paddingHorizontal: 13,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        borderRadius: 18,
-        backgroundColor: pressed || selected ? p.line : p.wash,
-        maxWidth: '100%',
-      })}
-    >
-      {color && (
-        <View
-          style={{
-            width: 16,
-            height: 16,
-            borderRadius: 8,
-            backgroundColor: colorHex[color],
-            borderColor: p.line,
-            borderWidth: 1,
-          }}
-        />
-      )}
-      <Text style={{ color: p.ink, fontSize: 15, flexShrink: 1 }}>{label}</Text>
-      {edit && <WardrobeIcon name="next" size={13} color={p.muted} />}
-    </Pressable>
-  );
-}
-
 function ItemHeader({
   value: props,
   compact,
@@ -223,14 +180,7 @@ function ItemHeader({
           />
         </View>
       )}
-      {hasPhoto && !uri && (
-        <Text
-          accessibilityRole="alert"
-          style={{ color: p.muted, fontSize: 15, lineHeight: 21 }}
-        >
-          {c.reference}
-        </Text>
-      )}
+      {hasPhoto && !uri && <NoCutout several={!!props.worn && !category} />}
       {(label || hasPhoto) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1, gap: 3 }}>
@@ -266,6 +216,20 @@ function ItemHeader({
         </View>
       )}
     </>
+  );
+}
+
+/** A person wears several pieces until the category says which one this is. */
+function NoCutout({ several }: { several: boolean }) {
+  const c = useShopCopy();
+  const { palette: p } = useUI();
+  return (
+    <Text
+      accessibilityRole="alert"
+      style={{ color: p.muted, fontSize: 15, lineHeight: 21 }}
+    >
+      {several ? c.worn : c.reference}
+    </Text>
   );
 }
 

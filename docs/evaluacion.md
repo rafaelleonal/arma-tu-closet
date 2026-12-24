@@ -1,5 +1,13 @@
 # Tenue en tienda · 01 E
 
+## Prenda puesta en un modelo y precio · 23 de diciembre de 2026
+
+- Rafael probó la build 29 en su iPhone: el recorrido le funcionó, salvo una captura de una sudadera puesta en un modelo. La app respondió que no pudo separar la prenda. La causa estaba en el código: el recorte rechazaba cualquier foto con una persona o una cara, y sin recorte tampoco se abre el Espejo.
+- El [recorte por zonas](adr/0021-referencias-de-talla.md#prenda-puesta-en-una-persona) se ejecutó en macOS con el mismo archivo Swift del módulo, sobre cuatro fotos sintéticas de ejemplo y cuatro capturas de tienda compuestas con ellas. Se miraron los recortes: siete fotos dieron la prenda sin cara ni fondo, con restos de cuello, manos u otra prenda; la de dos personas se rechazó. Los colores poco claros quedaron sin proponer. Son fotos de frente y del mismo estilo, así que no miden el acierto con tiendas reales.
+- El [precio](../tests/purchase-price.test.ts) se probó con textos de tienda escritos a mano y con las líneas que Vision leyó en esas capturas.
+- En el simulador de iPhone 17 con iOS 26.5, en Medianoche, se recorrió una captura sintética hasta la idea guardada: la lectura nativa sacó el nombre y el precio rebajado, se corrigió el precio y apareció en la portada y en la idea. El recorte se sustituyó por el archivo hecho en macOS, porque Vision no recorta en el simulador, y no se envió ninguna imagen al Espejo.
+- Queda por comprobar en iPhone el recorte y la lectura con capturas reales, y si el Espejo pone solo la prenda elegida cuando en el recorte asoma otra.
+
 ## ¿Lo compro? en su pestaña y Ajustes nuevos · 22 de diciembre de 2026
 
 Rafael aprobó el lienzo y pidió programarlo: pestaña propia y, como primera respuesta, tres vistas con la prenda puesta. Durante la revisión pidió también rediseñar Ajustes.

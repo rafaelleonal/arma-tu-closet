@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { localDateKey } from '../../domain';
+import { formatPrice } from '../../domain/purchasePrice';
 import { useLocalDay } from '../../hooks/useLocalDay';
 import { useCopy } from '../../i18n';
 import type { Idea } from '../../storage/purchaseIdeas';
@@ -138,7 +139,12 @@ export function IdeaHero({
             {name}
           </Text>
           <Text style={styles.when}>
-            {c.saved(daysSince(idea.savedAt, today))}
+            {[
+              idea.price && formatPrice(idea.price),
+              c.saved(daysSince(idea.savedAt, today)),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </Text>
         </View>
         <FloatingCompanion

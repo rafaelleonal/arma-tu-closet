@@ -555,6 +555,55 @@ test(
     s.expect('Which one do you like more?');
   },
 );
+test(
+  'Prenda puesta en un modelo: se usa solo su parte y el precio rebajado queda en la idea',
+  { worn: 'known', fault: 'model' },
+  async (s) => {
+    await click(s, grab);
+    const raw = source(s);
+    await s.click(choose);
+    await s.until(save);
+    const sent = pictures(s).flat();
+    assert.equal(pictures(s).length, 3);
+    assert(!sent.includes(raw), 'The photo of the model never leaves');
+    await s.click(save);
+    s.expect('$1,299 · ');
+    await s.click('Abrir Chamarra Índigo');
+    s.expect('$1,299 · Ya te la viste');
+    await click(s, edit, 'Precio: $1,299');
+    await s.type('gratis');
+    await s.click('Listo');
+    s.expect('Escribe solo el precio');
+    await s.type('1,150.50');
+    await s.click('Guardar cambios');
+    s.expect('$1,150.50 · Ya te la viste');
+    await click(s, edit, 'Precio: $1,150.50');
+    await s.type('');
+    await click(s, 'Listo', 'Guardar cambios', edit);
+    s.find('Agregar precio');
+    assert.equal(pictures(s).length, 3);
+  },
+);
+test(
+  'Varias prendas en la foto: pregunta cuál y toma la parte que corresponde',
+  { fault: 'model-unnamed' },
+  async (s) => {
+    await click(s, grab, choose);
+    s.expect('Veo varias prendas en la foto');
+    absent(s, /No pude separar/);
+    await s.click('Chamarra');
+    absent(s, /¿De qué color es\?/);
+    await s.click(edit);
+    const jacket = source(s);
+    s.expect('Azul');
+    s.find('Precio: $1,299');
+    await click(s, 'Capa exterior', 'Pantalón');
+    s.expect('Negro');
+    assert.notEqual(source(s), jacket);
+    await click(s, 'Parte de abajo', 'Vestido');
+    s.expect('No pude separar la prenda');
+  },
+);
 await runJourneys(jobs.splice(0));
 if (process.argv.includes('--zip')) {
   const dir = await mkdtemp(join(tmpdir(), 'tenue-fit-zip-'));

@@ -183,6 +183,9 @@ function Editing({
         name={flow.name}
         receipt={note.receipt}
         hasPhoto={!!flow.photo.uri}
+        worn={!!visual.worn}
+        price={flow.price}
+        onPrice={draft.setPrice}
         brand={visual.reading.info.brand}
         category={category}
         colors={colors}

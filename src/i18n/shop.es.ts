@@ -15,7 +15,13 @@ export const shop = {
   what: '¿Qué prenda es?',
   whichColor: '¿De qué color es?',
   read: 'Preparando la prenda…',
-  reference: 'No pude separar la prenda. Verás un dibujo de referencia.',
+  reference:
+    'No pude separar la prenda y no te la puedo poner. Prueba con una foto donde salga completa, con una sola persona o sin nadie.',
+  worn: 'Veo varias prendas en la foto.',
+  price: 'Precio',
+  addPrice: 'Agregar precio',
+  priceDone: 'Listo',
+  priceInvalid: 'Escribe solo el precio, por ejemplo 1,299.',
   sizes: 'Mis tallas',
   data: {
     clear: { sizes: 'Borrar mis tallas', ideas: 'Borrar mis ideas de compra' },

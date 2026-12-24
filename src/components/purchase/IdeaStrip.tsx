@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { formatPrice } from '../../domain/purchasePrice';
 import { useCopy, type Copy } from '../../i18n';
 import type { Idea } from '../../storage/purchaseIdeas';
 import { STICKER_PAPER } from '../Sticker';
@@ -106,10 +107,15 @@ function IdeaCard({ idea, onPress }: { idea: Idea; onPress: () => void }) {
         )}
       </View>
       <Text
-        numberOfLines={2}
+        numberOfLines={3}
         style={{ color: p.ink, fontSize: 13, lineHeight: 17 }}
       >
         {name}
+        {idea.price && (
+          <Text style={{ color: p.muted }}>
+            {'\n' + formatPrice(idea.price)}
+          </Text>
+        )}
       </Text>
     </Pressable>
   );

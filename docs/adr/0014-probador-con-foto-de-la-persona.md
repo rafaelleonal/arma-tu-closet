@@ -35,7 +35,7 @@ En una tienda la persona elige una prenda para verla puesta. Confirmar otra vez 
 - **La primera vez** se ve la confirmación de siempre: las fotos que salen, quién las recibe, cuánto las conserva y que no se volverá a preguntar. Sin aceptar no sale nada.
 - **Vale para esas condiciones.** Se [guarda](../../src/storage/purchaseConsent.ts) en `@tenue/purchase-consent/v1`, fuera del documento del clóset, con los destinatarios y los días de retención. Si cambian, si no se puede leer o si no coincide exactamente, se vuelve a preguntar.
 - **Se retira** en Ajustes → Tus datos → **Fotos en ¿Lo compro?**, con **Volver a preguntar**. La espera se puede cancelar.
-- **No se extiende.** No vale para Hoy ni Mi clóset, no inicia sesión por la persona y no permite enviar una imagen sin recorte limpio de la prenda.
+- **No se extiende.** No vale para Hoy ni Mi clóset, no inicia sesión por la persona y no permite enviar una imagen sin recorte limpio de la prenda. Si la tienda la muestra en una persona, sale solo [la zona de esa prenda](0021-referencias-de-talla.md#prenda-puesta-en-una-persona), cortada debajo de la cara; nunca la captura completa.
 
 ## Alternativas
 

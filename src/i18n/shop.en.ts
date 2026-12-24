@@ -16,7 +16,13 @@ export const shop: typeof es = {
   what: 'What is it?',
   whichColor: 'What color is it?',
   read: 'Preparing the item…',
-  reference: 'I couldn’t isolate this item. You’ll see a reference drawing.',
+  reference:
+    'I couldn’t isolate this item, so I can’t put it on you. Try a photo that shows all of it, with one person or nobody.',
+  worn: 'I see several pieces in this photo.',
+  price: 'Price',
+  addPrice: 'Add price',
+  priceDone: 'Done',
+  priceInvalid: 'Enter just the price, for example 1,299.',
   sizes: 'My sizes',
   data: {
     clear: { sizes: 'Delete my sizes', ideas: 'Delete my shopping ideas' },
